@@ -1,0 +1,294 @@
+import React, { useState } from 'react';
+import { Gavel, Users, PlusCircle, LogIn, RotateCcw, Trophy, ShieldCheck } from 'lucide-react';
+import { TeamCustomizer } from './TeamCustomizer';
+import { TEAM_COLORS } from '../utils/formatters';
+
+export function HomeScreen({
+  initialRoomCode = '',
+  savedSession,
+  onCreateRoom,
+  onJoinRoom,
+  onRejoinSaved,
+  onClearSaved,
+  loading,
+  error,
+  connected
+}) {
+  const [mode, setMode] = useState(initialRoomCode ? 'join' : 'create');
+  const [roomCode, setRoomCode] = useState(initialRoomCode.toUpperCase());
+  const [teamName, setTeamName] = useState('Mumbai Mavericks');
+  const [color, setColor] = useState(TEAM_COLORS[0]);
+  const [logo, setLogo] = useState({ type: 'svg', value: 'crest-1' });
+  const [purseLimit, setPurseLimit] = useState(10000);
+  const [squadMode, setSquadMode] = useState('quick');
+  const [playerOrder, setPlayerOrder] = useState('random');
+
+  const handleSquadModeChange = (nextMode) => {
+    setSquadMode(nextMode);
+    setPlayerOrder(nextMode === 'quick' ? 'random' : 'classic');
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (mode === 'create') {
+      onCreateRoom({ teamName, color, logo, purseLimit, squadMode, playerOrder });
+    } else {
+      onJoinRoom({ roomCode: roomCode.trim().toUpperCase(), teamName, color, logo });
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-8">
+      <div className="w-full max-w-4xl">
+        {/* Broadcast Hero Header */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-bold tracking-widest uppercase mb-3">
+            <Gavel className="w-3.5 h-3.5" />
+            Live Multiplayer Fantasy Cricket
+          </div>
+          <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-tight text-white uppercase">
+            IPL <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-300">Mega Auction</span>
+          </h1>
+          <p className="text-slate-400 text-sm sm:text-base mt-2 max-w-xl mx-auto">
+            Draft 150+ real IPL &amp; international stars with 4–8 friends, manage your purse &amp; overseas cap, pick your Playing XI, and simulate the title league.
+          </p>
+          <div className="mt-3 inline-flex items-center gap-2 text-xs">
+            <span className={`w-2 h-2 rounded-full ${connected ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'}`} />
+            <span className="text-slate-400">
+              {connected ? 'Connected to Auction Server' : 'Connecting to server…'}
+            </span>
+          </div>
+        </div>
+
+        {/* Resume Saved Session Banner */}
+        {savedSession && (
+          <div className="mb-6 bg-emerald-950/50 border border-emerald-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300">
+                <RotateCcw className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-white">
+                  Previous Room Found: <span className="font-mono text-emerald-300">{savedSession.roomCode}</span>
+                </p>
+                <p className="text-xs text-slate-300">
+                  Rejoin your exact franchise, squad, and purse instantly.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={onRejoinSaved}
+                disabled={loading || !connected}
+                className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition disabled:opacity-50"
+              >
+                Rejoin Room
+              </button>
+              <button
+                type="button"
+                onClick={onClearSaved}
+                className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Main Card */}
+        <form
+          onSubmit={handleSubmit}
+          className="bg-slate-900/75 backdrop-blur-xl border border-slate-700/70 rounded-3xl shadow-2xl overflow-hidden"
+        >
+          {/* Mode Tabs */}
+          <div className="grid grid-cols-2 border-b border-slate-800">
+            <button
+              type="button"
+              onClick={() => setMode('create')}
+              className={`py-4 px-4 flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-wider transition ${
+                mode === 'create'
+                  ? 'bg-amber-500/15 text-amber-300 border-b-2 border-amber-400'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              }`}
+            >
+              <PlusCircle className="w-4 h-4" />
+              Create Auction Room
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('join')}
+              className={`py-4 px-4 flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-wider transition ${
+                mode === 'join'
+                  ? 'bg-sky-500/15 text-sky-300 border-b-2 border-sky-400'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              }`}
+            >
+              <LogIn className="w-4 h-4" />
+              Join via Room Code
+            </button>
+          </div>
+
+          <div className="p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Left Column: Team Customization */}
+            <div className="lg:col-span-7">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-300 mb-3 flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-amber-400" />
+                Customize Your Franchise
+              </h2>
+              <TeamCustomizer
+                teamName={teamName}
+                setTeamName={setTeamName}
+                color={color}
+                setColor={setColor}
+                logo={logo}
+                setLogo={setLogo}
+              />
+            </div>
+
+            {/* Right Column: Room Action / Rules */}
+            <div className="lg:col-span-5 flex flex-col justify-between bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-5">
+              {mode === 'create' ? (
+                <div className="space-y-4">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-amber-300 flex items-center gap-2">
+                    <Trophy className="w-4 h-4" />
+                    Room Settings
+                  </h3>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                      Starting Purse Limit
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { value: 10000, label: '₹100 Cr', sub: 'Classic Cap' },
+                        { value: 12000, label: '₹120 Cr', sub: 'Mega Purse' }
+                      ].map((opt) => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => setPurseLimit(opt.value)}
+                          className={`p-2.5 rounded-xl border text-left transition ${
+                            purseLimit === opt.value
+                              ? 'bg-amber-500/15 border-amber-400 text-white'
+                              : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:border-slate-600'
+                          }`}
+                        >
+                          <div className="font-bold text-sm">{opt.label}</div>
+                          <div className="text-[11px] opacity-75">{opt.sub}</div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                      Squad Size Mode
+                    </label>
+                    <div className="grid grid-cols-1 gap-2">
+                      {[
+                        { id: 'quick', label: 'Quick Party Mode', sub: 'Min 11 / Max 15 players (~20 min)' },
+                        { id: 'full', label: 'Full IPL Mode', sub: 'Min 18 / Max 25 players (Deep draft)' }
+                      ].map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => handleSquadModeChange(opt.id)}
+                          className={`p-2.5 rounded-xl border text-left transition ${
+                            squadMode === opt.id
+                              ? 'bg-amber-500/15 border-amber-400 text-white'
+                              : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:border-slate-600'
+                          }`}
+                        >
+                          <div className="font-bold text-sm">{opt.label}</div>
+                          <div className="text-[11px] opacity-75">{opt.sub}</div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                      Player Order
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { id: 'random', label: 'Random Mix', sub: 'Fresh shuffled stars' },
+                        { id: 'classic', label: 'Classic IPL Sets', sub: 'Marquee → Uncapped' }
+                      ].map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setPlayerOrder(opt.id)}
+                          className={`p-2.5 rounded-xl border text-left transition ${
+                            playerOrder === opt.id
+                              ? 'bg-amber-500/15 border-amber-400 text-white'
+                              : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:border-slate-600'
+                          }`}
+                        >
+                          <div className="font-bold text-sm">{opt.label}</div>
+                          <div className="text-[11px] opacity-75">{opt.sub}</div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="text-xs text-slate-400 bg-slate-900/70 rounded-xl p-3 border border-slate-800/80">
+                    <span className="font-semibold text-slate-200">Overseas Rule:</span> Max 8 overseas players in squad, max 4 in Playing XI. 4–8 friends recommended (2+ to start).
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-sky-300 flex items-center gap-2">
+                    <Users className="w-4 h-4" />
+                    Enter Room Code
+                  </h3>
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                      4-Letter Room Code
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={4}
+                      value={roomCode}
+                      onChange={(e) => setRoomCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))}
+                      placeholder="ABCD"
+                      className="w-full text-center font-mono text-3xl tracking-[0.4em] font-bold uppercase bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl py-4 text-white outline-none transition"
+                    />
+                  </div>
+                  <p className="text-xs text-slate-400">
+                    Ask your Host for the 4-letter code or invite link. You can fine-tune your team crest and colors in the lobby too.
+                  </p>
+                </div>
+              )}
+
+              <div className="space-y-2.5 pt-2">
+                {error && (
+                  <div className="text-xs text-rose-300 bg-rose-950/60 border border-rose-500/40 rounded-xl px-3 py-2">
+                    {error}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loading || !connected || (mode === 'join' && roomCode.trim().length < 4)}
+                  className={`w-full py-3.5 px-5 rounded-xl font-display text-lg font-bold uppercase tracking-wider transition shadow-lg disabled:opacity-50 disabled:cursor-not-allowed ${
+                    mode === 'create'
+                      ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-amber-500/20'
+                      : 'bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 shadow-sky-500/20'
+                  }`}
+                >
+                  {loading
+                    ? 'Connecting…'
+                    : mode === 'create'
+                    ? 'Create Room & Enter Lobby'
+                    : 'Join Auction Lobby'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

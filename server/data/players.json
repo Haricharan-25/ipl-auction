@@ -1,0 +1,3954 @@
+[
+  {
+    "id": "p001",
+    "name": "Virat Kohli",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 97,
+      "bowling": 18,
+      "overall": 96
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Virat_Kohli_during_the_India_vs_Aus_4th_Test_match_at_Narendra_Modi_Stadium_on_09_March_2023.jpg/330px-Virat_Kohli_during_the_India_vs_Aus_4th_Test_match_at_Narendra_Modi_Stadium_on_09_March_2023.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 252,
+      "runs": 8004,
+      "battingAvg": 38.67,
+      "strikeRate": 131.97,
+      "hundreds": 8,
+      "fifties": 55,
+      "wickets": 4,
+      "economy": 8.8,
+      "bestBowling": "1/13"
+    }
+  },
+  {
+    "id": "p002",
+    "name": "Rohit Sharma",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 94,
+      "bowling": 20,
+      "overall": 93
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Shri_Rohit_Gurunath_Sharma_%28Cropped%29.jpg/330px-Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Shri_Rohit_Gurunath_Sharma_%28Cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 257,
+      "runs": 6628,
+      "battingAvg": 29.72,
+      "strikeRate": 131.14,
+      "hundreds": 2,
+      "fifties": 43,
+      "wickets": 15,
+      "economy": 8.02,
+      "bestBowling": "4/6"
+    }
+  },
+  {
+    "id": "p003",
+    "name": "Jasprit Bumrah",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 22,
+      "bowling": 98,
+      "overall": 97
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Jasprit_Bumrah_in_PMO_New_Delhi.jpg/330px-Jasprit_Bumrah_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 133,
+      "runs": 69,
+      "battingAvg": 9.86,
+      "strikeRate": 88.46,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 165,
+      "economy": 7.3,
+      "bestBowling": "5/10"
+    }
+  },
+  {
+    "id": "p004",
+    "name": "Hardik Pandya",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 86,
+      "bowling": 84,
+      "overall": 93
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Hardik_Pandya_in_PMO_New_Delhi.jpg/330px-Hardik_Pandya_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 137,
+      "runs": 2525,
+      "battingAvg": 28.69,
+      "strikeRate": 145.62,
+      "hundreds": 0,
+      "fifties": 10,
+      "wickets": 64,
+      "economy": 9.06,
+      "bestBowling": "3/17"
+    }
+  },
+  {
+    "id": "p005",
+    "name": "Rashid Khan",
+    "country": "Afghanistan",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 58,
+      "bowling": 96,
+      "overall": 95
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Rashid_Khan.jpg/330px-Rashid_Khan.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 121,
+      "runs": 545,
+      "battingAvg": 15.14,
+      "strikeRate": 137.28,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 149,
+      "economy": 6.82,
+      "bestBowling": "4/24"
+    }
+  },
+  {
+    "id": "p006",
+    "name": "Pat Cummins",
+    "country": "Australia",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 55,
+      "bowling": 93,
+      "overall": 92
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/RSA_vs_AUS_Day_1-47_%28cropped%29.jpg/330px-RSA_vs_AUS_Day_1-47_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 58,
+      "runs": 515,
+      "battingAvg": 18.39,
+      "strikeRate": 149.28,
+      "hundreds": 0,
+      "fifties": 1,
+      "wickets": 63,
+      "economy": 8.74,
+      "bestBowling": "4/34"
+    }
+  },
+  {
+    "id": "p007",
+    "name": "Jos Buttler",
+    "country": "England",
+    "isOverseas": true,
+    "role": "WK",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 94,
+      "bowling": 10,
+      "overall": 94
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Jos_Buttler_in_2023.jpg/330px-Jos_Buttler_in_2023.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 107,
+      "runs": 3582,
+      "battingAvg": 38.11,
+      "strikeRate": 147.53,
+      "hundreds": 7,
+      "fifties": 19,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p008",
+    "name": "Rishabh Pant",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 91,
+      "bowling": 10,
+      "overall": 92
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Rishabh_Pant.jpg/330px-Rishabh_Pant.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 111,
+      "runs": 3284,
+      "battingAvg": 35.31,
+      "strikeRate": 148.93,
+      "hundreds": 1,
+      "fifties": 18,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p009",
+    "name": "Suryakumar Yadav",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 96,
+      "bowling": 15,
+      "overall": 94
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Suryakumar_Yadav_in_PMO_New_Delhi.jpg/330px-Suryakumar_Yadav_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 150,
+      "runs": 3594,
+      "battingAvg": 32.09,
+      "strikeRate": 145.33,
+      "hundreds": 2,
+      "fifties": 24,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p010",
+    "name": "Ravindra Jadeja",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 82,
+      "bowling": 88,
+      "overall": 91
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/PM_Shri_Narendra_Modi_with_Ravindra_Jadeja_%28Cropped%29.jpg/330px-PM_Shri_Narendra_Modi_with_Ravindra_Jadeja_%28Cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 240,
+      "runs": 2959,
+      "battingAvg": 27.4,
+      "strikeRate": 129.72,
+      "hundreds": 0,
+      "fifties": 3,
+      "wickets": 160,
+      "economy": 7.62,
+      "bestBowling": "5/16"
+    }
+  },
+  {
+    "id": "p011",
+    "name": "Andre Russell",
+    "country": "West Indies",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 90,
+      "bowling": 83,
+      "overall": 92
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Andre_Russell_%281%29.jpg/330px-Andre_Russell_%281%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 126,
+      "runs": 2484,
+      "battingAvg": 29.22,
+      "strikeRate": 174.93,
+      "hundreds": 0,
+      "fifties": 11,
+      "wickets": 115,
+      "economy": 9.29,
+      "bestBowling": "5/15"
+    }
+  },
+  {
+    "id": "p012",
+    "name": "Sunil Narine",
+    "country": "West Indies",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 80,
+      "bowling": 92,
+      "overall": 92
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Sunil_Narine.jpg/330px-Sunil_Narine.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 177,
+      "runs": 1534,
+      "battingAvg": 17.04,
+      "strikeRate": 165.84,
+      "hundreds": 1,
+      "fifties": 7,
+      "wickets": 180,
+      "economy": 6.73,
+      "bestBowling": "5/19"
+    }
+  },
+  {
+    "id": "p013",
+    "name": "Heinrich Klaasen",
+    "country": "South Africa",
+    "isOverseas": true,
+    "role": "WK",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 94,
+      "bowling": 10,
+      "overall": 93
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 35,
+      "runs": 993,
+      "battingAvg": 38.19,
+      "strikeRate": 168.31,
+      "hundreds": 1,
+      "fifties": 6,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p014",
+    "name": "Mitchell Starc",
+    "country": "Australia",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 38,
+      "bowling": 92,
+      "overall": 90
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/RSA_vs_AUS_Day_1_-_Mitchel_Starch_-2.jpg/330px-RSA_vs_AUS_Day_1_-_Mitchel_Starch_-2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 41,
+      "runs": 105,
+      "battingAvg": 11.67,
+      "strikeRate": 103.96,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 51,
+      "economy": 8.21,
+      "bestBowling": "4/33"
+    }
+  },
+  {
+    "id": "p015",
+    "name": "KL Rahul",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 90,
+      "bowling": 10,
+      "overall": 90
+    },
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/69/KL_Rahul_at_Femina_Miss_India_2018_Grand_Finale_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "stats": {
+      "matches": 132,
+      "runs": 4683,
+      "battingAvg": 45.47,
+      "strikeRate": 134.61,
+      "hundreds": 4,
+      "fifties": 37,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p016",
+    "name": "Shubman Gill",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Marquee",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 93,
+      "bowling": 14,
+      "overall": 91
+    },
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/34/Shubman_Gill_2023_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "stats": {
+      "matches": 103,
+      "runs": 3216,
+      "battingAvg": 37.84,
+      "strikeRate": 135.7,
+      "hundreds": 4,
+      "fifties": 20,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p017",
+    "name": "Yashasvi Jaiswal",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 92,
+      "bowling": 18,
+      "overall": 90
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Yashasvi_Jaiswal_in_PMO_New_Delhi.jpg/330px-Yashasvi_Jaiswal_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 52,
+      "runs": 1607,
+      "battingAvg": 32.14,
+      "strikeRate": 150.61,
+      "hundreds": 2,
+      "fifties": 9,
+      "wickets": 0,
+      "economy": 11.5,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p018",
+    "name": "Travis Head",
+    "country": "Australia",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 93,
+      "bowling": 42,
+      "overall": 91
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/RSA_vs_AUS_Day_3-Travis_Head-1.jpg/330px-RSA_vs_AUS_Day_3-Travis_Head-1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 25,
+      "runs": 772,
+      "battingAvg": 36.76,
+      "strikeRate": 173.48,
+      "hundreds": 1,
+      "fifties": 5,
+      "wickets": 2,
+      "economy": 10.67,
+      "bestBowling": "1/21"
+    }
+  },
+  {
+    "id": "p019",
+    "name": "Shreyas Iyer",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 89,
+      "bowling": 15,
+      "overall": 88
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Shreyas_Iyer_snapped_at_the_airport_%28Cropped%29.jpg/330px-Shreyas_Iyer_snapped_at_the_airport_%28Cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 115,
+      "runs": 3127,
+      "battingAvg": 32.24,
+      "strikeRate": 127.48,
+      "hundreds": 0,
+      "fifties": 21,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p020",
+    "name": "Ruturaj Gaikwad",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 90,
+      "bowling": 15,
+      "overall": 89
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Ruturaj_Gaikwad.jpeg/330px-Ruturaj_Gaikwad.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 66,
+      "runs": 2380,
+      "battingAvg": 41.75,
+      "strikeRate": 136.86,
+      "hundreds": 2,
+      "fifties": 18,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p021",
+    "name": "Faf du Plessis",
+    "country": "South Africa",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 88,
+      "bowling": 16,
+      "overall": 87
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Faf_du_Plessis_2019_Boxing_Day.jpg/330px-Faf_du_Plessis_2019_Boxing_Day.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 145,
+      "runs": 4571,
+      "battingAvg": 35.99,
+      "strikeRate": 136.37,
+      "hundreds": 0,
+      "fifties": 37,
+      "wickets": 0,
+      "economy": 8.5,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p022",
+    "name": "David Warner",
+    "country": "Australia",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 87,
+      "bowling": 12,
+      "overall": 86
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/DAVID_WARNER_%2811704782453%29.jpg/330px-DAVID_WARNER_%2811704782453%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 184,
+      "runs": 6565,
+      "battingAvg": 40.52,
+      "strikeRate": 139.77,
+      "hundreds": 4,
+      "fifties": 62,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p023",
+    "name": "Rinku Singh",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 88,
+      "bowling": 14,
+      "overall": 87
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Rinkutinkusinghisking.jpg/330px-Rinkutinkusinghisking.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 45,
+      "runs": 893,
+      "battingAvg": 30.79,
+      "strikeRate": 143.34,
+      "hundreds": 0,
+      "fifties": 4,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p024",
+    "name": "Tilak Varma",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 88,
+      "bowling": 32,
+      "overall": 87
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Tilak_Varma_in_March_2026.png/330px-Tilak_Varma_in_March_2026.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 107,
+      "runs": 2707,
+      "battingAvg": 34.61,
+      "strikeRate": 146.19,
+      "hundreds": 1,
+      "fifties": 19,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p025",
+    "name": "Abhishek Sharma",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 90,
+      "bowling": 55,
+      "overall": 88
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 102,
+      "runs": 2703,
+      "battingAvg": 36.25,
+      "strikeRate": 156.65,
+      "hundreds": 2,
+      "fifties": 19,
+      "wickets": 6,
+      "economy": 10.1,
+      "bestBowling": "1/28"
+    }
+  },
+  {
+    "id": "p026",
+    "name": "Sai Sudharsan",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 89,
+      "bowling": 15,
+      "overall": 87
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 90,
+      "runs": 2355,
+      "battingAvg": 34.18,
+      "strikeRate": 153.42,
+      "hundreds": 1,
+      "fifties": 16,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p027",
+    "name": "David Miller",
+    "country": "South Africa",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 87,
+      "bowling": 12,
+      "overall": 86
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/David_Miller_2025_interview_%28cropped%29.png/500px-David_Miller_2025_interview_%28cropped%29.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 103,
+      "runs": 2531,
+      "battingAvg": 32.84,
+      "strikeRate": 148.96,
+      "hundreds": 0,
+      "fifties": 17,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p028",
+    "name": "Shimron Hetmyer",
+    "country": "West Indies",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 85,
+      "bowling": 12,
+      "overall": 84
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Shimron_Hetmyer.jpg/330px-Shimron_Hetmyer.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 72,
+      "runs": 1546,
+      "battingAvg": 31.6,
+      "strikeRate": 149.5,
+      "hundreds": 0,
+      "fifties": 11,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p029",
+    "name": "Tristan Stubbs",
+    "country": "South Africa",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 87,
+      "bowling": 35,
+      "overall": 86
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 100,
+      "runs": 2330,
+      "battingAvg": 33.04,
+      "strikeRate": 145.46,
+      "hundreds": 2,
+      "fifties": 16,
+      "wickets": 3,
+      "economy": 8.6,
+      "bestBowling": "1/19"
+    }
+  },
+  {
+    "id": "p030",
+    "name": "Jake Fraser-McGurk",
+    "country": "Australia",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 86,
+      "bowling": 15,
+      "overall": 84
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/260328_D3_Jake_Fraser-McGurk_01.jpg/330px-260328_D3_Jake_Fraser-McGurk_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 89,
+      "runs": 2329,
+      "battingAvg": 33.07,
+      "strikeRate": 148.23,
+      "hundreds": 1,
+      "fifties": 16,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p031",
+    "name": "Rajat Patidar",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 87,
+      "bowling": 14,
+      "overall": 85
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 100,
+      "runs": 2627,
+      "battingAvg": 33.94,
+      "strikeRate": 148.46,
+      "hundreds": 2,
+      "fifties": 18,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p032",
+    "name": "Shivam Dube",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 87,
+      "bowling": 45,
+      "overall": 86
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Shivam_Dube_in_PMO_New_Delhi.jpg/330px-Shivam_Dube_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 81,
+      "runs": 1922,
+      "battingAvg": 33.64,
+      "strikeRate": 145.46,
+      "hundreds": 2,
+      "fifties": 13,
+      "wickets": 3,
+      "economy": 8.6,
+      "bestBowling": "1/25"
+    }
+  },
+  {
+    "id": "p033",
+    "name": "Aiden Markram",
+    "country": "South Africa",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 85,
+      "bowling": 48,
+      "overall": 85
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Aiden_Markram_interview_after_WTC_final_2025_%28cropped%29.png/330px-Aiden_Markram_interview_after_WTC_final_2025_%28cropped%29.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 82,
+      "runs": 1805,
+      "battingAvg": 31.6,
+      "strikeRate": 143.5,
+      "hundreds": 0,
+      "fifties": 12,
+      "wickets": 4,
+      "economy": 8.7,
+      "bestBowling": "1/20"
+    }
+  },
+  {
+    "id": "p034",
+    "name": "Devon Conway",
+    "country": "New Zealand",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 86,
+      "bowling": 10,
+      "overall": 85
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 77,
+      "runs": 2024,
+      "battingAvg": 32.87,
+      "strikeRate": 148.73,
+      "hundreds": 2,
+      "fifties": 14,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p035",
+    "name": "Kane Williamson",
+    "country": "New Zealand",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 86,
+      "bowling": 20,
+      "overall": 84
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Kane_Williamson_in_2019.jpg/330px-Kane_Williamson_in_2019.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 94,
+      "runs": 2307,
+      "battingAvg": 32.07,
+      "strikeRate": 147.73,
+      "hundreds": 0,
+      "fifties": 16,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p036",
+    "name": "Harry Brook",
+    "country": "England",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 86,
+      "bowling": 18,
+      "overall": 84
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Harry_Brook_County_cricket_cropped.jpg/330px-Harry_Brook_County_cricket_cropped.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 78,
+      "runs": 1747,
+      "battingAvg": 32.97,
+      "strikeRate": 144.73,
+      "hundreds": 0,
+      "fifties": 12,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p037",
+    "name": "Venkatesh Iyer",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 85,
+      "bowling": 48,
+      "overall": 85
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Venkatesh_Iyer.png/330px-Venkatesh_Iyer.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 91,
+      "runs": 2079,
+      "battingAvg": 32,
+      "strikeRate": 145.5,
+      "hundreds": 1,
+      "fifties": 14,
+      "wickets": 2,
+      "economy": 9.1,
+      "bestBowling": "1/24"
+    }
+  },
+  {
+    "id": "p038",
+    "name": "Rovman Powell",
+    "country": "West Indies",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 82,
+      "bowling": 30,
+      "overall": 81
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 81,
+      "runs": 1737,
+      "battingAvg": 28.99,
+      "strikeRate": 141.31,
+      "hundreds": 0,
+      "fifties": 12,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p039",
+    "name": "Tim David",
+    "country": "Australia",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 85,
+      "bowling": 22,
+      "overall": 83
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/DAVID_WARNER_%2811704782453%29.jpg/500px-DAVID_WARNER_%2811704782453%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 88,
+      "runs": 2259,
+      "battingAvg": 32.1,
+      "strikeRate": 147.5,
+      "hundreds": 2,
+      "fifties": 16,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p040",
+    "name": "Shashank Singh",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 84,
+      "bowling": 25,
+      "overall": 83
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 88,
+      "runs": 1890,
+      "battingAvg": 30.83,
+      "strikeRate": 145.27,
+      "hundreds": 0,
+      "fifties": 13,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p041",
+    "name": "Nitish Rana",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 82,
+      "bowling": 38,
+      "overall": 81
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Nitish_Kumar_Reddy_BGT_2024_%28cropped%29_2.jpg/500px-Nitish_Kumar_Reddy_BGT_2024_%28cropped%29_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 68,
+      "runs": 1580,
+      "battingAvg": 29.69,
+      "strikeRate": 144.81,
+      "hundreds": 0,
+      "fifties": 11,
+      "wickets": 2,
+      "economy": 9.7,
+      "bestBowling": "1/24"
+    }
+  },
+  {
+    "id": "p042",
+    "name": "Rahul Tripathi",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 82,
+      "bowling": 12,
+      "overall": 80
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Yuzvendra_Chahal_in_PMO_New_Delhi.jpg/500px-Yuzvendra_Chahal_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 66,
+      "runs": 1279,
+      "battingAvg": 28.89,
+      "strikeRate": 142.31,
+      "hundreds": 0,
+      "fifties": 9,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p043",
+    "name": "Devdutt Padikkal",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 81,
+      "bowling": 12,
+      "overall": 79
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Devdutt_Padikkal.jpg/330px-Devdutt_Padikkal.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 74,
+      "runs": 1604,
+      "battingAvg": 28.32,
+      "strikeRate": 140.58,
+      "hundreds": 0,
+      "fifties": 11,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p044",
+    "name": "Mayank Agarwal",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 75,
+    "ratings": {
+      "batting": 79,
+      "bowling": 10,
+      "overall": 78
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/2_38_Agarwal_mugshot.jpg/330px-2_38_Agarwal_mugshot.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 49,
+      "runs": 995,
+      "battingAvg": 27.78,
+      "strikeRate": 140.12,
+      "hundreds": 0,
+      "fifties": 7,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p045",
+    "name": "Ajinkya Rahane",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 82,
+      "bowling": 10,
+      "overall": 80
+    },
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/96/Ajinkya_Rahane_2016_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "stats": {
+      "matches": 77,
+      "runs": 1574,
+      "battingAvg": 28.99,
+      "strikeRate": 144.31,
+      "hundreds": 0,
+      "fifties": 11,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p046",
+    "name": "Rilee Rossouw",
+    "country": "South Africa",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 81,
+      "bowling": 14,
+      "overall": 80
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/RILEE_ROSSOUW_%2815706681502%29.jpg/330px-RILEE_ROSSOUW_%2815706681502%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 56,
+      "runs": 1178,
+      "battingAvg": 29.12,
+      "strikeRate": 137.08,
+      "hundreds": 0,
+      "fifties": 8,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p047",
+    "name": "Daryl Mitchell",
+    "country": "New Zealand",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 85,
+      "bowling": 48,
+      "overall": 84
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 90,
+      "runs": 2207,
+      "battingAvg": 32.4,
+      "strikeRate": 143,
+      "hundreds": 2,
+      "fifties": 15,
+      "wickets": 3,
+      "economy": 8.6,
+      "bestBowling": "1/28"
+    }
+  },
+  {
+    "id": "p048",
+    "name": "Shubham Dubey",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 50,
+    "ratings": {
+      "batting": 77,
+      "bowling": 12,
+      "overall": 76
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Sameer_rizvi_With_Rashid_Zirak.jpg/500px-Sameer_rizvi_With_Rashid_Zirak.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 60,
+      "runs": 1106,
+      "battingAvg": 26.15,
+      "strikeRate": 134.15,
+      "hundreds": 0,
+      "fifties": 8,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p049",
+    "name": "Arshdeep Singh",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 18,
+      "bowling": 92,
+      "overall": 90
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Arshdeep_Singh_Family_%28Cropped%29.jpg/330px-Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Arshdeep_Singh_Family_%28Cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 65,
+      "runs": 29,
+      "battingAvg": 5.8,
+      "strikeRate": 76.32,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 76,
+      "economy": 9.03,
+      "bestBowling": "5/32"
+    }
+  },
+  {
+    "id": "p050",
+    "name": "Mohammed Shami",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 20,
+      "bowling": 92,
+      "overall": 90
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Mohammed_Shami_Arjuna_Award_%28cropped%29.jpg/330px-Mohammed_Shami_Arjuna_Award_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 110,
+      "runs": 74,
+      "battingAvg": 6.17,
+      "strikeRate": 94.87,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 127,
+      "economy": 8.44,
+      "bestBowling": "4/11"
+    }
+  },
+  {
+    "id": "p051",
+    "name": "Mohammed Siraj",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 16,
+      "bowling": 89,
+      "overall": 88
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Mohammad_Siraj_%28cropped%29.jpg/330px-Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Mohammad_Siraj_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 90,
+      "runs": 185,
+      "battingAvg": 8.24,
+      "strikeRate": 89.2,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 105,
+      "economy": 8.07,
+      "bestBowling": "5/12"
+    }
+  },
+  {
+    "id": "p052",
+    "name": "Kuldeep Yadav",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 24,
+      "bowling": 92,
+      "overall": 90
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Kuldeep_Yadav_in_PMO_New_Delhi.jpg/330px-Kuldeep_Yadav_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 84,
+      "runs": 183,
+      "battingAvg": 15.25,
+      "strikeRate": 91.96,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 87,
+      "economy": 8.15,
+      "bestBowling": "4/14"
+    }
+  },
+  {
+    "id": "p053",
+    "name": "Yuzvendra Chahal",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 14,
+      "bowling": 91,
+      "overall": 89
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Yuzvendra_Chahal_in_PMO_New_Delhi.jpg/330px-Yuzvendra_Chahal_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 160,
+      "runs": 37,
+      "battingAvg": 5.29,
+      "strikeRate": 44.05,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 205,
+      "economy": 7.84,
+      "bestBowling": "5/40"
+    }
+  },
+  {
+    "id": "p054",
+    "name": "Trent Boult",
+    "country": "New Zealand",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 22,
+      "bowling": 93,
+      "overall": 91
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/2018.02.03.22.23.14-AUSvNZL_T20_AUS_innings%2C_SCG_%2839533156665%29.jpg/330px-2018.02.03.22.23.14-AUSvNZL_T20_AUS_innings%2C_SCG_%2839533156665%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 103,
+      "runs": 85,
+      "battingAvg": 9.44,
+      "strikeRate": 107.59,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 121,
+      "economy": 8.29,
+      "bestBowling": "4/18"
+    }
+  },
+  {
+    "id": "p055",
+    "name": "Kagiso Rabada",
+    "country": "South Africa",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 28,
+      "bowling": 91,
+      "overall": 90
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/RSA_vs_AUS_Day_2_-_Kagiso_Rabada.jpg/330px-RSA_vs_AUS_Day_2_-_Kagiso_Rabada.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 80,
+      "runs": 206,
+      "battingAvg": 12.12,
+      "strikeRate": 104.57,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 117,
+      "economy": 8.48,
+      "bestBowling": "4/21"
+    }
+  },
+  {
+    "id": "p056",
+    "name": "Jofra Archer",
+    "country": "England",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 30,
+      "bowling": 91,
+      "overall": 89
+    },
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/de/Jofra_Archer_%283%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "stats": {
+      "matches": 101,
+      "runs": 258,
+      "battingAvg": 10.2,
+      "strikeRate": 95.5,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 122,
+      "economy": 7.51,
+      "bestBowling": "4/33"
+    }
+  },
+  {
+    "id": "p057",
+    "name": "Josh Hazlewood",
+    "country": "Australia",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 18,
+      "bowling": 92,
+      "overall": 90
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/RSA_vs_AUS_Day_1_-_Josh_Hazlewood-1_%28cropped%29.jpg/330px-RSA_vs_AUS_Day_1_-_Josh_Hazlewood-1_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 108,
+      "runs": 230,
+      "battingAvg": 8.52,
+      "strikeRate": 90.1,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 133,
+      "economy": 7.73,
+      "bestBowling": "5/12"
+    }
+  },
+  {
+    "id": "p058",
+    "name": "Matheesha Pathirana",
+    "country": "Sri Lanka",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 12,
+      "bowling": 91,
+      "overall": 89
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 100,
+      "runs": 192,
+      "battingAvg": 7.68,
+      "strikeRate": 87.4,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 121,
+      "economy": 7.81,
+      "bestBowling": "5/24"
+    }
+  },
+  {
+    "id": "p059",
+    "name": "Varun Chakaravarthy",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 15,
+      "bowling": 91,
+      "overall": 89
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 103,
+      "runs": 209,
+      "battingAvg": 8.1,
+      "strikeRate": 88.75,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 125,
+      "economy": 7.71,
+      "bestBowling": "5/24"
+    }
+  },
+  {
+    "id": "p060",
+    "name": "Ravi Bishnoi",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 20,
+      "bowling": 88,
+      "overall": 86
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Vishnois_At_Khejarli_Environment_Fair.jpg/500px-Vishnois_At_Khejarli_Environment_Fair.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 95,
+      "runs": 209,
+      "battingAvg": 8.8,
+      "strikeRate": 91,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 109,
+      "economy": 8.05,
+      "bestBowling": "4/23"
+    }
+  },
+  {
+    "id": "p061",
+    "name": "Bhuvneshwar Kumar",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 32,
+      "bowling": 87,
+      "overall": 86
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Bhuvneshwar_kumar_With_Rashid_Zirak_%28Bhuvneshwar_Kumar_cropped%29.jpg/330px-Bhuvneshwar_kumar_With_Rashid_Zirak_%28Bhuvneshwar_Kumar_cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 176,
+      "runs": 306,
+      "battingAvg": 8.5,
+      "strikeRate": 96.84,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 181,
+      "economy": 7.56,
+      "bestBowling": "5/19"
+    }
+  },
+  {
+    "id": "p062",
+    "name": "T Natarajan",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 12,
+      "bowling": 87,
+      "overall": 85
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/T_Natarajan.jpg/330px-T_Natarajan.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 91,
+      "runs": 175,
+      "battingAvg": 7.68,
+      "strikeRate": 87.4,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 102,
+      "economy": 7.93,
+      "bestBowling": "4/15"
+    }
+  },
+  {
+    "id": "p063",
+    "name": "Harshal Patel",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 36,
+      "bowling": 87,
+      "overall": 86
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 95,
+      "runs": 262,
+      "battingAvg": 11.04,
+      "strikeRate": 98.2,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 107,
+      "economy": 8.13,
+      "bestBowling": "4/21"
+    }
+  },
+  {
+    "id": "p064",
+    "name": "Prasidh Krishna",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 14,
+      "bowling": 87,
+      "overall": 85
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Prasidh_Krishna.jpg/330px-Prasidh_Krishna.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 80,
+      "runs": 159,
+      "battingAvg": 7.96,
+      "strikeRate": 88.3,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 90,
+      "economy": 8.13,
+      "bestBowling": "5/24"
+    }
+  },
+  {
+    "id": "p065",
+    "name": "Avesh Khan",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 16,
+      "bowling": 85,
+      "overall": 84
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 77,
+      "runs": 159,
+      "battingAvg": 8.24,
+      "strikeRate": 89.2,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 83,
+      "economy": 8.39,
+      "bestBowling": "3/23"
+    }
+  },
+  {
+    "id": "p066",
+    "name": "Khaleel Ahmed",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 14,
+      "bowling": 85,
+      "overall": 83
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/2_29_Khaleel_mugshot.jpg/330px-2_29_Khaleel_mugshot.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 86,
+      "runs": 171,
+      "battingAvg": 7.96,
+      "strikeRate": 88.3,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 93,
+      "economy": 8.09,
+      "bestBowling": "4/18"
+    }
+  },
+  {
+    "id": "p067",
+    "name": "Mukesh Kumar",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 14,
+      "bowling": 83,
+      "overall": 82
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 81,
+      "runs": 161,
+      "battingAvg": 7.96,
+      "strikeRate": 88.3,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 84,
+      "economy": 8.05,
+      "bestBowling": "3/15"
+    }
+  },
+  {
+    "id": "p068",
+    "name": "Deepak Chahar",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 42,
+      "bowling": 85,
+      "overall": 84
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Deepak_Chahar.jpg/330px-Deepak_Chahar.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 73,
+      "runs": 217,
+      "battingAvg": 11.88,
+      "strikeRate": 100.9,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 79,
+      "economy": 8.39,
+      "bestBowling": "4/26"
+    }
+  },
+  {
+    "id": "p069",
+    "name": "Harshit Rana",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 30,
+      "bowling": 87,
+      "overall": 85
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 84,
+      "runs": 214,
+      "battingAvg": 10.2,
+      "strikeRate": 95.5,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 94,
+      "economy": 7.63,
+      "bestBowling": "4/15"
+    }
+  },
+  {
+    "id": "p070",
+    "name": "Mayank Yadav",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 14,
+      "bowling": 88,
+      "overall": 85
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/TejashwiYadavDarbhanga.jpg/500px-TejashwiYadavDarbhanga.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 85,
+      "runs": 169,
+      "battingAvg": 7.96,
+      "strikeRate": 88.3,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 97,
+      "economy": 7.55,
+      "bestBowling": "5/28"
+    }
+  },
+  {
+    "id": "p071",
+    "name": "Anrich Nortje",
+    "country": "South Africa",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 18,
+      "bowling": 87,
+      "overall": 85
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 83,
+      "runs": 177,
+      "battingAvg": 8.52,
+      "strikeRate": 90.1,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 93,
+      "economy": 7.63,
+      "bestBowling": "5/18"
+    }
+  },
+  {
+    "id": "p072",
+    "name": "Mark Wood",
+    "country": "England",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 22,
+      "bowling": 88,
+      "overall": 86
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Mark_wood_bowling_boxing_day_test.jpg/330px-Mark_wood_bowling_boxing_day_test.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 80,
+      "runs": 182,
+      "battingAvg": 9.08,
+      "strikeRate": 91.9,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 92,
+      "economy": 8.15,
+      "bestBowling": "5/26"
+    }
+  },
+  {
+    "id": "p073",
+    "name": "Noor Ahmad",
+    "country": "Afghanistan",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 18,
+      "bowling": 89,
+      "overall": 87
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Sunshine_at_Dunstanburgh.JPG/500px-Sunshine_at_Dunstanburgh.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 94,
+      "runs": 200,
+      "battingAvg": 8.52,
+      "strikeRate": 90.1,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 110,
+      "economy": 7.47,
+      "bestBowling": "5/12"
+    }
+  },
+  {
+    "id": "p074",
+    "name": "Maheesh Theekshana",
+    "country": "Sri Lanka",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 20,
+      "bowling": 86,
+      "overall": 84
+    },
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1b/The_Prime_Minister_welcomes_the_World_Cup_winning_cricketers_%2852764650104%29_-_Sam_Curran_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "stats": {
+      "matches": 86,
+      "runs": 189,
+      "battingAvg": 8.8,
+      "strikeRate": 91,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 95,
+      "economy": 7.91,
+      "bestBowling": "3/21"
+    }
+  },
+  {
+    "id": "p075",
+    "name": "Adam Zampa",
+    "country": "Australia",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 18,
+      "bowling": 88,
+      "overall": 86
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Adam_Zampa_2023.jpg/330px-Adam_Zampa_2023.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 96,
+      "runs": 204,
+      "battingAvg": 8.52,
+      "strikeRate": 90.1,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 110,
+      "economy": 7.75,
+      "bestBowling": "4/31"
+    }
+  },
+  {
+    "id": "p076",
+    "name": "Lockie Ferguson",
+    "country": "New Zealand",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 22,
+      "bowling": 86,
+      "overall": 84
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Lockie_Ferguson.jpg/330px-Lockie_Ferguson.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 90,
+      "runs": 204,
+      "battingAvg": 9.08,
+      "strikeRate": 91.9,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 99,
+      "economy": 8.31,
+      "bestBowling": "4/18"
+    }
+  },
+  {
+    "id": "p077",
+    "name": "Mustafizur Rahman",
+    "country": "Bangladesh",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 15,
+      "bowling": 86,
+      "overall": 84
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Mustafizur_Rahman_%284%29_%28cropped%29.jpg/330px-Mustafizur_Rahman_%284%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 76,
+      "runs": 154,
+      "battingAvg": 8.1,
+      "strikeRate": 88.75,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 84,
+      "economy": 8.51,
+      "bestBowling": "4/26"
+    }
+  },
+  {
+    "id": "p078",
+    "name": "Sandeep Sharma",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 16,
+      "bowling": 86,
+      "overall": 84
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 78,
+      "runs": 161,
+      "battingAvg": 8.24,
+      "strikeRate": 89.2,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 86,
+      "economy": 8.21,
+      "bestBowling": "4/18"
+    }
+  },
+  {
+    "id": "p079",
+    "name": "Tushar Deshpande",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 75,
+    "ratings": {
+      "batting": 18,
+      "bowling": 82,
+      "overall": 81
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Tushar_Deshpande.jpg/330px-Tushar_Deshpande.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 68,
+      "runs": 145,
+      "battingAvg": 8.52,
+      "strikeRate": 90.1,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 69,
+      "economy": 8.03,
+      "bestBowling": "4/26"
+    }
+  },
+  {
+    "id": "p080",
+    "name": "Mohit Sharma",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 75,
+    "ratings": {
+      "batting": 16,
+      "bowling": 83,
+      "overall": 81
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 70,
+      "runs": 144,
+      "battingAvg": 8.24,
+      "strikeRate": 89.2,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 72,
+      "economy": 8.05,
+      "bestBowling": "4/28"
+    }
+  },
+  {
+    "id": "p081",
+    "name": "Axar Patel",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 78,
+      "bowling": 89,
+      "overall": 90
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Axar_Patel_in_PMO_New_Delhi.jpg/330px-Axar_Patel_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 150,
+      "runs": 1653,
+      "battingAvg": 21.47,
+      "strikeRate": 130.88,
+      "hundreds": 0,
+      "fifties": 3,
+      "wickets": 123,
+      "economy": 7.28,
+      "bestBowling": "4/21"
+    }
+  },
+  {
+    "id": "p082",
+    "name": "Liam Livingstone",
+    "country": "England",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 86,
+      "bowling": 76,
+      "overall": 87
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 98,
+      "runs": 2319,
+      "battingAvg": 32.87,
+      "strikeRate": 157.47,
+      "hundreds": 1,
+      "fifties": 13,
+      "wickets": 75,
+      "economy": 8.29,
+      "bestBowling": "3/19"
+    }
+  },
+  {
+    "id": "p083",
+    "name": "Glenn Maxwell",
+    "country": "Australia",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 87,
+      "bowling": 77,
+      "overall": 88
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Glen_Maxwell_2026_%28cropped%29.jpg/330px-Glen_Maxwell_2026_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 134,
+      "runs": 2771,
+      "battingAvg": 24.74,
+      "strikeRate": 156.73,
+      "hundreds": 0,
+      "fifties": 18,
+      "wickets": 37,
+      "economy": 8.28,
+      "bestBowling": "2/15"
+    }
+  },
+  {
+    "id": "p084",
+    "name": "Sam Curran",
+    "country": "England",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 77,
+      "bowling": 84,
+      "overall": 86
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/The_Prime_Minister_welcomes_the_World_Cup_winning_cricketers_%2852764650104%29_-_Sam_Curran_%28cropped%29.jpg/330px-The_Prime_Minister_welcomes_the_World_Cup_winning_cricketers_%2852764650104%29_-_Sam_Curran_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 88,
+      "runs": 1779,
+      "battingAvg": 28.07,
+      "strikeRate": 147.27,
+      "hundreds": 0,
+      "fifties": 10,
+      "wickets": 77,
+      "economy": 7.51,
+      "bestBowling": "4/18"
+    }
+  },
+  {
+    "id": "p085",
+    "name": "Cameron Green",
+    "country": "Australia",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 85,
+      "bowling": 80,
+      "overall": 87
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/RSA_vs_AUS_Day_4-Cameron_Green-1.jpg/330px-RSA_vs_AUS_Day_4-Cameron_Green-1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 107,
+      "runs": 2491,
+      "battingAvg": 32.33,
+      "strikeRate": 156.33,
+      "hundreds": 1,
+      "fifties": 14,
+      "wickets": 88,
+      "economy": 7.7,
+      "bestBowling": "3/23"
+    }
+  },
+  {
+    "id": "p086",
+    "name": "Marcus Stoinis",
+    "country": "Australia",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 85,
+      "bowling": 77,
+      "overall": 86
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/2018.01.21.15.22.25-Stoinis_%2839081521620%29.jpg/330px-2018.01.21.15.22.25-Stoinis_%2839081521620%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 83,
+      "runs": 1932,
+      "battingAvg": 32.33,
+      "strikeRate": 156.33,
+      "hundreds": 0,
+      "fifties": 11,
+      "wickets": 65,
+      "economy": 8.34,
+      "bestBowling": "3/28"
+    }
+  },
+  {
+    "id": "p087",
+    "name": "Mitchell Marsh",
+    "country": "Australia",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 86,
+      "bowling": 74,
+      "overall": 86
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Mitchell_Marsh.jpg/330px-Mitchell_Marsh.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 98,
+      "runs": 2319,
+      "battingAvg": 32.87,
+      "strikeRate": 157.47,
+      "hundreds": 0,
+      "fifties": 13,
+      "wickets": 73,
+      "economy": 8.38,
+      "bestBowling": "3/18"
+    }
+  },
+  {
+    "id": "p088",
+    "name": "Washington Sundar",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 74,
+      "bowling": 83,
+      "overall": 84
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Washington_Sundar.jpg/330px-Washington_Sundar.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 86,
+      "runs": 1639,
+      "battingAvg": 26.47,
+      "strikeRate": 143.87,
+      "hundreds": 0,
+      "fifties": 9,
+      "wickets": 74,
+      "economy": 7.56,
+      "bestBowling": "4/15"
+    }
+  },
+  {
+    "id": "p089",
+    "name": "Ravichandran Ashwin",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 66,
+      "bowling": 87,
+      "overall": 85
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/The_Minister_of_State_for_Youth_Affairs_and_Sports_%28Independent_Charge%29%2C_Shri_Sarbananda_Sonowal_conferring_the_Arjuna_Award_on_cricketer_Ravichandran_Ashwin%2C_in_New_Delhi_on_July_31%2C_2015_cropped.jpg/330px-thumbnail.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 211,
+      "runs": 800,
+      "battingAvg": 13.56,
+      "strikeRate": 118.69,
+      "hundreds": 0,
+      "fifties": 1,
+      "wickets": 180,
+      "economy": 7.12,
+      "bestBowling": "4/34"
+    }
+  },
+  {
+    "id": "p090",
+    "name": "Krunal Pandya",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 74,
+      "bowling": 83,
+      "overall": 84
+    },
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Krunal_Pandya_and_Hardik_Pandya_%28cropped%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "stats": {
+      "matches": 88,
+      "runs": 1677,
+      "battingAvg": 26.47,
+      "strikeRate": 143.87,
+      "hundreds": 0,
+      "fifties": 10,
+      "wickets": 76,
+      "economy": 7.96,
+      "bestBowling": "4/17"
+    }
+  },
+  {
+    "id": "p091",
+    "name": "Riyan Parag",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 86,
+      "bowling": 68,
+      "overall": 85
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 89,
+      "runs": 2106,
+      "battingAvg": 32.87,
+      "strikeRate": 157.47,
+      "hundreds": 0,
+      "fifties": 12,
+      "wickets": 59,
+      "economy": 8.76,
+      "bestBowling": "3/28"
+    }
+  },
+  {
+    "id": "p092",
+    "name": "Nitish Kumar Reddy",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 83,
+      "bowling": 77,
+      "overall": 85
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Nitish_Kumar_Reddy_BGT_2024_%28cropped%29_2.jpg/330px-Nitish_Kumar_Reddy_BGT_2024_%28cropped%29_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 80,
+      "runs": 1801,
+      "battingAvg": 31.27,
+      "strikeRate": 154.07,
+      "hundreds": 0,
+      "fifties": 10,
+      "wickets": 63,
+      "economy": 7.94,
+      "bestBowling": "3/34"
+    }
+  },
+  {
+    "id": "p093",
+    "name": "Marco Jansen",
+    "country": "South Africa",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 70,
+      "bowling": 87,
+      "overall": 86
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/RSA_vs_AUS_Day_2_-_Marco_Jansen.jpg/330px-RSA_vs_AUS_Day_2_-_Marco_Jansen.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 88,
+      "runs": 1542,
+      "battingAvg": 24.33,
+      "strikeRate": 139.33,
+      "hundreds": 0,
+      "fifties": 9,
+      "wickets": 81,
+      "economy": 7.37,
+      "bestBowling": "4/33"
+    }
+  },
+  {
+    "id": "p094",
+    "name": "Wanindu Hasaranga",
+    "country": "Sri Lanka",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 68,
+      "bowling": 89,
+      "overall": 86
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Waniya.jpg/330px-Waniya.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 93,
+      "runs": 1558,
+      "battingAvg": 23.27,
+      "strikeRate": 137.07,
+      "hundreds": 0,
+      "fifties": 9,
+      "wickets": 88,
+      "economy": 7.38,
+      "bestBowling": "4/33"
+    }
+  },
+  {
+    "id": "p095",
+    "name": "Will Jacks",
+    "country": "England",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 85,
+      "bowling": 72,
+      "overall": 84
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/4_20_Will_Jacks.jpg/330px-4_20_Will_Jacks.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 88,
+      "runs": 2048,
+      "battingAvg": 32.33,
+      "strikeRate": 156.33,
+      "hundreds": 0,
+      "fifties": 12,
+      "wickets": 63,
+      "economy": 8.67,
+      "bestBowling": "3/22"
+    }
+  },
+  {
+    "id": "p096",
+    "name": "Moeen Ali",
+    "country": "England",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 79,
+      "bowling": 78,
+      "overall": 83
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/2018.01.06.17.47.32-Moeen_Ali_%2838876905344%29_%28cropped%29.jpg/330px-2018.01.06.17.47.32-Moeen_Ali_%2838876905344%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 69,
+      "runs": 1447,
+      "battingAvg": 29.13,
+      "strikeRate": 149.53,
+      "hundreds": 0,
+      "fifties": 8,
+      "wickets": 55,
+      "economy": 8.09,
+      "bestBowling": "3/17"
+    }
+  },
+  {
+    "id": "p097",
+    "name": "Mitchell Santner",
+    "country": "New Zealand",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 68,
+      "bowling": 86,
+      "overall": 84
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Glenn_Phillips.jpg/500px-Glenn_Phillips.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 92,
+      "runs": 1541,
+      "battingAvg": 23.27,
+      "strikeRate": 137.07,
+      "hundreds": 0,
+      "fifties": 9,
+      "wickets": 83,
+      "economy": 7.52,
+      "bestBowling": "4/21"
+    }
+  },
+  {
+    "id": "p098",
+    "name": "Rachin Ravindra",
+    "country": "New Zealand",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 84,
+      "bowling": 72,
+      "overall": 84
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Rachin_Ravindra.jpg/330px-Rachin_Ravindra.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 78,
+      "runs": 1786,
+      "battingAvg": 31.8,
+      "strikeRate": 155.2,
+      "hundreds": 1,
+      "fifties": 10,
+      "wickets": 56,
+      "economy": 8.67,
+      "bestBowling": "3/27"
+    }
+  },
+  {
+    "id": "p099",
+    "name": "Shardul Thakur",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 64,
+      "bowling": 81,
+      "overall": 81
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Atendulkarwedding.jpg/500px-Atendulkarwedding.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 71,
+      "runs": 1080,
+      "battingAvg": 21.13,
+      "strikeRate": 132.53,
+      "hundreds": 0,
+      "fifties": 6,
+      "wickets": 59,
+      "economy": 8.25,
+      "bestBowling": "3/18"
+    }
+  },
+  {
+    "id": "p100",
+    "name": "Rahul Tewatia",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 81,
+      "bowling": 72,
+      "overall": 82
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Vatika_Business_Towers_Faridabad.png/500px-Vatika_Business_Towers_Faridabad.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 86,
+      "runs": 1870,
+      "battingAvg": 30.2,
+      "strikeRate": 151.8,
+      "hundreds": 0,
+      "fifties": 11,
+      "wickets": 61,
+      "economy": 8.67,
+      "bestBowling": "3/18"
+    }
+  },
+  {
+    "id": "p101",
+    "name": "Shahbaz Ahmed",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 71,
+      "bowling": 79,
+      "overall": 80
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Shabaz_Ahmed_Senior.jpg/330px-Shabaz_Ahmed_Senior.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 68,
+      "runs": 1218,
+      "battingAvg": 24.87,
+      "strikeRate": 140.47,
+      "hundreds": 0,
+      "fifties": 7,
+      "wickets": 55,
+      "economy": 8.35,
+      "bestBowling": "3/24"
+    }
+  },
+  {
+    "id": "p102",
+    "name": "Romario Shepherd",
+    "country": "West Indies",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 78,
+      "bowling": 78,
+      "overall": 82
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 82,
+      "runs": 1689,
+      "battingAvg": 28.6,
+      "strikeRate": 148.4,
+      "hundreds": 0,
+      "fifties": 10,
+      "wickets": 65,
+      "economy": 8.39,
+      "bestBowling": "3/19"
+    }
+  },
+  {
+    "id": "p103",
+    "name": "Azmatullah Omarzai",
+    "country": "Afghanistan",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 76,
+      "bowling": 79,
+      "overall": 82
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 87,
+      "runs": 1724,
+      "battingAvg": 27.53,
+      "strikeRate": 146.13,
+      "hundreds": 0,
+      "fifties": 10,
+      "wickets": 71,
+      "economy": 7.85,
+      "bestBowling": "3/24"
+    }
+  },
+  {
+    "id": "p104",
+    "name": "Jacob Bethell",
+    "country": "England",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 81,
+      "bowling": 71,
+      "overall": 81
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 70,
+      "runs": 1522,
+      "battingAvg": 30.2,
+      "strikeRate": 151.8,
+      "hundreds": 0,
+      "fifties": 9,
+      "wickets": 49,
+      "economy": 8.12,
+      "bestBowling": "3/32"
+    }
+  },
+  {
+    "id": "p105",
+    "name": "Deepak Hooda",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 75,
+    "ratings": {
+      "batting": 76,
+      "bowling": 64,
+      "overall": 78
+    },
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Randeep_Hooda_BIG_Star_Entertainment_Awards.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "stats": {
+      "matches": 65,
+      "runs": 1288,
+      "battingAvg": 27.53,
+      "strikeRate": 146.13,
+      "hundreds": 0,
+      "fifties": 7,
+      "wickets": 39,
+      "economy": 8.75,
+      "bestBowling": "3/25"
+    }
+  },
+  {
+    "id": "p106",
+    "name": "Vijay Shankar",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 75,
+    "ratings": {
+      "batting": 76,
+      "bowling": 65,
+      "overall": 78
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Vijay_Shankar_4.jpg/330px-Vijay_Shankar_4.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 69,
+      "runs": 1368,
+      "battingAvg": 27.53,
+      "strikeRate": 146.13,
+      "hundreds": 0,
+      "fifties": 8,
+      "wickets": 43,
+      "economy": 8.7,
+      "bestBowling": "3/24"
+    }
+  },
+  {
+    "id": "p107",
+    "name": "Sanju Samson",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 90,
+      "bowling": 10,
+      "overall": 90
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Sanju_Samson_in_PMO_New_Delhi.jpg/330px-Sanju_Samson_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 167,
+      "runs": 4419,
+      "battingAvg": 30.69,
+      "strikeRate": 138.96,
+      "hundreds": 3,
+      "fifties": 25,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p108",
+    "name": "Nicholas Pooran",
+    "country": "West Indies",
+    "isOverseas": true,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 92,
+      "bowling": 10,
+      "overall": 91
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Gheorghe_Tattarescu_-_Sfantul_Nicolae.jpg/500px-Gheorghe_Tattarescu_-_Sfantul_Nicolae.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 76,
+      "runs": 1769,
+      "battingAvg": 32.16,
+      "strikeRate": 162.29,
+      "hundreds": 0,
+      "fifties": 9,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p109",
+    "name": "Ishan Kishan",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 87,
+      "bowling": 10,
+      "overall": 87
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Ishan_Kishan.jpg/330px-Ishan_Kishan.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 86,
+      "runs": 2046,
+      "battingAvg": 33.74,
+      "strikeRate": 144.46,
+      "hundreds": 0,
+      "fifties": 14,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p110",
+    "name": "Phil Salt",
+    "country": "England",
+    "isOverseas": true,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 200,
+    "ratings": {
+      "batting": 90,
+      "bowling": 10,
+      "overall": 89
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/2_02_Phil_Salt.jpg/330px-2_02_Phil_Salt.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 98,
+      "runs": 2741,
+      "battingAvg": 35.35,
+      "strikeRate": 155.15,
+      "hundreds": 2,
+      "fifties": 19,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p111",
+    "name": "Quinton de Kock",
+    "country": "South Africa",
+    "isOverseas": true,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 87,
+      "bowling": 10,
+      "overall": 86
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/QUINTON_DE_KOCK_%2815681398316%29.jpg/330px-QUINTON_DE_KOCK_%2815681398316%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 84,
+      "runs": 2247,
+      "battingAvg": 33.44,
+      "strikeRate": 145.96,
+      "hundreds": 0,
+      "fifties": 15,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p112",
+    "name": "MS Dhoni",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 85,
+      "bowling": 10,
+      "overall": 88
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/MS_Dhoni_%28Prabhav_%2723_-_RiGI_2023%29.jpg/330px-MS_Dhoni_%28Prabhav_%2723_-_RiGI_2023%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 264,
+      "runs": 5243,
+      "battingAvg": 39.13,
+      "strikeRate": 137.54,
+      "hundreds": 0,
+      "fifties": 24,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p113",
+    "name": "Dhruv Jurel",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 84,
+      "bowling": 10,
+      "overall": 84
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Dhruv_Jurel.jpg/330px-Dhruv_Jurel.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 79,
+      "runs": 1876,
+      "battingAvg": 31.03,
+      "strikeRate": 149.27,
+      "hundreds": 0,
+      "fifties": 13,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p114",
+    "name": "Jitesh Sharma",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 83,
+      "bowling": 10,
+      "overall": 82
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/The_Wanderers_2.jpg/500px-The_Wanderers_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 68,
+      "runs": 1482,
+      "battingAvg": 29.46,
+      "strikeRate": 145.54,
+      "hundreds": 0,
+      "fifties": 10,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p115",
+    "name": "Prabhsimran Singh",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 83,
+      "bowling": 10,
+      "overall": 82
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Anmolpreet_Singh_2.jpg/500px-Anmolpreet_Singh_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 86,
+      "runs": 2002,
+      "battingAvg": 30.76,
+      "strikeRate": 144.54,
+      "hundreds": 0,
+      "fifties": 14,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p116",
+    "name": "Rahmanullah Gurbaz",
+    "country": "Afghanistan",
+    "isOverseas": true,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 85,
+      "bowling": 10,
+      "overall": 84
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 88,
+      "runs": 1895,
+      "battingAvg": 31.7,
+      "strikeRate": 142.5,
+      "hundreds": 1,
+      "fifties": 13,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p117",
+    "name": "Ryan Rickelton",
+    "country": "South Africa",
+    "isOverseas": true,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 84,
+      "bowling": 10,
+      "overall": 83
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/2_40_Ryan_Rickleton.jpg/330px-2_40_Ryan_Rickleton.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 86,
+      "runs": 1895,
+      "battingAvg": 31.63,
+      "strikeRate": 146.27,
+      "hundreds": 0,
+      "fifties": 13,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p118",
+    "name": "Jonny Bairstow",
+    "country": "England",
+    "isOverseas": true,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 85,
+      "bowling": 10,
+      "overall": 84
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/2_05_Bairstow_out.jpg/330px-2_05_Bairstow_out.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 86,
+      "runs": 2083,
+      "battingAvg": 32,
+      "strikeRate": 147,
+      "hundreds": 1,
+      "fifties": 14,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p119",
+    "name": "Josh Inglis",
+    "country": "Australia",
+    "isOverseas": true,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 84,
+      "bowling": 10,
+      "overall": 83
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/RSA_vs_AUS_Day_3-Josh_Inglis_04.jpg/330px-RSA_vs_AUS_Day_3-Josh_Inglis_04.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 72,
+      "runs": 1586,
+      "battingAvg": 31.23,
+      "strikeRate": 148.77,
+      "hundreds": 0,
+      "fifties": 11,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p120",
+    "name": "Anuj Rawat",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 50,
+    "ratings": {
+      "batting": 77,
+      "bowling": 10,
+      "overall": 76
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 46,
+      "runs": 966,
+      "battingAvg": 26.25,
+      "strikeRate": 137.65,
+      "hundreds": 0,
+      "fifties": 7,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p121",
+    "name": "KS Bharat",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 50,
+    "ratings": {
+      "batting": 76,
+      "bowling": 10,
+      "overall": 75
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 37,
+      "runs": 696,
+      "battingAvg": 24.58,
+      "strikeRate": 139.42,
+      "hundreds": 0,
+      "fifties": 5,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p122",
+    "name": "Vishnu Vinod",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 40,
+    "ratings": {
+      "batting": 75,
+      "bowling": 10,
+      "overall": 74
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Sree_Vallabha_Temple_Thiruvalla.jpg/500px-Sree_Vallabha_Temple_Thiruvalla.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 39,
+      "runs": 636,
+      "battingAvg": 23.41,
+      "strikeRate": 130.19,
+      "hundreds": 0,
+      "fifties": 4,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p123",
+    "name": "Abishek Porel",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 75,
+    "ratings": {
+      "batting": 82,
+      "bowling": 10,
+      "overall": 81
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 79,
+      "runs": 1619,
+      "battingAvg": 29.79,
+      "strikeRate": 145.31,
+      "hundreds": 0,
+      "fifties": 11,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p124",
+    "name": "Kusal Mendis",
+    "country": "Sri Lanka",
+    "isOverseas": true,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 75,
+    "ratings": {
+      "batting": 80,
+      "bowling": 10,
+      "overall": 79
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 74,
+      "runs": 1535,
+      "battingAvg": 28.05,
+      "strikeRate": 141.85,
+      "hundreds": 0,
+      "fifties": 11,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p125",
+    "name": "Nehal Wadhera",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Uncapped / Budget",
+    "basePrice": 30,
+    "ratings": {
+      "batting": 80,
+      "bowling": 18,
+      "overall": 79
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 35,
+      "runs": 766,
+      "battingAvg": 27.95,
+      "strikeRate": 144.35,
+      "hundreds": 0,
+      "fifties": 5,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p126",
+    "name": "Ashutosh Sharma",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Uncapped / Budget",
+    "basePrice": 30,
+    "ratings": {
+      "batting": 82,
+      "bowling": 14,
+      "overall": 80
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 39,
+      "runs": 898,
+      "battingAvg": 30.09,
+      "strikeRate": 140.81,
+      "hundreds": 0,
+      "fifties": 6,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p127",
+    "name": "Naman Dhir",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "Uncapped / Budget",
+    "basePrice": 30,
+    "ratings": {
+      "batting": 81,
+      "bowling": 64,
+      "overall": 80
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 27,
+      "runs": 587,
+      "battingAvg": 30.2,
+      "strikeRate": 151.8,
+      "hundreds": 0,
+      "fifties": 3,
+      "wickets": 16,
+      "economy": 8.85,
+      "bestBowling": "3/22"
+    }
+  },
+  {
+    "id": "p128",
+    "name": "Angkrish Raghuvanshi",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Uncapped / Budget",
+    "basePrice": 30,
+    "ratings": {
+      "batting": 80,
+      "bowling": 15,
+      "overall": 78
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/%E0%A6%87%E0%A6%A1%E0%A7%87%E0%A6%A8_%E0%A6%97%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%E0%A6%A8%E0%A7%87_%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6_%E0%A6%93_%E0%A6%AA%E0%A6%BE%E0%A6%95%E0%A6%BF%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A6%BE%E0%A6%A8%E0%A7%87%E0%A6%B0_%E0%A6%96%E0%A7%87%E0%A6%B2%E0%A6%BE_%E0%A7%AB.jpg/500px-%E0%A6%87%E0%A6%A1%E0%A7%87%E0%A6%A8_%E0%A6%97%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%E0%A6%A8%E0%A7%87_%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6_%E0%A6%93_%E0%A6%AA%E0%A6%BE%E0%A6%95%E0%A6%BF%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A6%BE%E0%A6%A8%E0%A7%87%E0%A6%B0_%E0%A6%96%E0%A7%87%E0%A6%B2%E0%A6%BE_%E0%A7%AB.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 11,
+      "runs": 251,
+      "battingAvg": 28.55,
+      "strikeRate": 141.35,
+      "hundreds": 0,
+      "fifties": 2,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p129",
+    "name": "Sameer Rizvi",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Uncapped / Budget",
+    "basePrice": 30,
+    "ratings": {
+      "batting": 78,
+      "bowling": 20,
+      "overall": 76
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Sameer_rizvi_With_Rashid_Zirak.jpg/330px-Sameer_rizvi_With_Rashid_Zirak.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 24,
+      "runs": 484,
+      "battingAvg": 26.62,
+      "strikeRate": 138.38,
+      "hundreds": 0,
+      "fifties": 3,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p130",
+    "name": "Ayush Badoni",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Uncapped / Budget",
+    "basePrice": 30,
+    "ratings": {
+      "batting": 80,
+      "bowling": 30,
+      "overall": 79
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 28,
+      "runs": 590,
+      "battingAvg": 27.85,
+      "strikeRate": 143.85,
+      "hundreds": 0,
+      "fifties": 4,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p131",
+    "name": "Ramandeep Singh",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "Uncapped / Budget",
+    "basePrice": 30,
+    "ratings": {
+      "batting": 80,
+      "bowling": 68,
+      "overall": 80
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 12,
+      "runs": 256,
+      "battingAvg": 29.67,
+      "strikeRate": 150.67,
+      "hundreds": 0,
+      "fifties": 1,
+      "wickets": 8,
+      "economy": 8.76,
+      "bestBowling": "3/25"
+    }
+  },
+  {
+    "id": "p132",
+    "name": "Abdul Samad",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Uncapped / Budget",
+    "basePrice": 30,
+    "ratings": {
+      "batting": 79,
+      "bowling": 25,
+      "overall": 78
+    },
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Abdul_Samad.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "stats": {
+      "matches": 21,
+      "runs": 423,
+      "battingAvg": 27.58,
+      "strikeRate": 139.12,
+      "hundreds": 0,
+      "fifties": 3,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p133",
+    "name": "Yash Dayal",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Uncapped / Budget",
+    "basePrice": 30,
+    "ratings": {
+      "batting": 14,
+      "bowling": 83,
+      "overall": 81
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 16,
+      "runs": 32,
+      "battingAvg": 7.96,
+      "strikeRate": 88.3,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 17,
+      "economy": 8.55,
+      "bestBowling": "4/18"
+    }
+  },
+  {
+    "id": "p134",
+    "name": "Vaibhav Arora",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Uncapped / Budget",
+    "basePrice": 30,
+    "ratings": {
+      "batting": 14,
+      "bowling": 81,
+      "overall": 80
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 33,
+      "runs": 66,
+      "battingAvg": 7.96,
+      "strikeRate": 88.3,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 33,
+      "economy": 8.1,
+      "bestBowling": "3/17"
+    }
+  },
+  {
+    "id": "p135",
+    "name": "Akash Madhwal",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 12,
+      "bowling": 80,
+      "overall": 78
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 14,
+      "runs": 27,
+      "battingAvg": 7.68,
+      "strikeRate": 87.4,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 14,
+      "economy": 8.98,
+      "bestBowling": "4/24"
+    }
+  },
+  {
+    "id": "p136",
+    "name": "Mohsin Khan",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Uncapped / Budget",
+    "basePrice": 30,
+    "ratings": {
+      "batting": 16,
+      "bowling": 82,
+      "overall": 80
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 21,
+      "runs": 43,
+      "battingAvg": 8.24,
+      "strikeRate": 89.2,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 21,
+      "economy": 8.63,
+      "bestBowling": "3/25"
+    }
+  },
+  {
+    "id": "p137",
+    "name": "Rasikh Salam",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 18,
+      "bowling": 81,
+      "overall": 79
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/IG_20231222_080959.jpg/330px-IG_20231222_080959.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 10,
+      "runs": 21,
+      "battingAvg": 8.52,
+      "strikeRate": 90.1,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 10,
+      "economy": 8.8,
+      "bestBowling": "4/22"
+    }
+  },
+  {
+    "id": "p138",
+    "name": "Suyash Sharma",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 12,
+      "bowling": 80,
+      "overall": 78
+    },
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Suyash_Sharma.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "stats": {
+      "matches": 36,
+      "runs": 69,
+      "battingAvg": 7.68,
+      "strikeRate": 87.4,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 35,
+      "economy": 8.38,
+      "bestBowling": "4/30"
+    }
+  },
+  {
+    "id": "p139",
+    "name": "Manav Suthar",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 30,
+      "bowling": 78,
+      "overall": 76
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/1932_Indian_Test_Cricket_team.jpg/500px-1932_Indian_Test_Cricket_team.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 24,
+      "runs": 61,
+      "battingAvg": 10.2,
+      "strikeRate": 95.5,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 22,
+      "economy": 8.84,
+      "bestBowling": "4/30"
+    }
+  },
+  {
+    "id": "p140",
+    "name": "Sai Kishore",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Uncapped / Budget",
+    "basePrice": 30,
+    "ratings": {
+      "batting": 28,
+      "bowling": 83,
+      "overall": 81
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/4_15_Sai_Kishore.jpg/330px-4_15_Sai_Kishore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 18,
+      "runs": 45,
+      "battingAvg": 9.92,
+      "strikeRate": 94.6,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 19,
+      "economy": 8.55,
+      "bestBowling": "4/16"
+    }
+  },
+  {
+    "id": "p141",
+    "name": "Anshul Kamboj",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 55,
+      "bowling": 79,
+      "overall": 78
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Anshul_Kamboj.jpg/330px-Anshul_Kamboj.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 18,
+      "runs": 212,
+      "battingAvg": 16.33,
+      "strikeRate": 122.33,
+      "hundreds": 0,
+      "fifties": 1,
+      "wickets": 15,
+      "economy": 7.95,
+      "bestBowling": "3/17"
+    }
+  },
+  {
+    "id": "p142",
+    "name": "Vipraj Nigam",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 64,
+      "bowling": 79,
+      "overall": 79
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 12,
+      "runs": 183,
+      "battingAvg": 21.13,
+      "strikeRate": 132.53,
+      "hundreds": 0,
+      "fifties": 1,
+      "wickets": 10,
+      "economy": 8.25,
+      "bestBowling": "3/15"
+    }
+  },
+  {
+    "id": "p143",
+    "name": "Priyansh Arya",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 81,
+      "bowling": 14,
+      "overall": 79
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 34,
+      "runs": 764,
+      "battingAvg": 29.02,
+      "strikeRate": 141.08,
+      "hundreds": 0,
+      "fifties": 5,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p144",
+    "name": "Vaibhav Suryavanshi",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 80,
+      "bowling": 12,
+      "overall": 78
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Vaibhav_Suryavanshi_meets_PM_Modi.jpg/330px-Vaibhav_Suryavanshi_meets_PM_Modi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 32,
+      "runs": 723,
+      "battingAvg": 28.55,
+      "strikeRate": 136.85,
+      "hundreds": 0,
+      "fifties": 5,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p145",
+    "name": "Kumar Kushagra",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 75,
+      "bowling": 10,
+      "overall": 75
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Ishan_Kishan.jpg/500px-Ishan_Kishan.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 27,
+      "runs": 442,
+      "battingAvg": 23.51,
+      "strikeRate": 138.19,
+      "hundreds": 0,
+      "fifties": 3,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p146",
+    "name": "Robin Minz",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 76,
+      "bowling": 10,
+      "overall": 75
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Sameer_rizvi_With_Rashid_Zirak.jpg/500px-Sameer_rizvi_With_Rashid_Zirak.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 24,
+      "runs": 472,
+      "battingAvg": 24.88,
+      "strikeRate": 131.92,
+      "hundreds": 0,
+      "fifties": 3,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p147",
+    "name": "Urvil Patel",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 78,
+      "bowling": 10,
+      "overall": 76
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 25,
+      "runs": 538,
+      "battingAvg": 26.92,
+      "strikeRate": 139.88,
+      "hundreds": 0,
+      "fifties": 4,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p148",
+    "name": "Luvnith Sisodia",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 74,
+      "bowling": 10,
+      "overall": 73
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/%E0%A6%87%E0%A6%A1%E0%A7%87%E0%A6%A8_%E0%A6%97%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%E0%A6%A8%E0%A7%87_%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6_%E0%A6%93_%E0%A6%AA%E0%A6%BE%E0%A6%95%E0%A6%BF%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A6%BE%E0%A6%A8%E0%A7%87%E0%A6%B0_%E0%A6%96%E0%A7%87%E0%A6%B2%E0%A6%BE_%E0%A7%AB.jpg/500px-%E0%A6%87%E0%A6%A1%E0%A7%87%E0%A6%A8_%E0%A6%97%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%E0%A6%A8%E0%A7%87_%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6_%E0%A6%93_%E0%A6%AA%E0%A6%BE%E0%A6%95%E0%A6%BF%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A6%BE%E0%A6%A8%E0%A7%87%E0%A6%B0_%E0%A6%96%E0%A7%87%E0%A6%B2%E0%A6%BE_%E0%A7%AB.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 34,
+      "runs": 550,
+      "battingAvg": 22.94,
+      "strikeRate": 136.46,
+      "hundreds": 0,
+      "fifties": 4,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    }
+  },
+  {
+    "id": "p149",
+    "name": "Simarjeet Singh",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 18,
+      "bowling": 78,
+      "overall": 76
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Atendulkarwedding.jpg/500px-Atendulkarwedding.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 32,
+      "runs": 68,
+      "battingAvg": 8.52,
+      "strikeRate": 90.1,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 29,
+      "economy": 8.64,
+      "bestBowling": "4/12"
+    }
+  },
+  {
+    "id": "p150",
+    "name": "Yash Thakur",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 14,
+      "bowling": 79,
+      "overall": 77
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 37,
+      "runs": 74,
+      "battingAvg": 7.96,
+      "strikeRate": 88.3,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 35,
+      "economy": 8.96,
+      "bestBowling": "3/19"
+    }
+  },
+  {
+    "id": "p151",
+    "name": "Swapnil Singh",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 65,
+      "bowling": 76,
+      "overall": 76
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Raebareli_Collage.jpg/500px-Raebareli_Collage.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 31,
+      "runs": 484,
+      "battingAvg": 21.67,
+      "strikeRate": 133.67,
+      "hundreds": 0,
+      "fifties": 3,
+      "wickets": 24,
+      "economy": 8.19,
+      "bestBowling": "3/22"
+    }
+  },
+  {
+    "id": "p152",
+    "name": "Vyshak Vijaykumar",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Uncapped / Budget",
+    "basePrice": 20,
+    "ratings": {
+      "batting": 16,
+      "bowling": 79,
+      "overall": 77
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Adam_Gilchrist_in_January_2013.jpg/500px-Adam_Gilchrist_in_January_2013.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 14,
+      "runs": 29,
+      "battingAvg": 8.24,
+      "strikeRate": 89.2,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 13,
+      "economy": 8.76,
+      "bestBowling": "4/20"
+    }
+  }
+]

@@ -1,0 +1,192 @@
+import express from 'express';
+import http from 'http';
+import cors from 'cors';
+import { Server } from 'socket.io';
+import { RoomManager } from './roomManager.js';
+
+const PORT = Number(process.env.PORT) || 3001;
+const CLIENT_URL = process.env.CLIENT_URL || '*';
+
+const allowedOrigins =
+  CLIENT_URL === '*'
+    ? '*'
+    : CLIENT_URL.split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+const app = express();
+app.use(
+  cors({
+    origin: allowedOrigins,
+    methods: ['GET', 'POST']
+  })
+);
+app.use(express.json());
+
+app.get('/health', (_req, res) => {
+  res.json({
+    ok: true,
+    service: 'ipl-auction-server',
+    uptime: Math.round(process.uptime()),
+    timestamp: new Date().toISOString()
+  });
+});
+
+app.get('/', (_req, res) => {
+  res.json({
+    message: 'IPL Auction Web Game Socket.io Server is running.',
+    health: '/health'
+  });
+});
+
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: allowedOrigins,
+    methods: ['GET', 'POST']
+  },
+  maxHttpBufferSize: 1e6 // 1 MB max packet (custom 128x128 Base64 logos are < 50 KB)
+});
+
+const roomManager = new RoomManager(io);
+
+io.on('connection', (socket) => {
+  socket.on('create_room', (payload, cb) => {
+    const res = roomManager.createRoom(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('join_room', (payload, cb) => {
+    const res = roomManager.joinRoom(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('rejoin_room', (payload, cb) => {
+    const res = roomManager.rejoinRoom(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('leave_room', (_payload, cb) => {
+    const res = roomManager.leaveRoom(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('update_team_profile', (payload, cb) => {
+    const res = roomManager.updateTeamProfile(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('update_lobby_settings', (payload, cb) => {
+    const res = roomManager.updateLobbySettings(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('add_bot_team', (_payload, cb) => {
+    const res = roomManager.addBotTeam(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('remove_lobby_team', (payload, cb) => {
+    const res = roomManager.removeLobbyTeam(socket, payload?.teamId);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('start_auction', (_payload, cb) => {
+    const res = roomManager.startAuction(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('place_bid', (_payload, cb) => {
+    const res = roomManager.placeBid(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('player_pass', (_payload, cb) => {
+    const res = roomManager.passCurrentPlayer(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('host_fast_forward', (_payload, cb) => {
+    const res = roomManager.fastForwardCurrentPlayer(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('host_pause_resume', (_payload, cb) => {
+    const res = roomManager.togglePause(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+  socket.on('toggle_pause', (_payload, cb) => {
+    const res = roomManager.togglePause(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('host_skip_player', (_payload, cb) => {
+    const res = roomManager.skipCurrentPlayer(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+  socket.on('skip_player', (_payload, cb) => {
+    const res = roomManager.skipCurrentPlayer(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('host_trigger_accelerated', (_payload, cb) => {
+    const res = roomManager.triggerAcceleratedRound(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+  socket.on('trigger_accelerated', (_payload, cb) => {
+    const res = roomManager.triggerAcceleratedRound(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('end_auction_early', (_payload, cb) => {
+    const res = roomManager.endAuctionEarly(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('host_kick_or_bot', (payload, cb) => {
+    const res = roomManager.replaceWithBot(socket, payload?.teamId);
+    if (typeof cb === 'function') cb(res);
+  });
+  socket.on('replace_with_bot', (payload, cb) => {
+    const res = roomManager.replaceWithBot(socket, payload?.teamId);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('submit_playing_xi', (payload, cb) => {
+    const res = roomManager.submitPlayingXI(socket, payload?.playerIds);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('force_start_league', (_payload, cb) => {
+    const res = roomManager.forceStartLeague(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('rematch_league', (_payload, cb) => {
+    const res = roomManager.rematchLeague(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('play_again', (_payload, cb) => {
+    const res = roomManager.playAgain(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('send_banter', (payload, cb) => {
+    const res = roomManager.sendBanter(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('send_reaction', (payload, cb) => {
+    const res = roomManager.sendReaction(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('disconnect', () => {
+    roomManager.handleDisconnect(socket);
+  });
+});
+
+server.listen(PORT, () => {
+  console.log(`IPL Auction server listening on http://localhost:${PORT}`);
+});
