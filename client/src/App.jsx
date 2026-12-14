@@ -9,6 +9,7 @@ import { ReactionOverlay } from './components/ReactionOverlay';
 import { soundEngine } from './utils/soundEngine';
 
 const SESSION_KEY = 'ipl_auction_session';
+const ROOM_TOKENS_KEY = 'ipl_auction_room_tokens';
 const SERVER_URL = import.meta.env.VITE_SERVER_URL?.trim() || undefined;
 
 function readSavedSession() {
@@ -29,12 +30,29 @@ function readTabSession() {
   }
 }
 
+function readTokenForRoom(roomCode) {
+  try {
+    const code = String(roomCode || '').trim().toUpperCase();
+    const saved = readSavedSession();
+    if (saved?.roomCode === code && saved?.reconnectToken) return saved;
+    const rawMap = localStorage.getItem(ROOM_TOKENS_KEY);
+    const map = rawMap ? JSON.parse(rawMap) : {};
+    return map[code] || null;
+  } catch {
+    return null;
+  }
+}
+
 function writeSavedSession(session) {
   try {
     if (session) {
       const json = JSON.stringify(session);
       localStorage.setItem(SESSION_KEY, json);
       sessionStorage.setItem(SESSION_KEY, json);
+      const rawMap = localStorage.getItem(ROOM_TOKENS_KEY);
+      const map = rawMap ? JSON.parse(rawMap) : {};
+      map[session.roomCode] = session;
+      localStorage.setItem(ROOM_TOKENS_KEY, JSON.stringify(map));
     } else {
       localStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem(SESSION_KEY);
@@ -44,12 +62,51 @@ function writeSavedSession(session) {
   }
 }
 
+function clearTokenForRoom(roomCode) {
+  try {
+    const code = String(roomCode || '').trim().toUpperCase();
+    const rawMap = localStorage.getItem(ROOM_TOKENS_KEY);
+    if (rawMap) {
+      const map = JSON.parse(rawMap);
+      delete map[code];
+      localStorage.setItem(ROOM_TOKENS_KEY, JSON.stringify(map));
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function isSessionActiveInAnotherTab(reconnectToken) {
+  if (typeof BroadcastChannel === 'undefined' || !reconnectToken) {
+    return Promise.resolve(false);
+  }
+  return new Promise((resolve) => {
+    const bc = new BroadcastChannel('ipl_auction_tabs');
+    let settled = false;
+    const done = (val) => {
+      if (settled) return;
+      settled = true;
+      bc.close();
+      resolve(val);
+    };
+    bc.onmessage = (ev) => {
+      if (ev.data?.type === 'ACTIVE_ACK' && ev.data.reconnectToken === reconnectToken) {
+        done(true);
+      }
+    };
+    bc.postMessage({ type: 'PING_SESSION', reconnectToken });
+    setTimeout(() => done(false), 60);
+  });
+}
+
 export default function App() {
   const socketRef = useRef(null);
   const lastTickSoundRef = useRef(null);
+  const activeTokenRef = useRef(null);
 
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [reconnecting, setReconnecting] = useState(false);
   const [error, setError] = useState('');
   const [room, setRoom] = useState(null);
   const [myTeamId, setMyTeamId] = useState(null);
@@ -76,6 +133,20 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    let bc = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      bc = new BroadcastChannel('ipl_auction_tabs');
+      bc.onmessage = (ev) => {
+        if (
+          ev.data?.type === 'PING_SESSION' &&
+          activeTokenRef.current &&
+          ev.data.reconnectToken === activeTokenRef.current
+        ) {
+          bc.postMessage({ type: 'ACTIVE_ACK', reconnectToken: activeTokenRef.current });
+        }
+      };
+    }
+
     const socket = io(SERVER_URL, {
       transports: ['websocket', 'polling'],
       reconnectionAttempts: 10,
@@ -83,21 +154,51 @@ export default function App() {
     });
     socketRef.current = socket;
 
-    socket.on('connect', () => {
+    const attemptRejoin = (session) => {
+      setReconnecting(true);
+      socket.emit('rejoin_room', session, (res) => {
+        setReconnecting(false);
+        if (res?.ok) {
+          activeTokenRef.current = res.reconnectToken || session.reconnectToken;
+          writeSavedSession({
+            roomCode: res.roomCode,
+            teamId: res.teamId,
+            reconnectToken: res.reconnectToken || session.reconnectToken
+          });
+          setRoom(res.state);
+          setMyTeamId(res.teamId);
+        } else {
+          activeTokenRef.current = null;
+          clearTokenForRoom(session.roomCode);
+          writeSavedSession(null);
+          setSavedSession(null);
+        }
+      });
+    };
+
+    socket.on('connect', async () => {
       setConnected(true);
-      const existing = readTabSession();
-      if (existing?.roomCode && existing?.reconnectToken) {
-        socket.emit('rejoin_room', existing, (res) => {
-          if (res?.ok) {
-            setRoom(res.state);
-            setMyTeamId(res.teamId);
-          } else {
-            // Session expired on server; clear stale token if server restarted
-            writeSavedSession(null);
-            setSavedSession(null);
-          }
-        });
+      const tabSession = readTabSession();
+      if (tabSession?.roomCode && tabSession?.reconnectToken) {
+        attemptRejoin(tabSession);
+        return;
       }
+
+      const localSession = readSavedSession();
+      if (localSession?.roomCode && localSession?.reconnectToken) {
+        const usedElsewhere = await isSessionActiveInAnotherTab(localSession.reconnectToken);
+        if (!usedElsewhere) {
+          attemptRejoin(localSession);
+        }
+      }
+    });
+
+    socket.on('rejoin_failed', (payload) => {
+      setReconnecting(false);
+      activeTokenRef.current = null;
+      if (payload?.roomCode) clearTokenForRoom(payload.roomCode);
+      writeSavedSession(null);
+      setSavedSession(null);
     });
 
     socket.on('disconnect', () => {
@@ -202,6 +303,7 @@ export default function App() {
     });
 
     socket.on('kicked_from_room', (payload) => {
+      activeTokenRef.current = null;
       writeSavedSession(null);
       setSavedSession(null);
       setRoom(null);
@@ -210,6 +312,7 @@ export default function App() {
     });
 
     return () => {
+      if (bc) bc.close();
       socket.disconnect();
     };
   }, [showError]);
@@ -240,6 +343,7 @@ export default function App() {
           teamId: res.teamId,
           reconnectToken: res.reconnectToken
         };
+        activeTokenRef.current = session.reconnectToken;
         writeSavedSession(session);
         setSavedSession(session);
         setRoom(res.state);
@@ -255,6 +359,54 @@ export default function App() {
     if (!socket) return;
     setLoading(true);
     setError('');
+
+    const existingForRoom = readTokenForRoom(payload.roomCode);
+    if (existingForRoom?.reconnectToken) {
+      socket.emit(
+        'rejoin_room',
+        { roomCode: payload.roomCode, reconnectToken: existingForRoom.reconnectToken },
+        (res) => {
+          if (res?.ok) {
+            setLoading(false);
+            activeTokenRef.current = res.reconnectToken;
+            writeSavedSession({
+              roomCode: res.roomCode,
+              teamId: res.teamId,
+              reconnectToken: res.reconnectToken
+            });
+            setSavedSession({
+              roomCode: res.roomCode,
+              teamId: res.teamId,
+              reconnectToken: res.reconnectToken
+            });
+            setRoom(res.state);
+            setMyTeamId(res.teamId);
+          } else {
+            // Token expired/invalid; fall back to normal join_room
+            clearTokenForRoom(payload.roomCode);
+            socket.emit('join_room', payload, (joinRes) => {
+              setLoading(false);
+              if (joinRes?.ok) {
+                const session = {
+                  roomCode: joinRes.roomCode,
+                  teamId: joinRes.teamId,
+                  reconnectToken: joinRes.reconnectToken
+                };
+                activeTokenRef.current = session.reconnectToken;
+                writeSavedSession(session);
+                setSavedSession(session);
+                setRoom(joinRes.state);
+                setMyTeamId(joinRes.teamId);
+              } else {
+                showError(joinRes?.error || 'Could not join room.');
+              }
+            });
+          }
+        }
+      );
+      return;
+    }
+
     socket.emit('join_room', payload, (res) => {
       setLoading(false);
       if (res?.ok) {
@@ -263,6 +415,7 @@ export default function App() {
           teamId: res.teamId,
           reconnectToken: res.reconnectToken
         };
+        activeTokenRef.current = session.reconnectToken;
         writeSavedSession(session);
         setSavedSession(session);
         setRoom(res.state);
@@ -277,13 +430,18 @@ export default function App() {
     const socket = socketRef.current;
     if (!socket || !savedSession) return;
     setLoading(true);
+    setReconnecting(true);
     socket.emit('rejoin_room', savedSession, (res) => {
       setLoading(false);
+      setReconnecting(false);
       if (res?.ok) {
+        activeTokenRef.current = res.reconnectToken || savedSession.reconnectToken;
         writeSavedSession(savedSession);
         setRoom(res.state);
         setMyTeamId(res.teamId);
       } else {
+        activeTokenRef.current = null;
+        clearTokenForRoom(savedSession.roomCode);
         writeSavedSession(null);
         setSavedSession(null);
         showError(res?.error || 'Previous room expired.');
@@ -292,12 +450,16 @@ export default function App() {
   };
 
   const handleClearSaved = () => {
+    if (savedSession?.roomCode) clearTokenForRoom(savedSession.roomCode);
     writeSavedSession(null);
     setSavedSession(null);
   };
 
   const handleLeaveRoom = () => {
+    const currentCode = room?.code;
     emitWithAck('leave_room');
+    activeTokenRef.current = null;
+    if (currentCode) clearTokenForRoom(currentCode);
     writeSavedSession(null);
     setSavedSession(null);
     setRoom(null);
@@ -308,6 +470,22 @@ export default function App() {
     const next = soundEngine.toggleMute();
     setMuted(next);
   };
+
+  if (!room && reconnecting) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center px-4 text-center">
+        <div className="bg-slate-900/85 border border-slate-700/80 rounded-3xl p-8 max-w-sm w-full space-y-3 shadow-2xl">
+          <div className="w-10 h-10 mx-auto rounded-full border-4 border-amber-400 border-t-transparent animate-spin" />
+          <h2 className="font-display text-2xl font-bold uppercase text-white">
+            Reconnecting to room...
+          </h2>
+          <p className="text-xs text-slate-400">
+            Restoring your franchise, squad, purse, and live auction state.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (!room) {
     return (
@@ -369,6 +547,7 @@ export default function App() {
           phaseBanner={phaseBanner}
           toast={toast}
           error={error}
+          onLeaveRoom={handleLeaveRoom}
         />
         <ReactionOverlay reactions={reactions} />
       </>
@@ -382,6 +561,7 @@ export default function App() {
         myTeamId={myTeamId}
         onSubmitXI={(playerIds) => emitWithAck('submit_playing_xi', { playerIds })}
         onForceStartLeague={() => emitWithAck('force_start_league')}
+        onLeaveRoom={handleLeaveRoom}
         error={error}
       />
     );

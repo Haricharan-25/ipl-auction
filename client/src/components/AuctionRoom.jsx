@@ -14,7 +14,8 @@ import {
   Clock,
   TrendingUp,
   FastForward,
-  Hand
+  Hand,
+  LogOut
 } from 'lucide-react';
 import { TeamLogo } from './TeamCrests';
 import { SquadDrawer } from './SquadDrawer';
@@ -44,6 +45,7 @@ export function AuctionRoom({
   onReplaceWithBot,
   onSendBanter,
   onSendReaction,
+  onLeaveRoom,
   phaseBanner,
   toast,
   error
@@ -149,6 +151,16 @@ export function AuctionRoom({
             title={muted ? 'Unmute Sound Effects' : 'Mute Sound Effects'}
           >
             {muted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={onLeaveRoom}
+            title="Leave Room"
+            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-900 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-xs font-semibold text-slate-300 hover:text-rose-300 transition"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Leave
           </button>
         </div>
       </header>
@@ -669,7 +681,7 @@ export function AuctionRoom({
 
                     {!t.connected && !t.isBot && (
                       <div className="mt-2 flex items-center justify-between gap-1 bg-rose-950/60 border border-rose-500/40 rounded-lg px-2 py-1">
-                        <span className="text-[10px] text-rose-300 font-semibold">Offline</span>
+                        <span className="text-[10px] text-rose-300 font-semibold">Offline / Reconnecting...</span>
                         {isHost && t.id !== myTeamId && (
                           <button
                             type="button"

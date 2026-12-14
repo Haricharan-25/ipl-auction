@@ -190,7 +190,7 @@ export function LobbyScreen({
                       </span>
                       <span>•</span>
                       <span className={t.connected ? 'text-emerald-400' : 'text-amber-400'}>
-                        {t.isBot ? 'Auto-Bid Ready' : t.connected ? 'Online' : 'Reconnecting…'}
+                        {t.isBot ? 'Auto-Bid Ready' : t.connected ? 'Online' : 'Offline / Reconnecting...'}
                       </span>
                     </div>
                   </div>

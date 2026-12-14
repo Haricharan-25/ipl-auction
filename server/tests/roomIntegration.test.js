@@ -14,16 +14,20 @@ test('RoomManager full lifecycle: create, join, rejoin, bid, skip, end early -> 
   // Minimal mock sockets compatible with RoomManager
   const makeMockSocket = (id) => {
     const rooms = new Set();
+    const emitted = [];
     return {
       id,
       rooms,
+      emitted,
       join(roomCode) {
         rooms.add(roomCode);
       },
       leave(roomCode) {
         rooms.delete(roomCode);
       },
-      emit() {}
+      emit(event, payload) {
+        emitted.push({ event, payload });
+      }
     };
   };
 
@@ -46,10 +50,30 @@ test('RoomManager full lifecycle: create, join, rejoin, bid, skip, end early -> 
   assert.equal(joined.ok, true);
   assert.equal(joined.state.teams.length, 2);
 
-  // Simulate disconnect & reconnect with reconnectToken
+  // Simulate disconnect & reconnect with reconnectToken for P2 and Host
   manager.handleDisconnect(p2Sock);
   const roomObj = manager.rooms.get(created.roomCode);
   assert.equal(roomObj.teams[1].connected, false);
+  assert.equal(roomObj.allHumansDisconnectedAt, null); // Host still online
+
+  // Disconnect Host too -> allHumansDisconnectedAt set, room preserved
+  manager.handleDisconnect(hostSock);
+  assert.ok(roomObj.allHumansDisconnectedAt);
+
+  const hostReSock = makeMockSocket('sock_host_reconnected');
+  const hostRejoined = manager.rejoinRoom(hostReSock, {
+    roomCode: created.roomCode,
+    reconnectToken: created.reconnectToken
+  });
+  assert.equal(hostRejoined.ok, true);
+  assert.equal(roomObj.hostSocketId, 'sock_host_reconnected');
+  assert.equal(roomObj.allHumansDisconnectedAt, null);
+
+  // Missing room emits rejoin_failed
+  const badSock = makeMockSocket('sock_bad');
+  const badRejoin = manager.rejoinRoom(badSock, { roomCode: 'ZZZZ', reconnectToken: 'none' });
+  assert.equal(badRejoin.ok, false);
+  assert.ok(badSock.emitted.some((e) => e.event === 'rejoin_failed'));
 
   const p2NewSock = makeMockSocket('sock_p2_reconnected');
   const rejoined = manager.rejoinRoom(p2NewSock, {
@@ -60,19 +84,19 @@ test('RoomManager full lifecycle: create, join, rejoin, bid, skip, end early -> 
   assert.equal(rejoined.teamId, joined.teamId);
   assert.equal(roomObj.teams[1].connected, true);
 
-  // Start auction
-  const started = manager.startAuction(hostSock);
+  // Start auction (Host still works via hostReSock)
+  const started = manager.startAuction(hostReSock);
   assert.equal(started.ok, true);
   assert.equal(roomObj.phase, 'AUCTION');
   assert.ok(roomObj.auction.currentPlayer);
 
   // Host places opening bid, P2 outbids, Host cannot self-outbid
-  const bid1 = manager.placeBid(hostSock);
+  const bid1 = manager.placeBid(hostReSock);
   assert.equal(bid1.ok, true);
   assert.equal(roomObj.auction.highestBidderId, created.teamId);
   assert.equal(roomObj.auction.timer, 8); // anti-snipe reset
 
-  const selfOutbid = manager.placeBid(hostSock);
+  const selfOutbid = manager.placeBid(hostReSock);
   assert.equal(selfOutbid.ok, false);
 
   const bid2 = manager.placeBid(p2NewSock);
@@ -80,25 +104,25 @@ test('RoomManager full lifecycle: create, join, rejoin, bid, skip, end early -> 
   assert.equal(roomObj.auction.highestBidderId, joined.teamId);
 
   // Host passes -> only non-bot other team passed -> auto-accelerates timer to 2s
-  const passed = manager.passCurrentPlayer(hostSock);
+  const passed = manager.passCurrentPlayer(hostReSock);
   assert.equal(passed.ok, true);
   assert.equal(roomObj.auction.timer, 2);
 
   // If Host decides to bid anyway (not locked out), passedTeams resets
-  const bid3 = manager.placeBid(hostSock);
+  const bid3 = manager.placeBid(hostReSock);
   assert.equal(bid3.ok, true);
   assert.equal(roomObj.auction.passedTeams.size, 0);
   assert.equal(roomObj.auction.timer, 8);
 
   // Host fast-forward cycles timerSpeed 1 -> 2 -> 3 without changing timer or bids
-  const ff2 = manager.fastForwardCurrentPlayer(hostSock);
+  const ff2 = manager.fastForwardCurrentPlayer(hostReSock);
   assert.equal(ff2.ok, true);
   assert.equal(ff2.timerSpeed, 2);
   assert.equal(roomObj.auction.timerSpeed, 2);
   assert.equal(roomObj.auction.timer, 8);
   assert.equal(roomObj.auction.highestBidderId, created.teamId);
 
-  const ff3 = manager.fastForwardCurrentPlayer(hostSock);
+  const ff3 = manager.fastForwardCurrentPlayer(hostReSock);
   assert.equal(ff3.timerSpeed, 3);
 
   // Placing a valid bid during 3x speed keeps timerSpeed at 3x and resets timer to 8s
@@ -108,11 +132,11 @@ test('RoomManager full lifecycle: create, join, rejoin, bid, skip, end early -> 
   assert.equal(roomObj.auction.timer, 8);
 
   // Pause & resume
-  const paused = manager.togglePause(hostSock);
+  const paused = manager.togglePause(hostReSock);
   assert.equal(paused.paused, true);
-  const bidWhilePaused = manager.placeBid(hostSock);
+  const bidWhilePaused = manager.placeBid(hostReSock);
   assert.equal(bidWhilePaused.ok, false);
-  manager.togglePause(hostSock);
+  manager.togglePause(hostReSock);
 
   // Resolve current player naturally -> sells to P2 (teams[1])
   manager.resolveCurrentPlayer(roomObj);
@@ -121,41 +145,41 @@ test('RoomManager full lifecycle: create, join, rejoin, bid, skip, end early -> 
   // Advance to next player -> auto-resets timerSpeed back to 1x
   manager.advanceToNextPlayer(roomObj);
   assert.equal(roomObj.auction.timerSpeed, 1);
-  const skipped = manager.skipCurrentPlayer(hostSock);
+  const skipped = manager.skipCurrentPlayer(hostReSock);
   assert.equal(skipped.ok, true);
   assert.equal(roomObj.auction.unsoldPool.length, 1);
   assert.equal(roomObj.auction.lastResult.status, 'UNSOLD');
 
   // Banter & Reaction tests (1s banter cooldown, 500ms reaction throttle, emoji allowlist)
-  const bMsg = manager.sendBanter(hostSock, { roomCode: created.roomCode, text: '  🔥 Bidding War!  ', isTaunt: true });
+  const bMsg = manager.sendBanter(hostReSock, { roomCode: created.roomCode, text: '  🔥 Bidding War!  ', isTaunt: true });
   assert.equal(bMsg.ok, true);
   assert.equal(bMsg.message.text, '🔥 Bidding War!');
   assert.equal(roomObj.banterFeed.length, 1);
 
-  const bSpam = manager.sendBanter(hostSock, { roomCode: created.roomCode, text: 'spam' });
+  const bSpam = manager.sendBanter(hostReSock, { roomCode: created.roomCode, text: 'spam' });
   assert.equal(bSpam.ok, false);
 
-  const rBad = manager.sendReaction(hostSock, { roomCode: created.roomCode, emoji: '🚀' });
+  const rBad = manager.sendReaction(hostReSock, { roomCode: created.roomCode, emoji: '🚀' });
   assert.equal(rBad.ok, false);
-  const rOk = manager.sendReaction(hostSock, { roomCode: created.roomCode, emoji: '🔥' });
+  const rOk = manager.sendReaction(hostReSock, { roomCode: created.roomCode, emoji: '🔥' });
   assert.equal(rOk.ok, true);
-  const rSpam = manager.sendReaction(hostSock, { roomCode: created.roomCode, emoji: '💸' });
+  const rSpam = manager.sendReaction(hostReSock, { roomCode: created.roomCode, emoji: '💸' });
   assert.equal(rSpam.ok, false);
   assert.equal(manager.serializeRoom(roomObj).banterFeed.length, 1);
 
   // Trigger Accelerated Round using unsoldPool
-  const accel = manager.triggerAcceleratedRound(hostSock);
+  const accel = manager.triggerAcceleratedRound(hostReSock);
   assert.equal(accel.ok, true);
   assert.equal(roomObj.phase, 'ACCELERATED');
   assert.equal(roomObj.auction.timer, 10);
 
   // Toggle bot takeover on P2
-  const botOn = manager.replaceWithBot(hostSock, joined.teamId);
+  const botOn = manager.replaceWithBot(hostReSock, joined.teamId);
   assert.equal(botOn.ok, true);
   assert.equal(botOn.isBot, true);
 
   // Finish auction early -> auto-fills remaining minSquad (11) and enters PLAYING_XI
-  const ended = manager.endAuctionEarly(hostSock);
+  const ended = manager.endAuctionEarly(hostReSock);
   assert.equal(ended.ok, true);
   assert.equal(roomObj.phase, 'PLAYING_XI');
   assert.equal(roomObj.teams[0].squad.length, 11);
@@ -164,7 +188,7 @@ test('RoomManager full lifecycle: create, join, rejoin, bid, skip, end early -> 
   // Bot team auto-locked XI; submitting Host XI triggers SIMULATION automatically
   assert.equal(roomObj.playingXiTimer, 90);
   assert.equal(roomObj.teams[1].xiLocked, true);
-  const xi1 = manager.submitPlayingXI(hostSock, roomObj.teams[0].playingXI);
+  const xi1 = manager.submitPlayingXI(hostReSock, roomObj.teams[0].playingXI);
   assert.equal(xi1.ok, true);
   assert.equal(roomObj.phase, 'SIMULATION');
   assert.ok(roomObj.leagueResult.champion);
@@ -172,7 +196,7 @@ test('RoomManager full lifecycle: create, join, rejoin, bid, skip, end early -> 
   assert.equal(roomObj.leagueResult.standings.length, 2);
 
   // Play Again resets back to LOBBY preserving teams
-  const reset = manager.playAgain(hostSock);
+  const reset = manager.playAgain(hostReSock);
   assert.equal(reset.ok, true);
   assert.equal(roomObj.phase, 'LOBBY');
   assert.equal(roomObj.teams[0].squad.length, 0);

@@ -55,8 +55,8 @@ export class RoomManager {
     this.banterCooldowns = new Map(); // socketId -> lastTimestamp
     this.reactionCooldowns = new Map(); // socketId -> lastTimestamp
 
-    // Periodically clean up inactive rooms (4 hours)
-    this.cleanupInterval = setInterval(() => this.cleanupOldRooms(), 15 * 60 * 1000);
+    // Periodically clean up rooms where all humans disconnected > 10m (or total idle > 4h)
+    this.cleanupInterval = setInterval(() => this.cleanupOldRooms(), 60 * 1000);
     if (this.cleanupInterval.unref) this.cleanupInterval.unref();
   }
 
@@ -77,7 +77,7 @@ export class RoomManager {
   }
 
   generateToken() {
-    return crypto.randomBytes(18).toString('hex');
+    return crypto.randomUUID();
   }
 
   sanitizeLogo(logo, fallbackCrest = 'crest-1') {
@@ -145,6 +145,8 @@ export class RoomManager {
     const room = {
       code: roomCode,
       hostId: teamId,
+      hostToken: reconnectToken,
+      hostSocketId: socket.id,
       phase: ROOM_PHASES.LOBBY,
       settings: {
         purseLimit,
@@ -159,6 +161,7 @@ export class RoomManager {
       banterFeed: [],
       playingXiTimer: PLAYING_XI_TIMER_SECONDS,
       leagueResult: null,
+      allHumansDisconnectedAt: null,
       createdAt: Date.now(),
       lastActivityAt: Date.now()
     };
@@ -183,6 +186,12 @@ export class RoomManager {
       return { ok: false, error: `Room "${code}" not found.` };
     }
     if (room.phase !== ROOM_PHASES.LOBBY) {
+      if (payload.reconnectToken) {
+        const matched = room.teams.find((t) => t.reconnectToken === String(payload.reconnectToken).trim());
+        if (matched) {
+          return this.rejoinRoom(socket, { roomCode: code, reconnectToken: matched.reconnectToken });
+        }
+      }
       return { ok: false, error: 'Auction has already started. Use your reconnect link/token if you were in this room.' };
     }
     if (room.teams.length >= MAX_TEAMS) {
@@ -211,6 +220,7 @@ export class RoomManager {
     };
 
     room.teams.push(newTeam);
+    room.allHumansDisconnectedAt = null;
     room.lastActivityAt = Date.now();
 
     this.socketToSession.set(socket.id, { roomCode: code, teamId });
@@ -232,12 +242,16 @@ export class RoomManager {
     const room = this.rooms.get(code);
 
     if (!room) {
-      return { ok: false, error: 'Room no longer exists.' };
+      const error = 'Room no longer exists.';
+      socket.emit('rejoin_failed', { roomCode: code, error });
+      return { ok: false, error };
     }
 
     const team = room.teams.find((t) => t.reconnectToken === token);
     if (!team) {
-      return { ok: false, error: 'Invalid or expired reconnect session.' };
+      const error = 'Invalid or expired reconnect session.';
+      socket.emit('rejoin_failed', { roomCode: code, error });
+      return { ok: false, error };
     }
 
     // Detach old socket mapping if any
@@ -248,10 +262,19 @@ export class RoomManager {
     team.socketId = socket.id;
     team.connected = true;
     team.isBot = false; // Reclaim human control if replaced by bot while away
+    room.allHumansDisconnectedAt = null;
     room.lastActivityAt = Date.now();
+
+    if (room.hostToken === team.reconnectToken || room.hostId === team.id) {
+      room.hostId = team.id;
+      room.hostSocketId = socket.id;
+    }
 
     this.socketToSession.set(socket.id, { roomCode: code, teamId: team.id });
     socket.join(code);
+
+    const state = this.serializeRoom(room);
+    socket.emit('room_state', state);
     this.broadcastRoomState(room);
 
     return {
@@ -259,7 +282,7 @@ export class RoomManager {
       roomCode: code,
       teamId: team.id,
       reconnectToken: team.reconnectToken,
-      state: this.serializeRoom(room)
+      state
     };
   }
 
@@ -277,6 +300,11 @@ export class RoomManager {
     if (team && team.socketId === socket.id) {
       team.connected = false;
       team.socketId = null;
+
+      const anyHumanOnline = room.teams.some((t) => !t.isBot && t.connected);
+      if (!anyHumanOnline) {
+        room.allHumansDisconnectedAt = Date.now();
+      }
       this.broadcastRoomState(room);
     }
   }
@@ -301,6 +329,8 @@ export class RoomManager {
       if (room.hostId === session.teamId) {
         const nextHuman = room.teams.find((t) => !t.isBot) || room.teams[0];
         room.hostId = nextHuman.id;
+        room.hostToken = nextHuman.reconnectToken;
+        room.hostSocketId = nextHuman.socketId;
       }
       this.broadcastRoomState(room);
     } else {
@@ -308,6 +338,10 @@ export class RoomManager {
       if (team) {
         team.connected = false;
         team.socketId = null;
+        const anyHumanOnline = room.teams.some((t) => !t.isBot && t.connected);
+        if (!anyHumanOnline) {
+          room.allHumansDisconnectedAt = Date.now();
+        }
         this.broadcastRoomState(room);
       }
     }
@@ -1339,9 +1373,13 @@ export class RoomManager {
   }
 
   cleanupOldRooms() {
-    const cutoff = Date.now() - 4 * 60 * 60 * 1000;
+    const now = Date.now();
+    const emptyGraceCutoff = now - 10 * 60 * 1000; // 10 minutes when all humans disconnected
+    const maxIdleCutoff = now - 4 * 60 * 60 * 1000;
     for (const [code, room] of this.rooms.entries()) {
-      if (room.lastActivityAt < cutoff) {
+      const emptyExpired =
+        room.allHumansDisconnectedAt !== null && room.allHumansDisconnectedAt < emptyGraceCutoff;
+      if (emptyExpired || room.lastActivityAt < maxIdleCutoff) {
         this.clearRoomTimers(code);
         this.rooms.delete(code);
       }

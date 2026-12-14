@@ -8,7 +8,8 @@ import {
   Play,
   Lock,
   AlertCircle,
-  Clock
+  Clock,
+  LogOut
 } from 'lucide-react';
 import { TeamLogo } from './TeamCrests';
 import { SquadDrawer } from './SquadDrawer';
@@ -86,6 +87,7 @@ export function PlayingXIScreen({
   myTeamId,
   onSubmitXI,
   onForceStartLeague,
+  onLeaveRoom,
   error
 }) {
   const isHost = room.hostId === myTeamId;
@@ -177,6 +179,14 @@ export function PlayingXIScreen({
               Auto-Pick Best XI
             </button>
           )}
+          <button
+            type="button"
+            onClick={onLeaveRoom}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-xs font-semibold text-slate-300 hover:text-rose-300 transition"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Leave
+          </button>
         </div>
       </div>
 
