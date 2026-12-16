@@ -3,6 +3,7 @@ import { io } from 'socket.io-client';
 import { HomeScreen } from './components/HomeScreen';
 import { LobbyScreen } from './components/LobbyScreen';
 import { AuctionRoom } from './components/AuctionRoom';
+import { TradeWindowScreen } from './components/TradeWindowScreen';
 import { PlayingXIScreen } from './components/PlayingXIScreen';
 import { LeagueScreen } from './components/LeagueScreen';
 import { ReactionOverlay } from './components/ReactionOverlay';
@@ -239,6 +240,30 @@ export default function App() {
       setRoom((prev) => (prev ? { ...prev, playingXiTimer: tick.timer } : prev));
     });
 
+    socket.on('tactics_timer_tick', (tick) => {
+      if (tick?.timer === undefined) return;
+      setRoom((prev) => (prev ? { ...prev, playingXiTimer: tick.timer } : prev));
+    });
+
+    socket.on('trade_timer_tick', (tick) => {
+      if (tick?.timer === undefined) return;
+      setRoom((prev) => (prev ? { ...prev, tradeTimer: tick.timer } : prev));
+    });
+
+    socket.on('match_over_update', (payload) => {
+      if (!payload?.match) return;
+      setRoom((prev) => {
+        if (!prev?.tournament) return prev;
+        return {
+          ...prev,
+          tournament: {
+            ...prev.tournament,
+            liveMatch: payload.match
+          }
+        };
+      });
+    });
+
     socket.on('room_state', (nextState) => {
       setRoom(nextState);
     });
@@ -473,7 +498,7 @@ export default function App() {
 
   if (!room && reconnecting) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-4 text-center">
+      <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 text-center">
         <div className="bg-slate-900/85 border border-slate-700/80 rounded-3xl p-8 max-w-sm w-full space-y-3 shadow-2xl">
           <div className="w-10 h-10 mx-auto rounded-full border-4 border-amber-400 border-t-transparent animate-spin" />
           <h2 className="font-display text-2xl font-bold uppercase text-white">
@@ -554,12 +579,27 @@ export default function App() {
     );
   }
 
-  if (room.phase === 'PLAYING_XI') {
+  if (room.phase === 'TRADE_WINDOW') {
+    return (
+      <TradeWindowScreen
+        room={room}
+        myTeamId={myTeamId}
+        onProposeTrade={(payload) => emitWithAck('propose_trade', payload)}
+        onAcceptTrade={(tradeId) => emitWithAck('accept_trade', { tradeId })}
+        onDeclineTrade={(tradeId) => emitWithAck('decline_trade', { tradeId })}
+        onEndTradingEarly={() => emitWithAck('end_trading_early')}
+        onLeaveRoom={handleLeaveRoom}
+        error={error}
+      />
+    );
+  }
+
+  if (room.phase === 'TACTICS' || room.phase === 'PLAYING_XI') {
     return (
       <PlayingXIScreen
         room={room}
         myTeamId={myTeamId}
-        onSubmitXI={(playerIds) => emitWithAck('submit_playing_xi', { playerIds })}
+        onSubmitXI={(payload) => emitWithAck('submit_playing_xi', payload)}
         onForceStartLeague={() => emitWithAck('force_start_league')}
         onLeaveRoom={handleLeaveRoom}
         error={error}
@@ -571,6 +611,11 @@ export default function App() {
     <LeagueScreen
       room={room}
       myTeamId={myTeamId}
+      onWatchNextMatch={() => emitWithAck('host_watch_next_match')}
+      onCycleMatchSpeed={() => emitWithAck('host_match_speed')}
+      onEndMatch={() => emitWithAck('host_end_match')}
+      onCloseLiveMatch={() => emitWithAck('host_close_live_match')}
+      onSimRemainingLeague={() => emitWithAck('host_sim_remaining_league')}
       onRematch={() => emitWithAck('rematch_league')}
       onPlayAgain={() => emitWithAck('play_again')}
       onLeaveRoom={handleLeaveRoom}

@@ -153,7 +153,27 @@ io.on('connection', (socket) => {
   });
 
   socket.on('submit_playing_xi', (payload, cb) => {
-    const res = roomManager.submitPlayingXI(socket, payload?.playerIds);
+    const res = roomManager.submitPlayingXI(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('propose_trade', (payload, cb) => {
+    const res = roomManager.proposeTrade(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('accept_trade', (payload, cb) => {
+    const res = roomManager.acceptTrade(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('decline_trade', (payload, cb) => {
+    const res = roomManager.declineTrade(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('end_trading_early', (_payload, cb) => {
+    const res = roomManager.endTradingEarly(socket);
     if (typeof cb === 'function') cb(res);
   });
 
@@ -164,6 +184,31 @@ io.on('connection', (socket) => {
 
   socket.on('rematch_league', (_payload, cb) => {
     const res = roomManager.rematchLeague(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('host_watch_next_match', (_payload, cb) => {
+    const res = roomManager.watchNextMatch(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('host_match_speed', (_payload, cb) => {
+    const res = roomManager.cycleMatchSpeed(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('host_end_match', (_payload, cb) => {
+    const res = roomManager.endLiveMatchEarly(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('host_close_live_match', (_payload, cb) => {
+    const res = roomManager.closeLiveMatch(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('host_sim_remaining_league', (_payload, cb) => {
+    const res = roomManager.simRemainingLeague(socket);
     if (typeof cb === 'function') cb(res);
   });
 

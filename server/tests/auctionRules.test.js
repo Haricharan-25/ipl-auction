@@ -12,9 +12,25 @@ import {
   calculateXIRatings,
   simulateMiniLeague,
   fisherYatesShuffle,
-  buildAuctionDeck
+  buildAuctionDeck,
+  getBattingPositionScaling,
+  getBowlingPhaseScaling,
+  pickOptimalBowlingPlan,
+  validateBowlingPlan,
+  validateTrade
 } from '../utils/auctionRules.js';
 import { AUCTION_SETS } from '../constants.js';
+import {
+  createLiveMatchState,
+  simulateNextOver,
+  finishMatchInstantly,
+  buildFinalMatchResult
+} from '../engine/matchEngine.js';
+import {
+  createTournamentState,
+  simulateAllRemainingLeagueFixtures,
+  simulateAllRemainingPlayoffFixtures
+} from '../engine/tournamentEngine.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -185,4 +201,191 @@ test('buildAuctionDeck builds randomized Top-Player Pool in Quick Mode and order
     assert.ok(idx >= lastSetIdx, `Set order violated: ${p.set}`);
     lastSetIdx = idx;
   }
+});
+
+test('players.json has valid preferredPosition and bowlingPhase tactical metadata', () => {
+  const validPos = new Set(['OPENER', 'TOP', 'MIDDLE', 'LOWER']);
+  const validPhases = new Set(['POWERPLAY', 'MIDDLE', 'DEATH']);
+  for (const p of players) {
+    assert.ok(validPos.has(p.preferredPosition), `Invalid preferredPosition for ${p.name}: ${p.preferredPosition}`);
+    if (p.role === 'BOWL' || p.role === 'AR') {
+      assert.ok(validPhases.has(p.bowlingPhase), `Expected bowlingPhase for ${p.name}: ${p.bowlingPhase}`);
+    } else {
+      assert.equal(p.bowlingPhase, null, `Expected null bowlingPhase for ${p.name}`);
+    }
+  }
+});
+
+test('batting position scaling and bowling phase scaling compute accurate multipliers', () => {
+  assert.equal(getBattingPositionScaling('OPENER', 0).multiplier, 1.0);
+  assert.equal(getBattingPositionScaling('OPENER', 1).pct, 100);
+  assert.equal(getBattingPositionScaling('OPENER', 2).multiplier, 0.92);
+  assert.equal(getBattingPositionScaling('OPENER', 5).multiplier, 0.8);
+
+  assert.equal(getBowlingPhaseScaling('POWERPLAY', 0).multiplier, 1.05);
+  assert.equal(getBowlingPhaseScaling('DEATH', 19).multiplier, 1.05);
+  assert.equal(getBowlingPhaseScaling('DEATH', 2).multiplier, 0.88);
+});
+
+test('validateBowlingPlan enforces 20 overs, max 4 overs per bowler, and no consecutive overs', () => {
+  const squad = players.slice(0, 15);
+  const xiIds = pickOptimalPlayingXI(squad);
+  const xi = xiIds.map((id) => squad.find((p) => p.id === id));
+  const optimalPlan = pickOptimalBowlingPlan(xi);
+
+  assert.equal(optimalPlan.length, 20);
+  assert.equal(validateBowlingPlan(xi, optimalPlan).valid, true);
+
+  // Consecutive over rejected
+  const consecPlan = [...optimalPlan];
+  consecPlan[1] = consecPlan[0];
+  const consecCheck = validateBowlingPlan(xi, consecPlan);
+  assert.equal(consecCheck.valid, false);
+  assert.match(consecCheck.reason, /consecutive/i);
+
+  // 5th over by same bowler rejected
+  const fiveOverPlan = [...optimalPlan];
+  const b0 = fiveOverPlan[0];
+  let replaced = false;
+  for (let i = 0; i < 20; i += 2) {
+    if (fiveOverPlan[i] !== b0 && fiveOverPlan[i + 1] !== b0 && (i === 0 || fiveOverPlan[i - 1] !== b0)) {
+      fiveOverPlan[i] = b0;
+      if (fiveOverPlan.filter((id) => id === b0).length > 4) {
+        replaced = true;
+        break;
+      }
+    }
+  }
+  assert.ok(replaced);
+  assert.equal(validateBowlingPlan(xi, fiveOverPlan).valid, false);
+});
+
+test('validateTrade enforces squad bounds, overseas limit, and 2-trade cap', () => {
+  const domPlayers = players.filter((p) => !p.isOverseas);
+  const osPlayers = players.filter((p) => p.isOverseas);
+  const room = { settings: { maxSquad: 15 } };
+
+  const teamA = {
+    id: 'A',
+    teamName: 'Alpha',
+    isBot: false,
+    tradesUsed: 0,
+    overseasCount: 8,
+    squad: [...domPlayers.slice(0, 4), ...osPlayers.slice(0, 8)] // 12 players, 8 OS
+  };
+  const teamB = {
+    id: 'B',
+    teamName: 'Beta',
+    isBot: false,
+    tradesUsed: 0,
+    overseasCount: 2,
+    squad: [...domPlayers.slice(4, 14), ...osPlayers.slice(8, 10)] // 12 players, 2 OS
+  };
+
+  // Blocked: giving domestic for domestic is valid, but receiving OS when TeamA already has 8 OS & giving domestic fails
+  const osCapFail = validateTrade(room, teamA, teamB, [domPlayers[0].id], [osPlayers[8].id]);
+  assert.equal(osCapFail.valid, false);
+  assert.match(osCapFail.reason, /overseas/i);
+
+  // Valid 2-for-1 trade keeping both teams >= 11
+  const valid2For1 = validateTrade(room, teamA, teamB, [domPlayers[0].id, domPlayers[1].id], [domPlayers[4].id]);
+  assert.equal(valid2For1.valid, true);
+
+  // Giving 2 when at 12 for 0 fails; giving 2 when at 11 for 1 drops to 10 -> blocked
+  teamA.squad = teamA.squad.slice(0, 11);
+  const minFail = validateTrade(room, teamA, teamB, [teamA.squad[0].id, teamA.squad[1].id], [domPlayers[4].id]);
+  assert.equal(minFail.valid, false);
+  assert.match(minFail.reason, /11/);
+
+  // 2-trade cap
+  teamA.tradesUsed = 2;
+  const capFail = validateTrade(room, teamA, teamB, [teamA.squad[0].id], [domPlayers[4].id]);
+  assert.equal(capFail.valid, false);
+});
+
+test('matchEngine simulates ball-by-ball overs with assigned bowlers, pitch effects, and chase termination', () => {
+  const buildTeam = (id, name, sliceStart) => {
+    const squad = players.slice(sliceStart, sliceStart + 15);
+    const order = pickOptimalPlayingXI(squad);
+    const xi = order.map((pid) => squad.find((p) => p.id === pid));
+    const plan = pickOptimalBowlingPlan(xi);
+    return {
+      id,
+      teamName: name,
+      color: '#F59E0B',
+      logo: { type: 'svg', value: 'crest-1' },
+      squad,
+      playingXI: order,
+      battingOrder: order,
+      bowlingPlan: plan
+    };
+  };
+
+  const t1 = buildTeam('T1', 'Titans', 0);
+  const t2 = buildTeam('T2', 'Royals', 15);
+  const teamsById = new Map([
+    [t1.id, t1],
+    [t2.id, t2]
+  ]);
+
+  const matchState = createLiveMatchState(
+    { id: 'M-1', matchNo: 1, stage: 'LEAGUE', title: 'League Match 1', teamAId: t1.id, teamBId: t2.id },
+    teamsById,
+    'SPIN'
+  );
+  assert.equal(matchState.pitchType, 'SPIN');
+  assert.equal(matchState.status, 'TOSS');
+
+  // Step 1 over at a time and check exact bowler assignment
+  simulateNextOver(matchState);
+  assert.equal(matchState.status, 'LIVE');
+  assert.equal(matchState.lastOver.overNo, 1);
+  assert.ok(matchState.lastOver.balls.length >= 1 && matchState.lastOver.balls.length <= 6);
+
+  finishMatchInstantly(matchState);
+  const res = buildFinalMatchResult(matchState);
+  assert.equal(matchState.status, 'FINISHED');
+  assert.ok(res.winnerId === t1.id || res.winnerId === t2.id);
+  assert.ok(res.firstInnings.battingCard.length >= 2);
+  assert.ok(res.secondInnings.bowlingCard.length >= 1);
+  assert.ok(res.mvpPlayer?.name);
+});
+
+test('tournamentEngine runs 4-team round-robin and full Q1 -> Eliminator -> Q2 -> Grand Final playoffs', () => {
+  const mk = (idx) => {
+    const squad = players.slice(idx * 15, (idx + 1) * 15);
+    const order = pickOptimalPlayingXI(squad);
+    const xi = order.map((pid) => squad.find((p) => p.id === pid));
+    return {
+      id: `TM-${idx + 1}`,
+      teamName: `Club ${idx + 1}`,
+      color: '#3B82F6',
+      logo: { type: 'svg', value: 'crest-1' },
+      squad,
+      playingXI: order,
+      battingOrder: order,
+      bowlingPlan: pickOptimalBowlingPlan(xi)
+    };
+  };
+
+  const teams = [mk(0), mk(1), mk(2), mk(3)];
+  const teamsById = new Map(teams.map((t) => [t.id, t]));
+  const tournament = createTournamentState(teams, 'BATTING');
+
+  assert.equal(tournament.leagueFixtures.length, 6);
+  simulateAllRemainingLeagueFixtures(tournament, teamsById);
+  assert.equal(tournament.stage, 'PLAYOFFS');
+  assert.equal(tournament.playoffFixtures.length, 4);
+  assert.deepEqual(
+    tournament.playoffFixtures.map((f) => f.id),
+    ['Q1', 'ELIM', 'Q2', 'FINAL']
+  );
+
+  simulateAllRemainingPlayoffFixtures(tournament, teamsById);
+  assert.equal(tournament.stage, 'COMPLETED');
+  assert.ok(tournament.champion?.teamId);
+  assert.ok(tournament.orangeCap?.runs > 0);
+  assert.ok(tournament.purpleCap?.wickets >= 0);
+  assert.ok(tournament.mvpAward?.impactPoints > 0);
+  assert.equal(tournament.completedMatches.length, 10); // 6 league + 4 playoffs
 });

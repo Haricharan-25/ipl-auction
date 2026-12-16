@@ -178,17 +178,26 @@ test('RoomManager full lifecycle: create, join, rejoin, bid, skip, end early -> 
   assert.equal(botOn.ok, true);
   assert.equal(botOn.isBot, true);
 
-  // Finish auction early -> auto-fills remaining minSquad (11) and enters PLAYING_XI
+  // Finish auction early -> auto-fills remaining minSquad (11) and enters TRADE_WINDOW (enableTrading defaults to true)
   const ended = manager.endAuctionEarly(hostReSock);
   assert.equal(ended.ok, true);
-  assert.equal(roomObj.phase, 'PLAYING_XI');
+  assert.equal(roomObj.phase, 'TRADE_WINDOW');
+  assert.equal(roomObj.tradeTimer, 120);
   assert.equal(roomObj.teams[0].squad.length, 11);
   assert.equal(roomObj.teams[1].squad.length, 11);
 
-  // Bot team auto-locked XI; submitting Host XI triggers SIMULATION automatically
-  assert.equal(roomObj.playingXiTimer, 90);
+  // Host ends trading early -> enters TACTICS (180s timer)
+  const endTrade = manager.endTradingEarly(hostReSock);
+  assert.equal(endTrade.ok, true);
+  assert.equal(roomObj.phase, 'TACTICS');
+  assert.equal(roomObj.playingXiTimer, 180);
+
+  // Bot team auto-locked XI + 20-over bowlingPlan; submitting Host battingOrder + bowlingPlan triggers SIMULATION automatically
   assert.equal(roomObj.teams[1].xiLocked, true);
-  const xi1 = manager.submitPlayingXI(hostReSock, roomObj.teams[0].playingXI);
+  const xi1 = manager.submitPlayingXI(hostReSock, {
+    battingOrder: roomObj.teams[0].battingOrder,
+    bowlingPlan: roomObj.teams[0].bowlingPlan
+  });
   assert.equal(xi1.ok, true);
   assert.equal(roomObj.phase, 'SIMULATION');
   assert.ok(roomObj.leagueResult.champion);
@@ -201,6 +210,190 @@ test('RoomManager full lifecycle: create, join, rejoin, bid, skip, end early -> 
   assert.equal(roomObj.phase, 'LOBBY');
   assert.equal(roomObj.teams[0].squad.length, 0);
   assert.equal(roomObj.teams[0].purse, 10000);
+
+  manager.clearRoomTimers(created.roomCode);
+  io.close();
+  server.close();
+});
+
+test('RoomManager Update 1: 2-for-1 trade, conflict cancel, 2-trade cap & enableTrading=false 5m timer', () => {
+  const createMockSocket = (id) => ({ id, join() {}, leave() {}, emit() {} });
+  const server = http.createServer();
+  const io = new Server(server);
+  const manager = new RoomManager(io);
+
+  const s1 = createMockSocket('h-trade');
+  const s2 = createMockSocket('g-trade');
+  const created = manager.createRoom(s1, {
+    teamName: 'Traders A',
+    enableTrading: true
+  });
+  assert.equal(created.ok, true);
+  const joined = manager.joinRoom(s2, {
+    roomCode: created.roomCode,
+    teamName: 'Traders B'
+  });
+  assert.equal(joined.ok, true);
+
+  manager.startAuction(s1);
+  manager.endAuctionEarly(s1);
+  const roomObj = manager.rooms.get(created.roomCode);
+  assert.equal(roomObj.phase, 'TRADE_WINDOW');
+
+  const t1 = roomObj.teams[0];
+  const t2 = roomObj.teams[1];
+
+  // Give both teams an extra domestic player (12 total) so 2-for-1 keeps both >= 11
+  const dom = (idSuffix, extra = {}) => ({
+    id: idSuffix,
+    name: `Player ${idSuffix}`,
+    country: 'India',
+    isOverseas: false,
+    role: 'BAT',
+    set: 'Batters',
+    basePrice: 20,
+    soldPrice: 20,
+    ratings: { batting: 75, bowling: 30, overall: 74 },
+    preferredPosition: 'MIDDLE',
+    bowlingPhase: null,
+    ...extra
+  });
+  t1.squad.push(dom('t1-extra-1'), dom('t1-extra-2'));
+  t2.squad.push(dom('t2-extra-1'), dom('t2-extra-2'));
+
+  // Propose two overlapping offers so conflict cancellation can be verified
+  const offer1 = manager.proposeTrade(s1, {
+    targetTeamId: t2.id,
+    givePlayerIds: [t1.squad[0].id, 't1-extra-1'],
+    receivePlayerIds: ['t2-extra-1']
+  });
+  assert.equal(offer1.ok, true);
+
+  const offerConflict = manager.proposeTrade(s1, {
+    targetTeamId: t2.id,
+    givePlayerIds: ['t1-extra-1'],
+    receivePlayerIds: ['t2-extra-2']
+  });
+  assert.equal(offerConflict.ok, true);
+  assert.equal(roomObj.pendingTrades.length, 2);
+
+  // Accept offer1 -> 2-for-1 swap completes, conflict offer canceled automatically
+  const accepted1 = manager.acceptTrade(s2, { tradeId: offer1.trade.id });
+  assert.equal(accepted1.ok, true);
+  assert.equal(t1.tradesUsed, 1);
+  assert.equal(t2.tradesUsed, 1);
+  assert.equal(roomObj.pendingTrades.length, 0);
+  assert.equal(roomObj.tradeHistory.length, 1);
+
+  // Declining an offer does NOT increment tradesUsed
+  const offerDecline = manager.proposeTrade(s1, {
+    targetTeamId: t2.id,
+    givePlayerIds: ['t1-extra-2'],
+    receivePlayerIds: ['t2-extra-2']
+  });
+  assert.equal(offerDecline.ok, true);
+  const declined = manager.declineTrade(s2, { tradeId: offerDecline.trade.id });
+  assert.equal(declined.ok, true);
+  assert.equal(t1.tradesUsed, 1);
+
+  // Second accepted trade hits 2-trade cap; third offer must be rejected
+  const offer2 = manager.proposeTrade(s1, {
+    targetTeamId: t2.id,
+    givePlayerIds: ['t1-extra-2'],
+    receivePlayerIds: ['t2-extra-2']
+  });
+  assert.equal(offer2.ok, true);
+  assert.equal(manager.acceptTrade(s2, { tradeId: offer2.trade.id }).ok, true);
+  assert.equal(t1.tradesUsed, 2);
+
+  const third = manager.proposeTrade(s1, {
+    targetTeamId: t2.id,
+    givePlayerIds: [t1.squad[1].id],
+    receivePlayerIds: [t2.squad[0].id]
+  });
+  assert.equal(third.ok, false);
+  assert.match(third.error, /2/);
+
+  manager.clearRoomTimers(created.roomCode);
+
+  // Test enableTrading: false goes straight to TACTICS with 300s (5-min) timer
+  const s3 = createMockSocket('h-notrade');
+  const s4 = createMockSocket('g-notrade');
+  const rNoTrade = manager.createRoom(s3, { teamName: 'NoTrade A', enableTrading: false });
+  manager.joinRoom(s4, { roomCode: rNoTrade.roomCode, teamName: 'NoTrade B' });
+  manager.startAuction(s3);
+  manager.endAuctionEarly(s3);
+  const roomNoTrade = manager.rooms.get(rNoTrade.roomCode);
+  assert.equal(roomNoTrade.phase, 'TACTICS');
+  assert.equal(roomNoTrade.playingXiTimer, 300);
+
+  manager.clearRoomTimers(rNoTrade.roomCode);
+  io.close();
+  server.close();
+});
+
+test('RoomManager Update 2: Pitch selection, live match 1x->4x->EndMatch, Sim Remaining League & 4-team Playoffs', () => {
+  const createMockSocket = (id) => ({ id, join() {}, leave() {}, emit() {} });
+  const server = http.createServer();
+  const io = new Server(server);
+  const manager = new RoomManager(io);
+
+  const s1 = createMockSocket('h-u2');
+  const created = manager.createRoom(s1, {
+    teamName: 'Champions XI',
+    enableTrading: false,
+    pitchType: 'PACE'
+  });
+  assert.equal(created.ok, true);
+  assert.equal(manager.addBotTeam(s1).ok, true);
+  assert.equal(manager.addBotTeam(s1).ok, true);
+  assert.equal(manager.addBotTeam(s1).ok, true);
+
+  // Update pitch in lobby and verify
+  assert.equal(manager.updateLobbySettings(s1, { pitchType: 'BATTING' }).ok, true);
+  const roomObj = manager.rooms.get(created.roomCode);
+  assert.equal(roomObj.settings.pitchType, 'BATTING');
+
+  assert.equal(manager.startAuction(s1).ok, true);
+  assert.equal(manager.endAuctionEarly(s1).ok, true);
+  assert.equal(roomObj.phase, 'TACTICS');
+
+  assert.equal(manager.forceStartLeague(s1).ok, true);
+  assert.equal(roomObj.phase, 'SIMULATION');
+  assert.equal(roomObj.tournament.leagueFixtures.length, 6);
+
+  // Launch League Match 1 live, test speed cycle 1 -> 2 -> 4 -> 1, then End Match
+  const watch1 = manager.watchNextMatch(s1);
+  assert.equal(watch1.ok, true);
+  assert.equal(roomObj.liveMatch.pitchType, 'BATTING');
+  assert.equal(manager.cycleMatchSpeed(s1).speed, 2);
+  assert.equal(manager.cycleMatchSpeed(s1).speed, 4);
+  assert.equal(manager.cycleMatchSpeed(s1).speed, 1);
+
+  const ended1 = manager.endLiveMatchEarly(s1);
+  assert.equal(ended1.ok, true);
+  assert.equal(roomObj.liveMatch.status, 'FINISHED');
+  assert.equal(roomObj.tournament.completedMatches.length, 1);
+  assert.equal(manager.closeLiveMatch(s1).ok, true);
+  assert.equal(roomObj.liveMatch, null);
+
+  // Sim Remaining League Matches -> transitions straight to PLAYOFFS (Q1, ELIM, Q2, FINAL)
+  assert.equal(manager.simRemainingLeague(s1).ok, true);
+  assert.equal(roomObj.tournament.stage, 'PLAYOFFS');
+  assert.equal(roomObj.tournament.completedMatches.length, 6);
+
+  // Complete all 4 playoff matches via watchNextMatch + endLiveMatchEarly
+  for (let i = 0; i < 4; i++) {
+    assert.equal(manager.watchNextMatch(s1).ok, true);
+    assert.equal(manager.endLiveMatchEarly(s1).ok, true);
+    assert.equal(manager.closeLiveMatch(s1).ok, true);
+  }
+
+  assert.equal(roomObj.tournament.stage, 'COMPLETED');
+  assert.ok(roomObj.tournament.champion?.teamName);
+  assert.ok(roomObj.tournament.orangeCap?.runs > 0);
+  assert.ok(roomObj.tournament.purpleCap?.wickets >= 0);
+  assert.ok(roomObj.tournament.mvpAward?.name);
 
   manager.clearRoomTimers(created.roomCode);
   io.close();

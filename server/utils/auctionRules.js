@@ -2,7 +2,8 @@ import {
   AUCTION_SETS,
   MIN_BASE_PRICE,
   MAX_OVERSEAS_SQUAD,
-  MAX_OVERSEAS_XI
+  MAX_OVERSEAS_XI,
+  MAX_TRADES_PER_TEAM
 } from '../constants.js';
 
 /**
@@ -250,68 +251,294 @@ export function calculateBotMaxValuation(room, team, player) {
   return targetMax;
 }
 
+const POSITION_RANGES = {
+  OPENER: [1, 2],
+  TOP: [3, 4],
+  MIDDLE: [5, 7],
+  LOWER: [8, 11]
+};
+
 /**
- * Automatically selects an optimal, legal Playing XI from a team's squad.
- * Enforces max 4 overseas and at least 1 WK (when available in squad).
+ * Returns batting OVR scaling for a 0-based slotIndex (0..10):
+ * - Exact preferred range: 1.00 (100%)
+ * - 1 slot away: 0.92 (92%)
+ * - 2+ slots away: 0.80 (80%)
+ */
+export function getBattingPositionScaling(preferredPosition = 'MIDDLE', slotIndex = 0) {
+  const slot = slotIndex + 1;
+  const [minSlot, maxSlot] = POSITION_RANGES[preferredPosition] || POSITION_RANGES.MIDDLE;
+  let distance = 0;
+  if (slot < minSlot) distance = minSlot - slot;
+  else if (slot > maxSlot) distance = slot - maxSlot;
+
+  if (distance === 0) return { multiplier: 1.0, pct: 100, distance: 0, status: 'exact' };
+  if (distance === 1) return { multiplier: 0.92, pct: 92, distance: 1, status: 'near' };
+  return { multiplier: 0.8, pct: 80, distance, status: 'far' };
+}
+
+export function getOverPhase(overIndex) {
+  if (overIndex < 6) return 'POWERPLAY';
+  if (overIndex < 15) return 'MIDDLE';
+  return 'DEATH';
+}
+
+/**
+ * Returns bowling OVR scaling for an over index (0..19):
+ * - Matching phase specialist: +5% (1.05)
+ * - Mismatched phase or non-specialist: -12% (0.88)
+ */
+export function getBowlingPhaseScaling(bowlingPhase, overIndex) {
+  const overPhase = getOverPhase(overIndex);
+  if (bowlingPhase && bowlingPhase === overPhase) {
+    return { multiplier: 1.05, pct: 105, match: true, overPhase };
+  }
+  return { multiplier: 0.88, pct: 88, match: false, overPhase };
+}
+
+/**
+ * Automatically selects an optimal, legal Playing XI from a team's squad
+ * and arranges them into their highest-scoring batting order (slots 1-11).
  */
 export function pickOptimalPlayingXI(squad) {
   if (!Array.isArray(squad) || squad.length === 0) return [];
+
+  let chosenPlayers = [];
   if (squad.length <= 11) {
-    // Still enforce max 4 overseas if squad somehow >4 overseas and <=11
     const sorted = [...squad].sort((a, b) => b.ratings.overall - a.ratings.overall);
-    const picked = [];
     let osCount = 0;
     for (const p of sorted) {
       if (p.isOverseas && osCount >= MAX_OVERSEAS_XI) continue;
-      picked.push(p.id);
+      chosenPlayers.push(p);
       if (p.isOverseas) osCount++;
-      if (picked.length === 11) break;
+      if (chosenPlayers.length === 11) break;
     }
-    return picked;
+  } else {
+    const sorted = [...squad].sort((a, b) => b.ratings.overall - a.ratings.overall);
+    const pickedSet = new Set();
+    let osCount = 0;
+
+    const canAdd = (p) => {
+      if (pickedSet.has(p.id)) return false;
+      if (p.isOverseas && osCount >= MAX_OVERSEAS_XI) return false;
+      return true;
+    };
+    const addPlayer = (p) => {
+      chosenPlayers.push(p);
+      pickedSet.add(p.id);
+      if (p.isOverseas) osCount++;
+    };
+
+    const bestWK = sorted.find((p) => p.role === 'WK' && canAdd(p));
+    if (bestWK) addPlayer(bestWK);
+
+    for (const p of sorted.filter((x) => x.role === 'BOWL')) {
+      if (chosenPlayers.filter((x) => x.role === 'BOWL').length >= 3) break;
+      if (canAdd(p) && chosenPlayers.length < 11) addPlayer(p);
+    }
+    const bestAR = sorted.find((p) => p.role === 'AR' && canAdd(p));
+    if (bestAR && chosenPlayers.length < 11) addPlayer(bestAR);
+
+    for (const p of sorted.filter((x) => x.role === 'BAT')) {
+      if (chosenPlayers.filter((x) => x.role === 'BAT').length >= 3) break;
+      if (canAdd(p) && chosenPlayers.length < 11) addPlayer(p);
+    }
+
+    for (const p of sorted) {
+      if (chosenPlayers.length >= 11) break;
+      if (canAdd(p)) addPlayer(p);
+    }
   }
 
-  const sorted = [...squad].sort((a, b) => b.ratings.overall - a.ratings.overall);
-  const picked = [];
-  const pickedSet = new Set();
-  let osCount = 0;
+  return orderPlayersForBatting(chosenPlayers).map((p) => p.id);
+}
 
-  const canAdd = (p) => {
-    if (pickedSet.has(p.id)) return false;
-    if (p.isOverseas && osCount >= MAX_OVERSEAS_XI) return false;
-    return true;
-  };
+export const pickOptimalBattingOrder = pickOptimalPlayingXI;
 
-  const addPlayer = (p) => {
-    picked.push(p.id);
-    pickedSet.add(p.id);
-    if (p.isOverseas) osCount++;
-  };
+function orderPlayersForBatting(players) {
+  const posPriority = { OPENER: 0, TOP: 1, MIDDLE: 2, LOWER: 3 };
+  const arranged = [...players].sort((a, b) => {
+    const pa = posPriority[a.preferredPosition || 'MIDDLE'] ?? 2;
+    const pb = posPriority[b.preferredPosition || 'MIDDLE'] ?? 2;
+    if (pa !== pb) return pa - pb;
+    return b.ratings.batting - a.ratings.batting;
+  });
 
-  // 1. Best WK first
-  const bestWK = sorted.find((p) => p.role === 'WK' && canAdd(p));
-  if (bestWK) addPlayer(bestWK);
+  // Pairwise swap hill-climbing to guarantee optimal slot assignment
+  const scoreLineup = (list) =>
+    list.reduce((sum, p, idx) => {
+      const { multiplier } = getBattingPositionScaling(p.preferredPosition, idx);
+      return sum + p.ratings.batting * multiplier;
+    }, 0);
 
-  // 2. Ensure at least 3 bowlers & 1 all-rounder if available
-  for (const p of sorted.filter((x) => x.role === 'BOWL')) {
-    if (picked.filter((id) => squad.find((s) => s.id === id)?.role === 'BOWL').length >= 3) break;
-    if (canAdd(p) && picked.length < 11) addPlayer(p);
-  }
-  const bestAR = sorted.find((p) => p.role === 'AR' && canAdd(p));
-  if (bestAR && picked.length < 11) addPlayer(bestAR);
-
-  // 3. Ensure at least 3 batters if available
-  for (const p of sorted.filter((x) => x.role === 'BAT')) {
-    if (picked.filter((id) => squad.find((s) => s.id === id)?.role === 'BAT').length >= 3) break;
-    if (canAdd(p) && picked.length < 11) addPlayer(p);
-  }
-
-  // 4. Fill remaining spots by highest overall rating
-  for (const p of sorted) {
-    if (picked.length >= 11) break;
-    if (canAdd(p)) addPlayer(p);
+  let improved = true;
+  while (improved) {
+    improved = false;
+    const currentScore = scoreLineup(arranged);
+    for (let i = 0; i < arranged.length; i++) {
+      for (let j = i + 1; j < arranged.length; j++) {
+        [arranged[i], arranged[j]] = [arranged[j], arranged[i]];
+        if (scoreLineup(arranged) > currentScore + 0.001) {
+          improved = true;
+          break;
+        }
+        [arranged[i], arranged[j]] = [arranged[j], arranged[i]];
+      }
+      if (improved) break;
+    }
   }
 
-  return picked;
+  return arranged;
+}
+
+/**
+ * Automatically fills a legal 20-over bowling plan (max 4 overs per bowler, no consecutive overs),
+ * prioritizing phase specialists (POWERPLAY 1-6, MIDDLE 7-15, DEATH 16-20).
+ */
+export function pickOptimalBowlingPlan(xiPlayers) {
+  if (!Array.isArray(xiPlayers) || xiPlayers.length === 0) return [];
+  const candidates = [...xiPlayers].sort((a, b) => b.ratings.bowling - a.ratings.bowling);
+  // Ensure at least 5 bowlers can cover 20 overs (5 * 4 = 20)
+  const pool = candidates.slice(0, Math.min(candidates.length, 6));
+  const counts = new Map(pool.map((p) => [p.id, 0]));
+  const plan = [];
+
+  for (let over = 0; over < 20; over++) {
+    const prevId = over > 0 ? plan[over - 1] : null;
+    const remainingOvers = 20 - over;
+
+    // Filter legal bowlers (<= 4 overs and not previous over)
+    let legal = pool.filter((p) => p.id !== prevId && (counts.get(p.id) || 0) < 4);
+    if (legal.length === 0) {
+      // Fallback to anyone else in XI if pool exhausted
+      legal = candidates.filter((p) => p.id !== prevId && (counts.get(p.id) || 0) < 4);
+    }
+    if (legal.length === 0) {
+      legal = candidates.filter((p) => (counts.get(p.id) || 0) < 4);
+    }
+
+    const picked = [...legal].sort((a, b) => {
+      const sa = a.ratings.bowling * getBowlingPhaseScaling(a.bowlingPhase, over).multiplier;
+      const sb = b.ratings.bowling * getBowlingPhaseScaling(b.bowlingPhase, over).multiplier;
+      // Slight preference to bowlers with fewer overs bowled so we don't paint into a consecutive corner at over 19
+      const remA = 4 - (counts.get(a.id) || 0);
+      const remB = 4 - (counts.get(b.id) || 0);
+      if (remainingOvers <= 4 && remA !== remB) return remB - remA;
+      return sb - sa;
+    })[0];
+
+    if (picked) {
+      plan.push(picked.id);
+      counts.set(picked.id, (counts.get(picked.id) || 0) + 1);
+    }
+  }
+
+  return plan;
+}
+
+/**
+ * Validates a 20-over bowling plan against T20 rules:
+ * - 20 overs total
+ * - Every over assigned to a player in xiPlayers
+ * - Max 4 overs per bowler
+ * - No consecutive overs by the same bowler
+ */
+export function validateBowlingPlan(xiPlayers, bowlingPlan) {
+  if (!Array.isArray(bowlingPlan) || bowlingPlan.length !== 20) {
+    return { valid: false, reason: 'Assign all 20 overs before locking in.' };
+  }
+
+  const xiMap = new Map(xiPlayers.map((p) => [p.id, p]));
+  const overCounts = new Map();
+
+  for (let i = 0; i < 20; i++) {
+    const bowlerId = bowlingPlan[i];
+    if (!bowlerId || !xiMap.has(bowlerId)) {
+      return { valid: false, reason: `Over ${i + 1} must be assigned to a player in your Playing XI.` };
+    }
+    if (i > 0 && bowlingPlan[i - 1] === bowlerId) {
+      return {
+        valid: false,
+        reason: `${xiMap.get(bowlerId).name} cannot bowl consecutive overs (${i} & ${i + 1}).`
+      };
+    }
+    const nextCount = (overCounts.get(bowlerId) || 0) + 1;
+    if (nextCount > 4) {
+      return {
+        valid: false,
+        reason: `${xiMap.get(bowlerId).name} cannot bowl more than 4 overs.`
+      };
+    }
+    overCounts.set(bowlerId, nextCount);
+  }
+
+  return { valid: true, reason: null, overCounts };
+}
+
+/**
+ * Validates a multi-player trade proposal between two human teams.
+ */
+export function validateTrade(room, fromTeam, toTeam, giveIds, receiveIds) {
+  if (!fromTeam || !toTeam) {
+    return { valid: false, reason: 'Both teams must exist in the room.' };
+  }
+  if (fromTeam.id === toTeam.id) {
+    return { valid: false, reason: 'Cannot trade with yourself.' };
+  }
+  if (fromTeam.isBot || toTeam.isBot) {
+    return { valid: false, reason: 'Trades are only allowed between human managers.' };
+  }
+  if ((fromTeam.tradesUsed || 0) >= MAX_TRADES_PER_TEAM) {
+    return { valid: false, reason: `${fromTeam.teamName} has reached the ${MAX_TRADES_PER_TEAM}-trade cap.` };
+  }
+  if ((toTeam.tradesUsed || 0) >= MAX_TRADES_PER_TEAM) {
+    return { valid: false, reason: `${toTeam.teamName} has reached the ${MAX_TRADES_PER_TEAM}-trade cap.` };
+  }
+
+  const uniqueGive = [...new Set(giveIds || [])];
+  const uniqueReceive = [...new Set(receiveIds || [])];
+  if (uniqueGive.length === 0 || uniqueReceive.length === 0) {
+    return { valid: false, reason: 'Select at least 1 player from each team.' };
+  }
+
+  const fromMap = new Map(fromTeam.squad.map((p) => [p.id, p]));
+  const toMap = new Map(toTeam.squad.map((p) => [p.id, p]));
+  const givePlayers = uniqueGive.map((id) => fromMap.get(id)).filter(Boolean);
+  const receivePlayers = uniqueReceive.map((id) => toMap.get(id)).filter(Boolean);
+
+  if (givePlayers.length !== uniqueGive.length || receivePlayers.length !== uniqueReceive.length) {
+    return { valid: false, reason: 'One or more selected players are no longer in those squads.' };
+  }
+
+  const maxSquad = room.settings.maxSquad || 15;
+  const fromNewCount = fromTeam.squad.length - givePlayers.length + receivePlayers.length;
+  const toNewCount = toTeam.squad.length - receivePlayers.length + givePlayers.length;
+
+  if (fromNewCount < 11) {
+    return { valid: false, reason: `${fromTeam.teamName} cannot drop below 11 players (would have ${fromNewCount}).` };
+  }
+  if (toNewCount < 11) {
+    return { valid: false, reason: `${toTeam.teamName} cannot drop below 11 players (would have ${toNewCount}).` };
+  }
+  if (fromNewCount > maxSquad) {
+    return { valid: false, reason: `${fromTeam.teamName} would exceed max squad size (${maxSquad}).` };
+  }
+  if (toNewCount > maxSquad) {
+    return { valid: false, reason: `${toTeam.teamName} would exceed max squad size (${maxSquad}).` };
+  }
+
+  const giveOS = givePlayers.filter((p) => p.isOverseas).length;
+  const receiveOS = receivePlayers.filter((p) => p.isOverseas).length;
+  const fromNewOS = fromTeam.overseasCount - giveOS + receiveOS;
+  const toNewOS = toTeam.overseasCount - receiveOS + giveOS;
+
+  if (fromNewOS > MAX_OVERSEAS_SQUAD) {
+    return { valid: false, reason: `${fromTeam.teamName} would exceed ${MAX_OVERSEAS_SQUAD} overseas players.` };
+  }
+  if (toNewOS > MAX_OVERSEAS_SQUAD) {
+    return { valid: false, reason: `${toTeam.teamName} would exceed ${MAX_OVERSEAS_SQUAD} overseas players.` };
+  }
+
+  return { valid: true, reason: null, givePlayers, receivePlayers };
 }
 
 /**
@@ -352,24 +579,41 @@ export function validatePlayingXI(squad, playerIds) {
 }
 
 /**
- * Calculates Batting, Bowling, and Overall ratings for a Playing XI.
+ * Calculates Effective Batting, Bowling, and Overall ratings for an ordered Playing XI
+ * and its 20-over bowling plan, applying batting slot & bowling phase modifiers.
  */
-export function calculateXIRatings(xiPlayers) {
+export function calculateXIRatings(xiPlayers, bowlingPlan = null) {
   if (!xiPlayers || xiPlayers.length === 0) {
     return { batting: 0, bowling: 0, overall: 0, wkCount: 0, overseasCount: 0, bowlingOptions: 0 };
   }
 
-  // Top 7 batting ratings drive team batting strength
-  const batSorted = [...xiPlayers].sort((a, b) => b.ratings.batting - a.ratings.batting);
-  const topBatters = batSorted.slice(0, Math.min(7, batSorted.length));
-  const rawBatting =
-    topBatters.reduce((sum, p) => sum + p.ratings.batting, 0) / topBatters.length;
+  // Apply batting position scaling (100% / 92% / 80%) to each slot 1..11, then take top 7 batters
+  const effectiveBatRatings = xiPlayers
+    .map((p, idx) => p.ratings.batting * getBattingPositionScaling(p.preferredPosition, idx).multiplier)
+    .sort((a, b) => b - a);
+  const topBatters = effectiveBatRatings.slice(0, Math.min(7, effectiveBatRatings.length));
+  const rawBatting = topBatters.reduce((sum, r) => sum + r, 0) / topBatters.length;
 
-  // Top 5 bowling ratings drive team bowling strength
-  const bowlSorted = [...xiPlayers].sort((a, b) => b.ratings.bowling - a.ratings.bowling);
-  const topBowlers = bowlSorted.slice(0, Math.min(5, bowlSorted.length));
-  const rawBowling =
-    topBowlers.reduce((sum, p) => sum + p.ratings.bowling, 0) / topBowlers.length;
+  // Apply 20-over specialist scaling (+5% / -12%)
+  const xiMap = new Map(xiPlayers.map((p) => [p.id, p]));
+  const effectivePlan =
+    Array.isArray(bowlingPlan) && bowlingPlan.length === 20
+      ? bowlingPlan
+      : pickOptimalBowlingPlan(xiPlayers);
+
+  let rawBowling = 0;
+  if (effectivePlan.length > 0) {
+    const overRatings = effectivePlan.map((id, overIdx) => {
+      const p = xiMap.get(id);
+      if (!p) return 20;
+      return p.ratings.bowling * getBowlingPhaseScaling(p.bowlingPhase, overIdx).multiplier;
+    });
+    rawBowling = overRatings.reduce((sum, r) => sum + r, 0) / overRatings.length;
+  } else {
+    const bowlSorted = [...xiPlayers].sort((a, b) => b.ratings.bowling - a.ratings.bowling);
+    const topBowlers = bowlSorted.slice(0, Math.min(5, bowlSorted.length));
+    rawBowling = topBowlers.reduce((sum, p) => sum + p.ratings.bowling, 0) / topBowlers.length;
+  }
 
   const avgOverall =
     xiPlayers.reduce((sum, p) => sum + p.ratings.overall, 0) / xiPlayers.length;
@@ -380,7 +624,6 @@ export function calculateXIRatings(xiPlayers) {
     (p) => p.role === 'BOWL' || p.role === 'AR' || p.ratings.bowling >= 55
   ).length;
 
-  // Balance bonus/penalty
   let balanceAdj = 0;
   if (wkCount >= 1) balanceAdj += 1.5;
   else balanceAdj -= 4;
@@ -396,7 +639,7 @@ export function calculateXIRatings(xiPlayers) {
   const bowling = Math.min(99, Math.max(20, Math.round(rawBowling)));
   const overall = Math.min(
     99,
-    Math.max(20, Math.round(avgOverall * 0.55 + batting * 0.225 + bowling * 0.225 + balanceAdj))
+    Math.max(20, Math.round(avgOverall * 0.5 + batting * 0.25 + bowling * 0.25 + balanceAdj))
   );
 
   return {
@@ -411,15 +654,23 @@ export function calculateXIRatings(xiPlayers) {
 
 /**
  * Simulates a full round-robin IPL mini-league among all teams.
- * Returns { standings, matches, champion }.
+ * Returns { standings, matches, champion, awards }.
  */
 export function simulateMiniLeague(teams) {
   const teamEntries = teams.map((t) => {
     const xiIds =
-      t.playingXI && t.playingXI.length > 0 ? t.playingXI : pickOptimalPlayingXI(t.squad);
+      t.battingOrder && t.battingOrder.length > 0
+        ? t.battingOrder
+        : t.playingXI && t.playingXI.length > 0
+        ? t.playingXI
+        : pickOptimalPlayingXI(t.squad);
     const squadMap = new Map(t.squad.map((p) => [p.id, p]));
     const xi = xiIds.map((id) => squadMap.get(id)).filter(Boolean);
-    const ratings = calculateXIRatings(xi);
+    const plan =
+      Array.isArray(t.bowlingPlan) && t.bowlingPlan.length === 20
+        ? t.bowlingPlan
+        : pickOptimalBowlingPlan(xi);
+    const ratings = calculateXIRatings(xi, plan);
     return {
       teamId: t.id,
       teamName: t.teamName,

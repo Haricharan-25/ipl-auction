@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Gavel, Users, PlusCircle, LogIn, RotateCcw, Trophy, ShieldCheck } from 'lucide-react';
 import { TeamCustomizer } from './TeamCustomizer';
-import { TEAM_COLORS } from '../utils/formatters';
+import { TEAM_COLORS, PITCH_OPTIONS } from '../utils/formatters';
 
 export function HomeScreen({
   initialRoomCode = '',
@@ -22,6 +22,8 @@ export function HomeScreen({
   const [purseLimit, setPurseLimit] = useState(10000);
   const [squadMode, setSquadMode] = useState('quick');
   const [playerOrder, setPlayerOrder] = useState('random');
+  const [enableTrading, setEnableTrading] = useState(true);
+  const [pitchType, setPitchType] = useState('RANDOM');
 
   const handleSquadModeChange = (nextMode) => {
     setSquadMode(nextMode);
@@ -31,14 +33,14 @@ export function HomeScreen({
   const handleSubmit = (e) => {
     e.preventDefault();
     if (mode === 'create') {
-      onCreateRoom({ teamName, color, logo, purseLimit, squadMode, playerOrder });
+      onCreateRoom({ teamName, color, logo, purseLimit, squadMode, playerOrder, enableTrading, pitchType });
     } else {
       onJoinRoom({ roomCode: roomCode.trim().toUpperCase(), teamName, color, logo });
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-8">
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 py-8">
       <div className="w-full max-w-4xl">
         {/* Broadcast Hero Header */}
         <div className="text-center mb-8">
@@ -233,6 +235,38 @@ export function HomeScreen({
                     </div>
                   </div>
 
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                      Pitch Condition
+                    </label>
+                    <select
+                      value={pitchType}
+                      onChange={(e) => setPitchType(e.target.value)}
+                      className="w-full bg-slate-900 border border-slate-700/80 focus:border-amber-400 rounded-xl px-3 py-2.5 text-sm font-semibold text-white outline-none transition"
+                    >
+                      {PITCH_OPTIONS.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.label} ({p.par}) — {p.sub}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <label className="flex items-center justify-between gap-3 bg-slate-900/80 border border-slate-700/80 rounded-xl p-3 cursor-pointer hover:border-slate-600 transition">
+                    <div>
+                      <div className="text-xs font-semibold text-white">Enable Player Trading (Max 2 per team)</div>
+                      <div className="text-[11px] text-slate-400">
+                        Adds a 2-min trade window before Tactics (3m), or gives 5m straight to Tactics if off.
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={enableTrading}
+                      onChange={(e) => setEnableTrading(e.target.checked)}
+                      className="w-4 h-4 accent-amber-400 rounded cursor-pointer shrink-0"
+                    />
+                  </label>
+
                   <div className="text-xs text-slate-400 bg-slate-900/70 rounded-xl p-3 border border-slate-800/80">
                     <span className="font-semibold text-slate-200">Overseas Rule:</span> Max 8 overseas players in squad, max 4 in Playing XI. 4–8 friends recommended (2+ to start).
                   </div>
@@ -272,7 +306,7 @@ export function HomeScreen({
                 <button
                   type="submit"
                   disabled={loading || !connected || (mode === 'join' && roomCode.trim().length < 4)}
-                  className={`w-full py-3.5 px-5 rounded-xl font-display text-lg font-bold uppercase tracking-wider transition shadow-lg disabled:opacity-50 disabled:cursor-not-allowed ${
+                  className={`w-full py-3.5 px-5 rounded-xl font-display text-lg font-bold uppercase tracking-wider active:scale-95 transition shadow-lg disabled:opacity-50 disabled:cursor-not-allowed ${
                     mode === 'create'
                       ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-amber-500/20'
                       : 'bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 shadow-sky-500/20'

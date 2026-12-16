@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { TeamLogo } from './TeamCrests';
 import { TeamCustomizer } from './TeamCustomizer';
-import { formatLakhs } from '../utils/formatters';
+import { formatLakhs, PITCH_OPTIONS } from '../utils/formatters';
 
 export function LobbyScreen({
   room,
@@ -67,7 +67,7 @@ export function LobbyScreen({
   const canStart = room.teams.length >= 2;
 
   return (
-    <div className="min-h-screen px-4 py-6 sm:py-10 max-w-6xl mx-auto">
+    <div className="min-h-[100dvh] px-4 py-6 sm:py-10 max-w-6xl mx-auto">
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
@@ -311,6 +311,72 @@ export function LobbyScreen({
               </div>
             </div>
 
+            {/* Pitch Condition Selector */}
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                Match Pitch Condition
+              </label>
+              <div className="grid grid-cols-1 gap-1.5">
+                {PITCH_OPTIONS.map((opt) => {
+                  const active = (room.settings.pitchType || 'RANDOM') === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      disabled={!isHost}
+                      onClick={() => onUpdateSettings({ pitchType: opt.id })}
+                      className={`w-full px-3 py-2 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
+                        active
+                          ? 'bg-emerald-500/15 border-emerald-400 text-white'
+                          : 'bg-slate-950/70 border-slate-800 text-slate-400'
+                      } ${isHost ? 'hover:border-slate-600 cursor-pointer' : 'cursor-default opacity-80'}`}
+                    >
+                      <div>
+                        <div className="text-xs font-bold">{opt.label}</div>
+                        <div className="text-[11px] opacity-75">{opt.sub}</div>
+                      </div>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${opt.badgeClass}`}>
+                        {opt.badge}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Player Trading Toggle */}
+            <div className="space-y-1.5">
+              <div className="text-xs font-semibold text-slate-300">Post-Auction Trading</div>
+              <button
+                type="button"
+                disabled={!isHost}
+                onClick={() => onUpdateSettings({ enableTrading: !Boolean(room.settings.enableTrading) })}
+                className={`w-full flex items-center justify-between gap-3 py-2.5 px-3 rounded-xl border text-left transition ${
+                  room.settings.enableTrading !== false
+                    ? 'border-indigo-400 bg-indigo-500/15 text-white'
+                    : 'border-slate-700 bg-slate-950/70 text-slate-300'
+                } ${!isHost ? 'opacity-75 cursor-not-allowed' : 'hover:border-slate-500'}`}
+              >
+                <div>
+                  <div className="text-xs font-bold">Enable Player Trading (Max 2 per team)</div>
+                  <div className="text-[11px] text-slate-400">
+                    {room.settings.enableTrading !== false
+                      ? 'ON: 2m Trade Window → 3m Tactics'
+                      : 'OFF: 5m straight to Tactics'}
+                  </div>
+                </div>
+                <span
+                  className={`text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg ${
+                    room.settings.enableTrading !== false
+                      ? 'bg-indigo-500 text-white'
+                      : 'bg-slate-800 text-slate-400'
+                  }`}
+                >
+                  {room.settings.enableTrading !== false ? 'ON' : 'OFF'}
+                </span>
+              </button>
+            </div>
+
             {/* Fixed IPL Rules Summary */}
             <div className="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-1.5 text-xs text-slate-300">
               <div className="flex justify-between">
@@ -337,7 +403,7 @@ export function LobbyScreen({
               type="button"
               disabled={!canStart}
               onClick={onStartAuction}
-              className="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-display text-xl font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/20 transition disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-display text-xl font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/20 active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Play className="w-5 h-5 fill-current" />
               {canStart ? 'Start Mega Auction' : 'Need 2+ Teams'}

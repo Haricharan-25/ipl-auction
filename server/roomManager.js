@@ -15,20 +15,45 @@ import {
   ANTI_SNIPE_RESET_SECONDS,
   REVEAL_DURATION_MS,
   PLAYING_XI_TIMER_SECONDS,
+  TRADE_WINDOW_SECONDS,
+  TACTICS_WITH_TRADING_SECONDS,
+  TACTICS_NO_TRADING_SECONDS,
+  MAX_TRADES_PER_TEAM,
   ROOM_PHASES,
   TEAM_COLORS,
-  MAX_OVERSEAS_SQUAD
+  MAX_OVERSEAS_SQUAD,
+  PITCH_TYPES,
+  MATCH_SPEED_OPTIONS,
+  MATCH_SPEED_MS,
+  TOSS_BANNER_DURATION_MS
 } from './constants.js';
 import {
   validateBid,
   calculateBotMaxValuation,
   pickOptimalPlayingXI,
+  pickOptimalBowlingPlan,
   validatePlayingXI,
-  simulateMiniLeague,
+  validateBowlingPlan,
+  validateTrade,
   formatLakhs,
   fisherYatesShuffle,
   buildAuctionDeck
 } from './utils/auctionRules.js';
+import {
+  createLiveMatchState,
+  simulateNextOver,
+  finishMatchInstantly,
+  buildFinalMatchResult,
+  serializeLiveMatch
+} from './engine/matchEngine.js';
+import {
+  createTournamentState,
+  applyCompletedMatchToTournament,
+  getNextPlayableFixture,
+  simulateAllRemainingLeagueFixtures,
+  serializeTournament,
+  buildLeagueResultCompatibility
+} from './engine/tournamentEngine.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -138,7 +163,10 @@ export class RoomManager {
       purse: purseLimit,
       squad: [],
       overseasCount: 0,
+      tradesUsed: 0,
       playingXI: [],
+      battingOrder: [],
+      bowlingPlan: [],
       xiLocked: false
     };
 
@@ -154,12 +182,19 @@ export class RoomManager {
         minSquad: mode.minSquad,
         maxSquad: mode.maxSquad,
         maxOverseas: MAX_OVERSEAS_SQUAD,
-        playerOrder
+        playerOrder,
+        enableTrading: payload.enableTrading !== undefined ? Boolean(payload.enableTrading) : true,
+        pitchType: PITCH_TYPES.includes(payload.pitchType) ? payload.pitchType : 'RANDOM'
       },
       teams: [hostTeam],
       auction: this.createEmptyAuctionState(),
       banterFeed: [],
+      pendingTrades: [],
+      tradeHistory: [],
+      tradeTimer: TRADE_WINDOW_SECONDS,
       playingXiTimer: PLAYING_XI_TIMER_SECONDS,
+      tournament: null,
+      liveMatch: null,
       leagueResult: null,
       allHumansDisconnectedAt: null,
       createdAt: Date.now(),
@@ -215,7 +250,10 @@ export class RoomManager {
       purse: room.settings.purseLimit,
       squad: [],
       overseasCount: 0,
+      tradesUsed: 0,
       playingXI: [],
+      battingOrder: [],
+      bowlingPlan: [],
       xiLocked: false
     };
 
@@ -408,6 +446,14 @@ export class RoomManager {
       room.settings.playerOrder = payload.playerOrder;
     }
 
+    if (typeof payload.enableTrading === 'boolean') {
+      room.settings.enableTrading = payload.enableTrading;
+    }
+
+    if (PITCH_TYPES.includes(payload.pitchType)) {
+      room.settings.pitchType = payload.pitchType;
+    }
+
     room.lastActivityAt = Date.now();
     this.broadcastRoomState(room);
     return { ok: true };
@@ -439,7 +485,10 @@ export class RoomManager {
       purse: room.settings.purseLimit,
       squad: [],
       overseasCount: 0,
+      tradesUsed: 0,
       playingXI: [],
+      battingOrder: [],
+      bowlingPlan: [],
       xiLocked: false
     };
 
@@ -777,8 +826,13 @@ export class RoomManager {
         this.socketToSession.delete(target.socketId);
         target.socketId = null;
       }
-      if (room.phase === ROOM_PHASES.PLAYING_XI && !target.xiLocked) {
-        target.playingXI = pickOptimalPlayingXI(target.squad);
+      if (room.phase === ROOM_PHASES.TACTICS && !target.xiLocked) {
+        const order = pickOptimalPlayingXI(target.squad);
+        const squadMap = new Map(target.squad.map((p) => [p.id, p]));
+        const xi = order.map((id) => squadMap.get(id)).filter(Boolean);
+        target.playingXI = order;
+        target.battingOrder = order;
+        target.bowlingPlan = pickOptimalBowlingPlan(xi);
         target.xiLocked = true;
       }
     }
@@ -790,21 +844,202 @@ export class RoomManager {
     return { ok: true, isBot: target.isBot };
   }
 
-  submitPlayingXI(socket, playerIds) {
+  proposeTrade(socket, payload = {}) {
     const ctx = this.getSessionContext(socket);
     if (!ctx) return { ok: false, error: 'Not in a room.' };
     const { room, team } = ctx;
 
-    if (room.phase !== ROOM_PHASES.PLAYING_XI) {
-      return { ok: false, error: 'Playing XI selection is not open.' };
+    if (room.phase !== ROOM_PHASES.TRADE_WINDOW) {
+      return { ok: false, error: 'Trading window is not open.' };
     }
 
-    const validation = validatePlayingXI(team.squad, playerIds);
+    const toTeam = room.teams.find((t) => t.id === payload.targetTeamId);
+    const validation = validateTrade(
+      room,
+      team,
+      toTeam,
+      payload.givePlayerIds,
+      payload.receivePlayerIds
+    );
     if (!validation.valid) {
       return { ok: false, error: validation.reason };
     }
 
-    team.playingXI = playerIds;
+    const trade = {
+      id: this.generateId('trd'),
+      fromTeamId: team.id,
+      fromTeamName: team.teamName,
+      fromTeamColor: team.color,
+      toTeamId: toTeam.id,
+      toTeamName: toTeam.teamName,
+      toTeamColor: toTeam.color,
+      givePlayers: validation.givePlayers,
+      receivePlayers: validation.receivePlayers,
+      createdAt: Date.now()
+    };
+
+    if (!Array.isArray(room.pendingTrades)) room.pendingTrades = [];
+    room.pendingTrades.push(trade);
+    room.lastActivityAt = Date.now();
+    this.io.to(room.code).emit('toast', {
+      message: `${team.teamName} sent a trade offer to ${toTeam.teamName}!`
+    });
+    this.broadcastRoomState(room);
+    return { ok: true, trade };
+  }
+
+  acceptTrade(socket, payload = {}) {
+    const ctx = this.getSessionContext(socket);
+    if (!ctx) return { ok: false, error: 'Not in a room.' };
+    const { room, team } = ctx;
+
+    if (room.phase !== ROOM_PHASES.TRADE_WINDOW) {
+      return { ok: false, error: 'Trading window is closed.' };
+    }
+
+    const trade = (room.pendingTrades || []).find((t) => t.id === payload.tradeId);
+    if (!trade) {
+      return { ok: false, error: 'Trade offer no longer exists or was canceled.' };
+    }
+    if (trade.toTeamId !== team.id) {
+      return { ok: false, error: 'Only the receiving manager can accept this trade.' };
+    }
+
+    const fromTeam = room.teams.find((t) => t.id === trade.fromTeamId);
+    const giveIds = trade.givePlayers.map((p) => p.id);
+    const receiveIds = trade.receivePlayers.map((p) => p.id);
+    const validation = validateTrade(room, fromTeam, team, giveIds, receiveIds);
+    if (!validation.valid) {
+      room.pendingTrades = room.pendingTrades.filter((t) => t.id !== trade.id);
+      this.broadcastRoomState(room);
+      return { ok: false, error: validation.reason };
+    }
+
+    // Execute swap
+    const giveSet = new Set(giveIds);
+    const receiveSet = new Set(receiveIds);
+    fromTeam.squad = [
+      ...fromTeam.squad.filter((p) => !giveSet.has(p.id)),
+      ...validation.receivePlayers
+    ];
+    team.squad = [
+      ...team.squad.filter((p) => !receiveSet.has(p.id)),
+      ...validation.givePlayers
+    ];
+
+    fromTeam.overseasCount = fromTeam.squad.filter((p) => p.isOverseas).length;
+    team.overseasCount = team.squad.filter((p) => p.isOverseas).length;
+    fromTeam.tradesUsed = (fromTeam.tradesUsed || 0) + 1;
+    team.tradesUsed = (team.tradesUsed || 0) + 1;
+
+    // Refresh optimal default tactics for both swapped squads
+    for (const affected of [fromTeam, team]) {
+      const order = pickOptimalPlayingXI(affected.squad);
+      const map = new Map(affected.squad.map((p) => [p.id, p]));
+      const xi = order.map((id) => map.get(id)).filter(Boolean);
+      affected.playingXI = order;
+      affected.battingOrder = order;
+      affected.bowlingPlan = pickOptimalBowlingPlan(xi);
+    }
+
+    // Conflict resolution: cancel this trade & any pending offer involving swapped players or maxed-out teams
+    const tradedPlayerIds = new Set([...giveIds, ...receiveIds]);
+    room.pendingTrades = room.pendingTrades.filter((pending) => {
+      if (pending.id === trade.id) return false;
+      const pIds = [
+        ...pending.givePlayers.map((p) => p.id),
+        ...pending.receivePlayers.map((p) => p.id)
+      ];
+      if (pIds.some((id) => tradedPlayerIds.has(id))) return false;
+      const fTeam = room.teams.find((t) => t.id === pending.fromTeamId);
+      const tTeam = room.teams.find((t) => t.id === pending.toTeamId);
+      if ((fTeam?.tradesUsed || 0) >= MAX_TRADES_PER_TEAM) return false;
+      if ((tTeam?.tradesUsed || 0) >= MAX_TRADES_PER_TEAM) return false;
+      return true;
+    });
+
+    if (!Array.isArray(room.tradeHistory)) room.tradeHistory = [];
+    room.tradeHistory.unshift({
+      ...trade,
+      acceptedAt: Date.now()
+    });
+
+    room.lastActivityAt = Date.now();
+    this.io.to(room.code).emit('toast', {
+      message: `Trade completed: ${fromTeam.teamName} ⇄ ${team.teamName}!`
+    });
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
+  declineTrade(socket, payload = {}) {
+    const ctx = this.getSessionContext(socket);
+    if (!ctx) return { ok: false, error: 'Not in a room.' };
+    const { room, team } = ctx;
+
+    const trade = (room.pendingTrades || []).find((t) => t.id === payload.tradeId);
+    if (!trade) return { ok: false, error: 'Trade offer not found.' };
+    if (trade.toTeamId !== team.id && trade.fromTeamId !== team.id) {
+      return { ok: false, error: 'Not authorized to decline this trade.' };
+    }
+
+    room.pendingTrades = room.pendingTrades.filter((t) => t.id !== trade.id);
+    room.lastActivityAt = Date.now();
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
+  endTradingEarly(socket) {
+    const ctx = this.getSessionContext(socket);
+    if (!ctx) return { ok: false, error: 'Not in a room.' };
+    const { room, team } = ctx;
+
+    if (room.hostId !== team.id) return { ok: false, error: 'Only Host can end trading early.' };
+    if (room.phase !== ROOM_PHASES.TRADE_WINDOW) {
+      return { ok: false, error: 'Not in Trading Window.' };
+    }
+
+    this.clearRoomTimers(room.code);
+    room.pendingTrades = [];
+    this.enterTacticsPhase(room, TACTICS_WITH_TRADING_SECONDS);
+    return { ok: true };
+  }
+
+  submitPlayingXI(socket, payload) {
+    const ctx = this.getSessionContext(socket);
+    if (!ctx) return { ok: false, error: 'Not in a room.' };
+    const { room, team } = ctx;
+
+    if (room.phase !== ROOM_PHASES.TACTICS) {
+      return { ok: false, error: 'Tactics & Playing XI selection is not open.' };
+    }
+
+    const battingOrder = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload?.battingOrder)
+      ? payload.battingOrder
+      : payload?.playerIds;
+    const bowlingPlan = Array.isArray(payload?.bowlingPlan) ? payload.bowlingPlan : null;
+
+    const validation = validatePlayingXI(team.squad, battingOrder);
+    if (!validation.valid) {
+      return { ok: false, error: validation.reason };
+    }
+
+    let finalBowlingPlan;
+    if (bowlingPlan) {
+      const bowlCheck = validateBowlingPlan(validation.selected, bowlingPlan);
+      if (!bowlCheck.valid) {
+        return { ok: false, error: bowlCheck.reason };
+      }
+      finalBowlingPlan = bowlingPlan;
+    } else {
+      finalBowlingPlan = pickOptimalBowlingPlan(validation.selected);
+    }
+
+    team.playingXI = battingOrder;
+    team.battingOrder = battingOrder;
+    team.bowlingPlan = finalBowlingPlan;
     team.xiLocked = true;
     room.lastActivityAt = Date.now();
 
@@ -824,11 +1059,22 @@ export class RoomManager {
     const { room, team } = ctx;
 
     if (room.hostId !== team.id) return { ok: false, error: 'Only Host can start the mini-league.' };
-    if (room.phase !== ROOM_PHASES.PLAYING_XI) return { ok: false, error: 'Not in Playing XI phase.' };
+    if (room.phase !== ROOM_PHASES.TACTICS) return { ok: false, error: 'Not in Tactics phase.' };
 
     for (const t of room.teams) {
       if (!t.xiLocked) {
-        t.playingXI = pickOptimalPlayingXI(t.squad);
+        const order =
+          t.battingOrder && t.battingOrder.length > 0
+            ? t.battingOrder
+            : pickOptimalPlayingXI(t.squad);
+        const map = new Map(t.squad.map((p) => [p.id, p]));
+        const xi = order.map((id) => map.get(id)).filter(Boolean);
+        t.playingXI = order;
+        t.battingOrder = order;
+        t.bowlingPlan =
+          t.bowlingPlan && t.bowlingPlan.length === 20
+            ? t.bowlingPlan
+            : pickOptimalBowlingPlan(xi);
         t.xiLocked = true;
       }
     }
@@ -860,13 +1106,21 @@ export class RoomManager {
     room.phase = ROOM_PHASES.LOBBY;
     room.auction = this.createEmptyAuctionState();
     room.banterFeed = [];
+    room.pendingTrades = [];
+    room.tradeHistory = [];
+    room.tradeTimer = TRADE_WINDOW_SECONDS;
     room.playingXiTimer = PLAYING_XI_TIMER_SECONDS;
+    room.tournament = null;
+    room.liveMatch = null;
     room.leagueResult = null;
     for (const t of room.teams) {
       t.purse = room.settings.purseLimit;
       t.squad = [];
       t.overseasCount = 0;
+      t.tradesUsed = 0;
       t.playingXI = [];
+      t.battingOrder = [];
+      t.bowlingPlan = [];
       t.xiLocked = false;
     }
     room.lastActivityAt = Date.now();
@@ -876,10 +1130,221 @@ export class RoomManager {
 
   runMiniLeague(room) {
     this.clearRoomTimers(room.code);
-    room.leagueResult = simulateMiniLeague(room.teams);
+    room.liveMatch = null;
+    room.tournament = createTournamentState(room.teams, room.settings.pitchType || 'RANDOM');
+    room.leagueResult = buildLeagueResultCompatibility(room.tournament);
     room.phase = ROOM_PHASES.SIMULATION;
     room.lastActivityAt = Date.now();
     this.broadcastRoomState(room);
+  }
+
+  watchNextMatch(socket) {
+    const ctx = this.getSessionContext(socket);
+    if (!ctx) return { ok: false, error: 'Not in a room.' };
+    const { room, team } = ctx;
+
+    if (room.hostId !== team.id) return { ok: false, error: 'Only Host can launch matches.' };
+    if (room.phase !== ROOM_PHASES.SIMULATION || !room.tournament) {
+      return { ok: false, error: 'Tournament has not started yet.' };
+    }
+    if (room.liveMatch && room.liveMatch.status !== 'FINISHED') {
+      return { ok: false, error: 'A match broadcast is already in progress.' };
+    }
+
+    const nextFixture = getNextPlayableFixture(room.tournament);
+    if (!nextFixture) {
+      return { ok: false, error: 'All tournament fixtures are already completed.' };
+    }
+
+    const teamsById = new Map(room.teams.map((t) => [t.id, t]));
+    room.liveMatch = createLiveMatchState(nextFixture, teamsById, room.tournament.pitchType);
+    room.lastActivityAt = Date.now();
+
+    this.broadcastRoomState(room);
+    this.io.to(room.code).emit('match_over_update', {
+      match: serializeLiveMatch(room.liveMatch)
+    });
+    this.scheduleLiveMatchTicker(room);
+    return { ok: true, match: serializeLiveMatch(room.liveMatch) };
+  }
+
+  scheduleLiveMatchTicker(room) {
+    const entry = this.timers.get(room.code) || {};
+    if (entry.tossTimeout) clearTimeout(entry.tossTimeout);
+    if (entry.matchInterval) clearInterval(entry.matchInterval);
+    entry.tossTimeout = null;
+    entry.matchInterval = null;
+
+    if (!room.liveMatch || room.liveMatch.status === 'FINISHED') {
+      this.timers.set(room.code, entry);
+      return;
+    }
+
+    const startInterval = () => {
+      const e = this.timers.get(room.code) || {};
+      if (e.matchInterval) clearInterval(e.matchInterval);
+      if (!room.liveMatch || room.liveMatch.status === 'FINISHED') return;
+
+      const intervalMs = MATCH_SPEED_MS[room.liveMatch.speed] || MATCH_SPEED_MS[1];
+      e.matchInterval = setInterval(() => {
+        if (!this.rooms.has(room.code) || room.phase !== ROOM_PHASES.SIMULATION || !room.liveMatch) {
+          clearInterval(e.matchInterval);
+          return;
+        }
+        if (room.liveMatch.status === 'FINISHED') {
+          clearInterval(e.matchInterval);
+          return;
+        }
+
+        simulateNextOver(room.liveMatch);
+        room.lastActivityAt = Date.now();
+
+        if (room.liveMatch.status === 'FINISHED') {
+          clearInterval(e.matchInterval);
+          e.matchInterval = null;
+          const result = buildFinalMatchResult(room.liveMatch);
+          applyCompletedMatchToTournament(room.tournament, result);
+          room.leagueResult = buildLeagueResultCompatibility(room.tournament);
+          this.io.to(room.code).emit('match_over_update', {
+            match: serializeLiveMatch(room.liveMatch)
+          });
+          this.broadcastRoomState(room);
+        } else {
+          this.io.to(room.code).emit('match_over_update', {
+            match: serializeLiveMatch(room.liveMatch)
+          });
+        }
+      }, intervalMs);
+      if (e.matchInterval.unref) e.matchInterval.unref();
+      this.timers.set(room.code, e);
+    };
+
+    if (room.liveMatch.status === 'TOSS') {
+      entry.tossTimeout = setTimeout(() => {
+        if (!this.rooms.has(room.code) || !room.liveMatch) return;
+        if (room.liveMatch.status === 'TOSS') {
+          simulateNextOver(room.liveMatch);
+          if (room.liveMatch.status === 'FINISHED') {
+            const result = buildFinalMatchResult(room.liveMatch);
+            applyCompletedMatchToTournament(room.tournament, result);
+            room.leagueResult = buildLeagueResultCompatibility(room.tournament);
+            this.io.to(room.code).emit('match_over_update', {
+              match: serializeLiveMatch(room.liveMatch)
+            });
+            this.broadcastRoomState(room);
+            return;
+          }
+          this.io.to(room.code).emit('match_over_update', {
+            match: serializeLiveMatch(room.liveMatch)
+          });
+          startInterval();
+        }
+      }, TOSS_BANNER_DURATION_MS);
+      if (entry.tossTimeout.unref) entry.tossTimeout.unref();
+      this.timers.set(room.code, entry);
+    } else {
+      startInterval();
+    }
+  }
+
+  cycleMatchSpeed(socket) {
+    const ctx = this.getSessionContext(socket);
+    if (!ctx) return { ok: false, error: 'Not in a room.' };
+    const { room, team } = ctx;
+
+    if (room.hostId !== team.id) return { ok: false, error: 'Only Host can change match speed.' };
+    if (!room.liveMatch || room.liveMatch.status === 'FINISHED') {
+      return { ok: false, error: 'No active live match.' };
+    }
+
+    const idx = MATCH_SPEED_OPTIONS.indexOf(room.liveMatch.speed || 1);
+    const nextSpeed = MATCH_SPEED_OPTIONS[(idx + 1) % MATCH_SPEED_OPTIONS.length];
+    room.liveMatch.speed = nextSpeed;
+    room.lastActivityAt = Date.now();
+
+    if (room.liveMatch.status === 'LIVE') {
+      this.scheduleLiveMatchTicker(room);
+    }
+
+    const serialized = serializeLiveMatch(room.liveMatch);
+    this.io.to(room.code).emit('match_over_update', { match: serialized });
+    this.broadcastRoomState(room);
+    return { ok: true, speed: nextSpeed };
+  }
+
+  endLiveMatchEarly(socket) {
+    const ctx = this.getSessionContext(socket);
+    if (!ctx) return { ok: false, error: 'Not in a room.' };
+    const { room, team } = ctx;
+
+    if (room.hostId !== team.id) return { ok: false, error: 'Only Host can skip to final result.' };
+    if (!room.liveMatch) return { ok: false, error: 'No active match.' };
+
+    const entry = this.timers.get(room.code);
+    if (entry?.tossTimeout) clearTimeout(entry.tossTimeout);
+    if (entry?.matchInterval) clearInterval(entry.matchInterval);
+
+    if (room.liveMatch.status !== 'FINISHED') {
+      finishMatchInstantly(room.liveMatch);
+      const result = buildFinalMatchResult(room.liveMatch);
+      applyCompletedMatchToTournament(room.tournament, result);
+      room.leagueResult = buildLeagueResultCompatibility(room.tournament);
+    }
+
+    room.lastActivityAt = Date.now();
+    this.io.to(room.code).emit('match_over_update', {
+      match: serializeLiveMatch(room.liveMatch)
+    });
+    this.broadcastRoomState(room);
+    return { ok: true, match: serializeLiveMatch(room.liveMatch) };
+  }
+
+  closeLiveMatch(socket) {
+    const ctx = this.getSessionContext(socket);
+    if (!ctx) return { ok: false, error: 'Not in a room.' };
+    const { room, team } = ctx;
+
+    if (room.hostId !== team.id) return { ok: false, error: 'Only Host can close scorecard.' };
+    if (!room.liveMatch) return { ok: true };
+
+    if (room.liveMatch.status !== 'FINISHED') {
+      return this.endLiveMatchEarly(socket);
+    }
+
+    room.liveMatch = null;
+    room.lastActivityAt = Date.now();
+    this.broadcastRoomState(room);
+    return { ok: true };
+  }
+
+  simRemainingLeague(socket) {
+    const ctx = this.getSessionContext(socket);
+    if (!ctx) return { ok: false, error: 'Not in a room.' };
+    const { room, team } = ctx;
+
+    if (room.hostId !== team.id) return { ok: false, error: 'Only Host can fast-forward league matches.' };
+    if (room.phase !== ROOM_PHASES.SIMULATION || !room.tournament) {
+      return { ok: false, error: 'Not in Tournament stage.' };
+    }
+
+    const entry = this.timers.get(room.code);
+    if (entry?.tossTimeout) clearTimeout(entry.tossTimeout);
+    if (entry?.matchInterval) clearInterval(entry.matchInterval);
+
+    // Finish active live match if one is in progress
+    if (room.liveMatch && room.liveMatch.status !== 'FINISHED') {
+      finishMatchInstantly(room.liveMatch);
+      const result = buildFinalMatchResult(room.liveMatch);
+      applyCompletedMatchToTournament(room.tournament, result);
+    }
+    room.liveMatch = null;
+
+    const teamsById = new Map(room.teams.map((t) => [t.id, t]));
+    simulateAllRemainingLeagueFixtures(room.tournament, teamsById);
+    room.leagueResult = buildLeagueResultCompatibility(room.tournament);
+    room.lastActivityAt = Date.now();
+    this.broadcastRoomState(room);
+    return { ok: true };
   }
 
   sendBanter(socket, payload = {}) {
@@ -1218,38 +1683,108 @@ export class RoomManager {
       }
     }
 
-    // Auto-lock Playing XI for bot teams
+    // Prepare default optimal tactics for all teams
     for (const team of room.teams) {
-      if (team.isBot) {
-        team.playingXI = pickOptimalPlayingXI(team.squad);
-        team.xiLocked = true;
-      } else {
-        team.playingXI = pickOptimalPlayingXI(team.squad); // Pre-suggest optimal XI
-        team.xiLocked = false;
-      }
+      team.tradesUsed = 0;
+      const order = pickOptimalPlayingXI(team.squad);
+      const squadMap = new Map(team.squad.map((p) => [p.id, p]));
+      const xi = order.map((id) => squadMap.get(id)).filter(Boolean);
+      team.playingXI = order;
+      team.battingOrder = order;
+      team.bowlingPlan = pickOptimalBowlingPlan(xi);
+      team.xiLocked = Boolean(team.isBot);
     }
 
-    room.phase = ROOM_PHASES.PLAYING_XI;
-    room.playingXiTimer = PLAYING_XI_TIMER_SECONDS;
+    room.pendingTrades = [];
+    room.tradeHistory = [];
     room.auction.currentPlayer = null;
     room.auction.lastResult = null;
     room.lastActivityAt = Date.now();
+
+    if (room.settings.enableTrading !== false) {
+      this.enterTradeWindow(room);
+    } else {
+      this.enterTacticsPhase(room, TACTICS_NO_TRADING_SECONDS);
+    }
+  }
+
+  enterTradeWindow(room) {
+    this.clearRoomTimers(room.code);
+    room.phase = ROOM_PHASES.TRADE_WINDOW;
+    room.tradeTimer = TRADE_WINDOW_SECONDS;
+    room.lastActivityAt = Date.now();
     this.broadcastRoomState(room);
 
-    // 90-second Playing XI selection timer; auto-locks unsubmitted teams when expired
+    const tradeInterval = setInterval(() => {
+      if (!this.rooms.has(room.code) || room.phase !== ROOM_PHASES.TRADE_WINDOW) {
+        clearInterval(tradeInterval);
+        return;
+      }
+      room.tradeTimer = Math.max(0, room.tradeTimer - 1);
+      this.io.to(room.code).emit('trade_timer_tick', { timer: room.tradeTimer });
+
+      if (room.tradeTimer === 0) {
+        clearInterval(tradeInterval);
+        room.pendingTrades = [];
+        this.enterTacticsPhase(room, TACTICS_WITH_TRADING_SECONDS);
+      }
+    }, 1000);
+    if (tradeInterval.unref) tradeInterval.unref();
+
+    const entry = this.timers.get(room.code) || {};
+    entry.tradeInterval = tradeInterval;
+    this.timers.set(room.code, entry);
+  }
+
+  enterTacticsPhase(room, durationSeconds = TACTICS_WITH_TRADING_SECONDS) {
+    this.clearRoomTimers(room.code);
+
+    for (const team of room.teams) {
+      const order =
+        team.battingOrder && team.battingOrder.length > 0
+          ? team.battingOrder
+          : pickOptimalPlayingXI(team.squad);
+      const squadMap = new Map(team.squad.map((p) => [p.id, p]));
+      const xi = order.map((id) => squadMap.get(id)).filter(Boolean);
+      team.playingXI = order;
+      team.battingOrder = order;
+      team.bowlingPlan =
+        team.bowlingPlan && team.bowlingPlan.length === 20
+          ? team.bowlingPlan
+          : pickOptimalBowlingPlan(xi);
+      team.xiLocked = Boolean(team.isBot);
+    }
+
+    room.phase = ROOM_PHASES.TACTICS;
+    room.playingXiTimer = durationSeconds;
+    room.lastActivityAt = Date.now();
+    this.broadcastRoomState(room);
+
     const xiInterval = setInterval(() => {
-      if (!this.rooms.has(room.code) || room.phase !== ROOM_PHASES.PLAYING_XI) {
+      if (!this.rooms.has(room.code) || room.phase !== ROOM_PHASES.TACTICS) {
         clearInterval(xiInterval);
         return;
       }
       room.playingXiTimer = Math.max(0, room.playingXiTimer - 1);
+      this.io.to(room.code).emit('tactics_timer_tick', { timer: room.playingXiTimer });
       this.io.to(room.code).emit('xi_timer_tick', { timer: room.playingXiTimer });
 
       if (room.playingXiTimer === 0) {
         clearInterval(xiInterval);
         for (const t of room.teams) {
           if (!t.xiLocked) {
-            t.playingXI = pickOptimalPlayingXI(t.squad);
+            const order =
+              t.battingOrder && t.battingOrder.length > 0
+                ? t.battingOrder
+                : pickOptimalPlayingXI(t.squad);
+            const map = new Map(t.squad.map((p) => [p.id, p]));
+            const xi = order.map((id) => map.get(id)).filter(Boolean);
+            t.playingXI = order;
+            t.battingOrder = order;
+            t.bowlingPlan =
+              t.bowlingPlan && t.bowlingPlan.length === 20
+                ? t.bowlingPlan
+                : pickOptimalBowlingPlan(xi);
             t.xiLocked = true;
           }
         }
@@ -1269,7 +1804,10 @@ export class RoomManager {
     if (entry.tickInterval) clearInterval(entry.tickInterval);
     if (entry.revealTimeout) clearTimeout(entry.revealTimeout);
     if (entry.botTimeout) clearTimeout(entry.botTimeout);
+    if (entry.tradeInterval) clearInterval(entry.tradeInterval);
     if (entry.xiInterval) clearInterval(entry.xiInterval);
+    if (entry.tossTimeout) clearTimeout(entry.tossTimeout);
+    if (entry.matchInterval) clearInterval(entry.matchInterval);
     this.timers.delete(roomCode);
   }
 
@@ -1362,8 +1900,12 @@ export class RoomManager {
           }))
       },
       playingXiTimer: room.playingXiTimer ?? PLAYING_XI_TIMER_SECONDS,
+      tradeTimer: room.tradeTimer ?? TRADE_WINDOW_SECONDS,
+      pendingTrades: room.pendingTrades || [],
+      tradeHistory: room.tradeHistory || [],
       timerSpeed: room.auction.timerSpeed || 1,
       banterFeed: room.banterFeed || [],
+      tournament: serializeTournament(room.tournament, room.liveMatch),
       leagueResult: room.leagueResult
     };
   }

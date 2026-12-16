@@ -26,17 +26,17 @@ export function PlayerAvatar({ player, size = 'md', className = '' }) {
   const name = player?.name || player?.playerName || 'Player';
 
   const [loaded, setLoaded] = useState(false);
-  const [errored, setErrored] = useState(false);
+  const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
     setLoaded(false);
-    setErrored(false);
-  }, [imageUrl]);
+    setImgError(false);
+  }, [player?.id, imageUrl]);
 
   const accent = ROLE_ACCENT[role] || ROLE_ACCENT.BAT;
   const dim = SIZE_MAP[size] || SIZE_MAP.md;
   const initials = getInitials(name);
-  const showFallback = !imageUrl || errored;
+  const showFallback = !imageUrl || imgError;
 
   return (
     <div
@@ -91,7 +91,7 @@ export function PlayerAvatar({ player, size = 'md', className = '' }) {
             referrerPolicy="no-referrer"
             loading="lazy"
             onLoad={() => setLoaded(true)}
-            onError={() => setErrored(true)}
+            onError={() => setImgError(true)}
             className={`w-full h-full object-cover object-top transition-opacity duration-300 ${
               loaded ? 'opacity-100' : 'opacity-0'
             }`}

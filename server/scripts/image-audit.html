@@ -1,0 +1,2268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>IPL Auction — Player Image Audit (86/152)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: #070b14; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #1e293b; }
+    h1 { margin: 0; font-size: 22px; }
+    .stats { font-size: 14px; color: #94a3b8; margin-top: 4px; }
+    .stats strong { color: #fbbf24; }
+    .filters { display: flex; gap: 8px; }
+    .filters button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+    .filters button.active { background: #f59e0b; color: #0f172a; border-color: #f59e0b; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .card.is-missing { border-color: rgba(244, 63, 94, 0.35); }
+    .thumb-wrap { width: 100%; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; border: 2px solid #334155; background: #020617; display: flex; align-items: center; justify-content: center; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .missing-badge { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: rgba(136, 19, 55, 0.35); color: #fda4af; font-weight: 800; font-size: 13px; letter-spacing: 0.08em; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 4px; }
+    .id { font-family: monospace; color: #64748b; }
+    .role { font-weight: 700; border: 1px solid; border-radius: 5px; padding: 1px 6px; font-size: 10px; }
+    .name { font-weight: 700; font-size: 14px; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sub { font-size: 11px; color: #94a3b8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>IPL Auction — Player Photo Audit</h1>
+      <div class="stats">Populated: <strong>86</strong> / 152 • Missing: <strong>66</strong></div>
+    </div>
+    <div class="filters">
+      <button class="active" onclick="filterCards('all', this)">All (152)</button>
+      <button onclick="filterCards('ok', this)">Has Photo (86)</button>
+      <button onclick="filterCards('missing', this)">Missing (66)</button>
+    </div>
+  </header>
+  <div class="grid">
+    
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Virat_Kohli_during_the_India_vs_Aus_4th_Test_match_at_Narendra_Modi_Stadium_on_09_March_2023.jpg/330px-Virat_Kohli_during_the_India_vs_Aus_4th_Test_match_at_Narendra_Modi_Stadium_on_09_March_2023.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Virat Kohli" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p001</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Virat Kohli</div>
+          <div class="sub">India • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Shri_Rohit_Gurunath_Sharma_%28Cropped%29.jpg/330px-Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Shri_Rohit_Gurunath_Sharma_%28Cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Rohit Sharma" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p002</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Rohit Sharma</div>
+          <div class="sub">India • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Jasprit_Bumrah_in_PMO_New_Delhi.jpg/330px-Jasprit_Bumrah_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Jasprit Bumrah" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p003</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Jasprit Bumrah</div>
+          <div class="sub">India • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Hardik_Pandya_in_PMO_New_Delhi.jpg/330px-Hardik_Pandya_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Hardik Pandya" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p004</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Hardik Pandya</div>
+          <div class="sub">India • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Rashid_Khan.jpg/330px-Rashid_Khan.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Rashid Khan" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p005</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Rashid Khan</div>
+          <div class="sub">Afghanistan • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/RSA_vs_AUS_Day_1-47_%28cropped%29.jpg/330px-RSA_vs_AUS_Day_1-47_%28cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Pat Cummins" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p006</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Pat Cummins</div>
+          <div class="sub">Australia • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Jos_Buttler_in_2023.jpg/330px-Jos_Buttler_in_2023.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Jos Buttler" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p007</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Jos Buttler</div>
+          <div class="sub">England • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Rishabh_Pant.jpg/330px-Rishabh_Pant.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Rishabh Pant" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p008</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Rishabh Pant</div>
+          <div class="sub">India • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Suryakumar_Yadav_in_PMO_New_Delhi.jpg/330px-Suryakumar_Yadav_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Suryakumar Yadav" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p009</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Suryakumar Yadav</div>
+          <div class="sub">India • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/PM_Shri_Narendra_Modi_with_Ravindra_Jadeja_%28Cropped%29.jpg/330px-PM_Shri_Narendra_Modi_with_Ravindra_Jadeja_%28Cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Ravindra Jadeja" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p010</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Ravindra Jadeja</div>
+          <div class="sub">India • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Andre_Russell_%281%29.jpg/330px-Andre_Russell_%281%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Andre Russell" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p011</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Andre Russell</div>
+          <div class="sub">West Indies • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Sunil_Narine.jpg/330px-Sunil_Narine.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Sunil Narine" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p012</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Sunil Narine</div>
+          <div class="sub">West Indies • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p013</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Heinrich Klaasen</div>
+          <div class="sub">South Africa • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/RSA_vs_AUS_Day_1_-_Mitchel_Starch_-2.jpg/330px-RSA_vs_AUS_Day_1_-_Mitchel_Starch_-2.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Mitchell Starc" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p014</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Mitchell Starc</div>
+          <div class="sub">Australia • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/KL_Rahul_at_Femina_Miss_India_2018_Grand_Finale_%28cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail_unscaled" alt="KL Rahul" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p015</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">KL Rahul</div>
+          <div class="sub">India • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/3/34/Shubman_Gill_2023_%28cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail_unscaled" alt="Shubman Gill" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p016</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Shubman Gill</div>
+          <div class="sub">India • Marquee</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Yashasvi_Jaiswal_in_PMO_New_Delhi.jpg/330px-Yashasvi_Jaiswal_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Yashasvi Jaiswal" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p017</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Yashasvi Jaiswal</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/RSA_vs_AUS_Day_3-Travis_Head-1.jpg/330px-RSA_vs_AUS_Day_3-Travis_Head-1.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Travis Head" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p018</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Travis Head</div>
+          <div class="sub">Australia • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Shreyas_Iyer_snapped_at_the_airport_%28Cropped%29.jpg/330px-Shreyas_Iyer_snapped_at_the_airport_%28Cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Shreyas Iyer" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p019</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Shreyas Iyer</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Ruturaj_Gaikwad.jpeg/330px-Ruturaj_Gaikwad.jpeg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Ruturaj Gaikwad" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p020</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Ruturaj Gaikwad</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Faf_du_Plessis_2019_Boxing_Day.jpg/330px-Faf_du_Plessis_2019_Boxing_Day.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Faf du Plessis" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p021</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Faf du Plessis</div>
+          <div class="sub">South Africa • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/DAVID_WARNER_%2811704782453%29.jpg/330px-DAVID_WARNER_%2811704782453%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="David Warner" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p022</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">David Warner</div>
+          <div class="sub">Australia • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Rinkutinkusinghisking.jpg/330px-Rinkutinkusinghisking.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Rinku Singh" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p023</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Rinku Singh</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Tilak_Varma_in_March_2026.png/330px-Tilak_Varma_in_March_2026.png?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Tilak Varma" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p024</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Tilak Varma</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p025</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Abhishek Sharma</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p026</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Sai Sudharsan</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/David_Miller_2025_interview_%28cropped%29.png/330px-David_Miller_2025_interview_%28cropped%29.png?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="David Miller" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p027</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">David Miller</div>
+          <div class="sub">South Africa • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Shimron_Hetmyer.jpg/330px-Shimron_Hetmyer.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Shimron Hetmyer" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p028</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Shimron Hetmyer</div>
+          <div class="sub">West Indies • Batters</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p029</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Tristan Stubbs</div>
+          <div class="sub">South Africa • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/260328_D3_Jake_Fraser-McGurk_01.jpg/330px-260328_D3_Jake_Fraser-McGurk_01.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Jake Fraser-McGurk" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p030</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Jake Fraser-McGurk</div>
+          <div class="sub">Australia • Batters</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p031</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Rajat Patidar</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Shivam_Dube_in_PMO_New_Delhi.jpg/330px-Shivam_Dube_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Shivam Dube" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p032</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Shivam Dube</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Aiden_Markram_interview_after_WTC_final_2025_%28cropped%29.png/330px-Aiden_Markram_interview_after_WTC_final_2025_%28cropped%29.png?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Aiden Markram" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p033</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Aiden Markram</div>
+          <div class="sub">South Africa • Batters</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p034</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Devon Conway</div>
+          <div class="sub">New Zealand • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Kane_Williamson_in_2019.jpg/330px-Kane_Williamson_in_2019.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Kane Williamson" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p035</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Kane Williamson</div>
+          <div class="sub">New Zealand • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Harry_Brook_County_cricket_cropped.jpg/330px-Harry_Brook_County_cricket_cropped.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Harry Brook" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p036</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Harry Brook</div>
+          <div class="sub">England • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Venkatesh_Iyer.png/330px-Venkatesh_Iyer.png?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Venkatesh Iyer" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p037</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Venkatesh Iyer</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p038</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Rovman Powell</div>
+          <div class="sub">West Indies • Batters</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p039</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Tim David</div>
+          <div class="sub">Australia • Batters</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p040</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Shashank Singh</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p041</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Nitish Rana</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p042</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Rahul Tripathi</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Devdutt_Padikkal.jpg/330px-Devdutt_Padikkal.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Devdutt Padikkal" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p043</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Devdutt Padikkal</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/2_38_Agarwal_mugshot.jpg/330px-2_38_Agarwal_mugshot.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Mayank Agarwal" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p044</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Mayank Agarwal</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/9/96/Ajinkya_Rahane_2016_%28cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail_unscaled" alt="Ajinkya Rahane" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p045</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Ajinkya Rahane</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/RILEE_ROSSOUW_%2815706681502%29.jpg/330px-RILEE_ROSSOUW_%2815706681502%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Rilee Rossouw" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p046</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Rilee Rossouw</div>
+          <div class="sub">South Africa • Batters</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p047</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Daryl Mitchell</div>
+          <div class="sub">New Zealand • Batters</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p048</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Shubham Dubey</div>
+          <div class="sub">India • Batters</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Arshdeep_Singh_Family_%28Cropped%29.jpg/330px-Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Arshdeep_Singh_Family_%28Cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Arshdeep Singh" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p049</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Arshdeep Singh</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Mohammed_Shami_Arjuna_Award_%28cropped%29.jpg/330px-Mohammed_Shami_Arjuna_Award_%28cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Mohammed Shami" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p050</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Mohammed Shami</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Mohammad_Siraj_%28cropped%29.jpg/330px-Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Mohammad_Siraj_%28cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Mohammed Siraj" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p051</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Mohammed Siraj</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Kuldeep_Yadav_in_PMO_New_Delhi.jpg/330px-Kuldeep_Yadav_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Kuldeep Yadav" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p052</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Kuldeep Yadav</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Yuzvendra_Chahal_in_PMO_New_Delhi.jpg/330px-Yuzvendra_Chahal_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Yuzvendra Chahal" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p053</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Yuzvendra Chahal</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/2018.02.03.22.23.14-AUSvNZL_T20_AUS_innings%2C_SCG_%2839533156665%29.jpg/330px-2018.02.03.22.23.14-AUSvNZL_T20_AUS_innings%2C_SCG_%2839533156665%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Trent Boult" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p054</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Trent Boult</div>
+          <div class="sub">New Zealand • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/RSA_vs_AUS_Day_2_-_Kagiso_Rabada.jpg/330px-RSA_vs_AUS_Day_2_-_Kagiso_Rabada.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Kagiso Rabada" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p055</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Kagiso Rabada</div>
+          <div class="sub">South Africa • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/d/de/Jofra_Archer_%283%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail_unscaled" alt="Jofra Archer" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p056</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Jofra Archer</div>
+          <div class="sub">England • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/RSA_vs_AUS_Day_1_-_Josh_Hazlewood-1_%28cropped%29.jpg/330px-RSA_vs_AUS_Day_1_-_Josh_Hazlewood-1_%28cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Josh Hazlewood" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p057</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Josh Hazlewood</div>
+          <div class="sub">Australia • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p058</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Matheesha Pathirana</div>
+          <div class="sub">Sri Lanka • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p059</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Varun Chakaravarthy</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p060</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Ravi Bishnoi</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Bhuvneshwar_kumar_With_Rashid_Zirak_%28Bhuvneshwar_Kumar_cropped%29.jpg/330px-Bhuvneshwar_kumar_With_Rashid_Zirak_%28Bhuvneshwar_Kumar_cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Bhuvneshwar Kumar" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p061</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Bhuvneshwar Kumar</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/T_Natarajan.jpg/330px-T_Natarajan.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="T Natarajan" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p062</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">T Natarajan</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p063</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Harshal Patel</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Prasidh_Krishna.jpg/330px-Prasidh_Krishna.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Prasidh Krishna" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p064</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Prasidh Krishna</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p065</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Avesh Khan</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/2_29_Khaleel_mugshot.jpg/330px-2_29_Khaleel_mugshot.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Khaleel Ahmed" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p066</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Khaleel Ahmed</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p067</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Mukesh Kumar</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Deepak_Chahar.jpg/330px-Deepak_Chahar.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Deepak Chahar" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p068</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Deepak Chahar</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p069</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Harshit Rana</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p070</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Mayank Yadav</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p071</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Anrich Nortje</div>
+          <div class="sub">South Africa • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Mark_wood_bowling_boxing_day_test.jpg/330px-Mark_wood_bowling_boxing_day_test.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Mark Wood" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p072</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Mark Wood</div>
+          <div class="sub">England • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p073</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Noor Ahmad</div>
+          <div class="sub">Afghanistan • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p074</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Maheesh Theekshana</div>
+          <div class="sub">Sri Lanka • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Adam_Zampa_2023.jpg/330px-Adam_Zampa_2023.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Adam Zampa" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p075</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Adam Zampa</div>
+          <div class="sub">Australia • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Lockie_Ferguson.jpg/330px-Lockie_Ferguson.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Lockie Ferguson" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p076</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Lockie Ferguson</div>
+          <div class="sub">New Zealand • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Mustafizur_Rahman_%284%29_%28cropped%29.jpg/330px-Mustafizur_Rahman_%284%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Mustafizur Rahman" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p077</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Mustafizur Rahman</div>
+          <div class="sub">Bangladesh • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p078</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Sandeep Sharma</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Tushar_Deshpande.jpg/330px-Tushar_Deshpande.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Tushar Deshpande" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p079</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Tushar Deshpande</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p080</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Mohit Sharma</div>
+          <div class="sub">India • Bowlers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Axar_Patel_in_PMO_New_Delhi.jpg/330px-Axar_Patel_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Axar Patel" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p081</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Axar Patel</div>
+          <div class="sub">India • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p082</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Liam Livingstone</div>
+          <div class="sub">England • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Glen_Maxwell_2026_%28cropped%29.jpg/330px-Glen_Maxwell_2026_%28cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Glenn Maxwell" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p083</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Glenn Maxwell</div>
+          <div class="sub">Australia • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/The_Prime_Minister_welcomes_the_World_Cup_winning_cricketers_%2852764650104%29_-_Sam_Curran_%28cropped%29.jpg/330px-The_Prime_Minister_welcomes_the_World_Cup_winning_cricketers_%2852764650104%29_-_Sam_Curran_%28cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Sam Curran" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p084</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Sam Curran</div>
+          <div class="sub">England • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/RSA_vs_AUS_Day_4-Cameron_Green-1.jpg/330px-RSA_vs_AUS_Day_4-Cameron_Green-1.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Cameron Green" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p085</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Cameron Green</div>
+          <div class="sub">Australia • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/2018.01.21.15.22.25-Stoinis_%2839081521620%29.jpg/330px-2018.01.21.15.22.25-Stoinis_%2839081521620%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Marcus Stoinis" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p086</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Marcus Stoinis</div>
+          <div class="sub">Australia • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Mitchell_Marsh.jpg/330px-Mitchell_Marsh.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Mitchell Marsh" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p087</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Mitchell Marsh</div>
+          <div class="sub">Australia • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Washington_Sundar.jpg/330px-Washington_Sundar.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Washington Sundar" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p088</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Washington Sundar</div>
+          <div class="sub">India • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/The_Minister_of_State_for_Youth_Affairs_and_Sports_%28Independent_Charge%29%2C_Shri_Sarbananda_Sonowal_conferring_the_Arjuna_Award_on_cricketer_Ravichandran_Ashwin%2C_in_New_Delhi_on_July_31%2C_2015_cropped.jpg/330px-thumbnail.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Ravichandran Ashwin" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p089</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Ravichandran Ashwin</div>
+          <div class="sub">India • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/b/b3/Krunal_Pandya_and_Hardik_Pandya_%28cropped%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail_unscaled" alt="Krunal Pandya" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p090</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Krunal Pandya</div>
+          <div class="sub">India • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p091</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Riyan Parag</div>
+          <div class="sub">India • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Nitish_Kumar_Reddy_BGT_2024_%28cropped%29_2.jpg/330px-Nitish_Kumar_Reddy_BGT_2024_%28cropped%29_2.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Nitish Kumar Reddy" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p092</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Nitish Kumar Reddy</div>
+          <div class="sub">India • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/RSA_vs_AUS_Day_2_-_Marco_Jansen.jpg/330px-RSA_vs_AUS_Day_2_-_Marco_Jansen.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Marco Jansen" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p093</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Marco Jansen</div>
+          <div class="sub">South Africa • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Waniya.jpg/330px-Waniya.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Wanindu Hasaranga" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p094</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Wanindu Hasaranga</div>
+          <div class="sub">Sri Lanka • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/4_20_Will_Jacks.jpg/330px-4_20_Will_Jacks.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Will Jacks" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p095</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Will Jacks</div>
+          <div class="sub">England • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/2018.01.06.17.47.32-Moeen_Ali_%2838876905344%29_%28cropped%29.jpg/330px-2018.01.06.17.47.32-Moeen_Ali_%2838876905344%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Moeen Ali" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p096</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Moeen Ali</div>
+          <div class="sub">England • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p097</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Mitchell Santner</div>
+          <div class="sub">New Zealand • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Rachin_Ravindra.jpg/330px-Rachin_Ravindra.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Rachin Ravindra" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p098</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Rachin Ravindra</div>
+          <div class="sub">New Zealand • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p099</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Shardul Thakur</div>
+          <div class="sub">India • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p100</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Rahul Tewatia</div>
+          <div class="sub">India • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p101</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Shahbaz Ahmed</div>
+          <div class="sub">India • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p102</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Romario Shepherd</div>
+          <div class="sub">West Indies • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p103</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Azmatullah Omarzai</div>
+          <div class="sub">Afghanistan • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p104</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Jacob Bethell</div>
+          <div class="sub">England • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p105</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Deepak Hooda</div>
+          <div class="sub">India • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Vijay_Shankar_4.jpg/330px-Vijay_Shankar_4.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Vijay Shankar" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p106</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Vijay Shankar</div>
+          <div class="sub">India • All-Rounders</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Sanju_Samson_in_PMO_New_Delhi.jpg/330px-Sanju_Samson_in_PMO_New_Delhi.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Sanju Samson" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p107</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Sanju Samson</div>
+          <div class="sub">India • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p108</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Nicholas Pooran</div>
+          <div class="sub">West Indies • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Ishan_Kishan.jpg/330px-Ishan_Kishan.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Ishan Kishan" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p109</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Ishan Kishan</div>
+          <div class="sub">India • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/2_02_Phil_Salt.jpg/330px-2_02_Phil_Salt.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Phil Salt" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p110</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Phil Salt</div>
+          <div class="sub">England • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/QUINTON_DE_KOCK_%2815681398316%29.jpg/330px-QUINTON_DE_KOCK_%2815681398316%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Quinton de Kock" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p111</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Quinton de Kock</div>
+          <div class="sub">South Africa • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/MS_Dhoni_%28Prabhav_%2723_-_RiGI_2023%29.jpg/330px-MS_Dhoni_%28Prabhav_%2723_-_RiGI_2023%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="MS Dhoni" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p112</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">MS Dhoni</div>
+          <div class="sub">India • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Dhruv_Jurel.jpg/330px-Dhruv_Jurel.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Dhruv Jurel" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p113</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Dhruv Jurel</div>
+          <div class="sub">India • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p114</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Jitesh Sharma</div>
+          <div class="sub">India • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p115</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Prabhsimran Singh</div>
+          <div class="sub">India • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p116</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Rahmanullah Gurbaz</div>
+          <div class="sub">Afghanistan • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/2_40_Ryan_Rickleton.jpg/330px-2_40_Ryan_Rickleton.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Ryan Rickelton" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p117</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Ryan Rickelton</div>
+          <div class="sub">South Africa • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/2_05_Bairstow_out.jpg/330px-2_05_Bairstow_out.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Jonny Bairstow" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p118</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Jonny Bairstow</div>
+          <div class="sub">England • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/RSA_vs_AUS_Day_3-Josh_Inglis_04.jpg/330px-RSA_vs_AUS_Day_3-Josh_Inglis_04.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Josh Inglis" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p119</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Josh Inglis</div>
+          <div class="sub">Australia • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p120</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Anuj Rawat</div>
+          <div class="sub">India • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p121</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">KS Bharat</div>
+          <div class="sub">India • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p122</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Vishnu Vinod</div>
+          <div class="sub">India • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p123</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Abishek Porel</div>
+          <div class="sub">India • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p124</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Kusal Mendis</div>
+          <div class="sub">Sri Lanka • Wicketkeepers</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p125</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Nehal Wadhera</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p126</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Ashutosh Sharma</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p127</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Naman Dhir</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p128</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Angkrish Raghuvanshi</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Sameer_rizvi_With_Rashid_Zirak.jpg/330px-Sameer_rizvi_With_Rashid_Zirak.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Sameer Rizvi" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p129</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Sameer Rizvi</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p130</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Ayush Badoni</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p131</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Ramandeep Singh</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Abdul_Samad.png/330px-Abdul_Samad.png?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Abdul Samad" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p132</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Abdul Samad</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p133</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Yash Dayal</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p134</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Vaibhav Arora</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p135</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Akash Madhwal</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p136</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Mohsin Khan</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/IG_20231222_080959.jpg/330px-IG_20231222_080959.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Rasikh Salam" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p137</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Rasikh Salam</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/a/ae/Suyash_Sharma.png?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail_unscaled" alt="Suyash Sharma" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p138</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Suyash Sharma</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p139</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Manav Suthar</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/4_15_Sai_Kishore.jpg/330px-4_15_Sai_Kishore.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Sai Kishore" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p140</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Sai Kishore</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Anshul_Kamboj.jpg/330px-Anshul_Kamboj.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Anshul Kamboj" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p141</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Anshul Kamboj</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p142</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Vipraj Nigam</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p143</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Priyansh Arya</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card has-img" data-status="ok">
+        <div class="thumb-wrap" style="border-color: #f59e0b">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Vaibhav_Suryavanshi_meets_PM_Modi.jpg/330px-Vaibhav_Suryavanshi_meets_PM_Modi.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail" alt="Vaibhav Suryavanshi" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="missing-badge" style="display:none;">LOAD ERR</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p144</span>
+            <span class="role" style="color:#f59e0b; border-color:#f59e0b55">BAT</span>
+          </div>
+          <div class="name">Vaibhav Suryavanshi</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p145</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Kumar Kushagra</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p146</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Robin Minz</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p147</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Urvil Patel</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #06b6d4">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p148</span>
+            <span class="role" style="color:#06b6d4; border-color:#06b6d455">WK</span>
+          </div>
+          <div class="name">Luvnith Sisodia</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p149</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Simarjeet Singh</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p150</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Yash Thakur</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #10b981">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p151</span>
+            <span class="role" style="color:#10b981; border-color:#10b98155">AR</span>
+          </div>
+          <div class="name">Swapnil Singh</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+
+      <div class="card is-missing" data-status="missing">
+        <div class="thumb-wrap" style="border-color: #f43f5e">
+          <div class="missing-badge">MISSING</div>
+        </div>
+        <div class="meta">
+          <div class="top-row">
+            <span class="id">p152</span>
+            <span class="role" style="color:#f43f5e; border-color:#f43f5e55">BOWL</span>
+          </div>
+          <div class="name">Vyshak Vijaykumar</div>
+          <div class="sub">India • Uncapped / Budget</div>
+        </div>
+      </div>
+  </div>
+  <script>
+    function filterCards(mode, btn) {
+      document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.card').forEach(c => {
+        const s = c.getAttribute('data-status');
+        c.style.display = (mode === 'all' || mode === s) ? 'flex' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>
