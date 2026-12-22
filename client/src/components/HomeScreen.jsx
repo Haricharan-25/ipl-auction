@@ -256,7 +256,7 @@ export function HomeScreen({
                     <div>
                       <div className="text-xs font-semibold text-white">Enable Player Trading (Max 2 per team)</div>
                       <div className="text-[11px] text-slate-400">
-                        Adds a 2-min trade window before Tactics (3m), or gives 5m straight to Tactics if off.
+                        Adds a 3-min trade window before untimed Tactics, or goes straight to Tactics if off.
                       </div>
                     </div>
                     <input

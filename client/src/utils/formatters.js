@@ -173,7 +173,7 @@ export function formatTimerClock(seconds = 0) {
   const s = Math.max(0, Number(seconds) || 0);
   const m = Math.floor(s / 60);
   const rem = s % 60;
-  return `${m}:${String(rem).padStart(2, '0')}`;
+  return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
 }
 
 export function getBattingPositionScaling(preferredPosition = 'MIDDLE', slotIndex = 0) {
@@ -454,4 +454,30 @@ export function validateClientTrade(room, fromTeam, toTeam, giveIds = [], receiv
   if (toNewOS > MAX_OVERSEAS_SQUAD) return { valid: false, reason: `${toTeam.teamName} overseas would be ${toNewOS}/8.` };
 
   return { valid: true, reason: null, fromNewCount, toNewCount, fromNewOS, toNewOS };
+}
+
+export function pickDefaultCaptainId(xiPlayers = []) {
+  if (!xiPlayers.length) return null;
+  const best = [...xiPlayers].sort(
+    (a, b) => (b.ratings?.overall || 0) - (a.ratings?.overall || 0)
+  )[0];
+  return best?.id || null;
+}
+
+export function pickDefaultImpactPlayerId(squad = [], xiIds = []) {
+  if (squad.length <= xiIds.length) return null;
+  const xiSet = new Set(xiIds);
+  const xiPlayers = squad.filter((p) => xiSet.has(p.id));
+  const xiOverseas = xiPlayers.filter((p) => p.isOverseas).length;
+
+  const eligible = squad.filter(
+    (p) => !xiSet.has(p.id) && (xiOverseas < MAX_OVERSEAS_XI || !p.isOverseas)
+  );
+  if (!eligible.length) return null;
+
+  return [...eligible].sort((a, b) => {
+    const aSpec = a.role === 'BAT' || a.role === 'BOWL' || a.role === 'WK' ? 2 : 0;
+    const bSpec = b.role === 'BAT' || b.role === 'BOWL' || b.role === 'WK' ? 2 : 0;
+    return (b.ratings?.overall || 0) + bSpec - ((a.ratings?.overall || 0) + aSpec);
+  })[0]?.id || null;
 }

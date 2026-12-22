@@ -579,6 +579,71 @@ export function validatePlayingXI(squad, playerIds) {
 }
 
 /**
+ * Picks the highest-OVR player in the Playing XI as default Captain.
+ */
+export function pickDefaultCaptainId(xiPlayers) {
+  if (!Array.isArray(xiPlayers) || xiPlayers.length === 0) return null;
+  const best = [...xiPlayers].sort(
+    (a, b) => (b.ratings?.overall || 0) - (a.ratings?.overall || 0)
+  )[0];
+  return best?.id || null;
+}
+
+/**
+ * Picks the best eligible Impact Player from the bench enforcing the strict
+ * IPL 4-overseas total rule (XI + Impact Sub <= 4 overseas).
+ */
+export function pickDefaultImpactPlayerId(squad, xiIds = []) {
+  if (!Array.isArray(squad) || squad.length <= xiIds.length) return null;
+  const xiSet = new Set(xiIds);
+  const xiPlayers = squad.filter((p) => xiSet.has(p.id));
+  const xiOverseas = xiPlayers.filter((p) => p.isOverseas).length;
+
+  const eligibleBench = squad.filter(
+    (p) => !xiSet.has(p.id) && (xiOverseas < MAX_OVERSEAS_XI || !p.isOverseas)
+  );
+  if (eligibleBench.length === 0) return null;
+
+  // Prefer high-rated specialist batter or bowler from the bench
+  const sorted = [...eligibleBench].sort((a, b) => {
+    const aSpec = a.role === 'BAT' || a.role === 'BOWL' || a.role === 'WK' ? 2 : 0;
+    const bSpec = b.role === 'BAT' || b.role === 'BOWL' || b.role === 'WK' ? 2 : 0;
+    return (b.ratings?.overall || 0) + bSpec - ((a.ratings?.overall || 0) + aSpec);
+  });
+  return sorted[0]?.id || null;
+}
+
+/**
+ * Validates optional Captain and Impact Player assignments.
+ */
+export function validateCaptainAndImpact(squad, xiPlayers, captainId, impactPlayerId) {
+  const xiSet = new Set(xiPlayers.map((p) => p.id));
+  if (captainId && !xiSet.has(captainId)) {
+    return { valid: false, reason: 'Captain must be in your Starting XI.' };
+  }
+
+  if (impactPlayerId) {
+    const squadMap = new Map(squad.map((p) => [p.id, p]));
+    const imp = squadMap.get(impactPlayerId);
+    if (!imp) {
+      return { valid: false, reason: 'Impact Player must belong to your squad.' };
+    }
+    if (xiSet.has(impactPlayerId)) {
+      return { valid: false, reason: 'Impact Player must be a bench player (not in Starting XI).' };
+    }
+    const xiOverseas = xiPlayers.filter((p) => p.isOverseas).length;
+    if (xiOverseas + (imp.isOverseas ? 1 : 0) > MAX_OVERSEAS_XI) {
+      return {
+        valid: false,
+        reason: 'Max 4 overseas total — pick an Indian Impact Player.'
+      };
+    }
+  }
+
+  return { valid: true, reason: null };
+}
+
+/**
  * Calculates Effective Batting, Bowling, and Overall ratings for an ordered Playing XI
  * and its 20-over bowling plan, applying batting slot & bowling phase modifiers.
  */

@@ -361,8 +361,8 @@ export function LobbyScreen({
                   <div className="text-xs font-bold">Enable Player Trading (Max 2 per team)</div>
                   <div className="text-[11px] text-slate-400">
                     {room.settings.enableTrading !== false
-                      ? 'ON: 2m Trade Window → 3m Tactics'
-                      : 'OFF: 5m straight to Tactics'}
+                      ? 'ON: 3m Trade Window → Untimed Tactics'
+                      : 'OFF: Straight to Untimed Tactics'}
                   </div>
                 </div>
                 <span

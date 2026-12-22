@@ -178,19 +178,19 @@ test('RoomManager full lifecycle: create, join, rejoin, bid, skip, end early -> 
   assert.equal(botOn.ok, true);
   assert.equal(botOn.isBot, true);
 
-  // Finish auction early -> auto-fills remaining minSquad (11) and enters TRADE_WINDOW (enableTrading defaults to true)
+  // Finish auction early -> auto-fills remaining minSquad (11) and enters TRADE_WINDOW (3-minute / 180s timer)
   const ended = manager.endAuctionEarly(hostReSock);
   assert.equal(ended.ok, true);
   assert.equal(roomObj.phase, 'TRADE_WINDOW');
-  assert.equal(roomObj.tradeTimer, 120);
+  assert.equal(roomObj.tradeTimer, 180);
   assert.equal(roomObj.teams[0].squad.length, 11);
   assert.equal(roomObj.teams[1].squad.length, 11);
 
-  // Host ends trading early -> enters TACTICS (180s timer)
+  // Host ends trading early -> enters untimed TACTICS (playingXiTimer === null)
   const endTrade = manager.endTradingEarly(hostReSock);
   assert.equal(endTrade.ok, true);
   assert.equal(roomObj.phase, 'TACTICS');
-  assert.equal(roomObj.playingXiTimer, 180);
+  assert.equal(roomObj.playingXiTimer, null);
 
   // Bot team auto-locked XI + 20-over bowlingPlan; submitting Host battingOrder + bowlingPlan triggers SIMULATION automatically
   assert.equal(roomObj.teams[1].xiLocked, true);
@@ -316,7 +316,7 @@ test('RoomManager Update 1: 2-for-1 trade, conflict cancel, 2-trade cap & enable
 
   manager.clearRoomTimers(created.roomCode);
 
-  // Test enableTrading: false goes straight to TACTICS with 300s (5-min) timer
+  // Test enableTrading: false goes straight to untimed TACTICS (playingXiTimer === null)
   const s3 = createMockSocket('h-notrade');
   const s4 = createMockSocket('g-notrade');
   const rNoTrade = manager.createRoom(s3, { teamName: 'NoTrade A', enableTrading: false });
@@ -325,7 +325,7 @@ test('RoomManager Update 1: 2-for-1 trade, conflict cancel, 2-trade cap & enable
   manager.endAuctionEarly(s3);
   const roomNoTrade = manager.rooms.get(rNoTrade.roomCode);
   assert.equal(roomNoTrade.phase, 'TACTICS');
-  assert.equal(roomNoTrade.playingXiTimer, 300);
+  assert.equal(roomNoTrade.playingXiTimer, null);
 
   manager.clearRoomTimers(rNoTrade.roomCode);
   io.close();
@@ -395,6 +395,94 @@ test('RoomManager Update 2: Pitch selection, live match 1x->4x->EndMatch, Sim Re
   assert.ok(roomObj.tournament.purpleCap?.wickets >= 0);
   assert.ok(roomObj.tournament.mvpAward?.name);
 
+  manager.clearRoomTimers(created.roomCode);
+  io.close();
+  server.close();
+});
+
+test('RoomManager Performance & Sync: 15m grace timer, slim bid_update/timer_tick deltas, and requestSync', () => {
+  const emitted = [];
+  const server = http.createServer();
+  const io = new Server(server);
+  const origTo = io.to.bind(io);
+  io.to = (room) => {
+    const chain = origTo(room);
+    const origEmit = chain.emit.bind(chain);
+    chain.emit = (event, payload) => {
+      emitted.push({ event, payload });
+      return origEmit(event, payload);
+    };
+    return chain;
+  };
+  const manager = new RoomManager(io);
+
+  const mkSock = (id) => ({
+    id,
+    join() {},
+    leave() {},
+    emit(ev, data) {
+      emitted.push({ event: `direct:${ev}`, payload: data });
+    },
+    to() {
+      return { emit() {} };
+    }
+  });
+
+  const s1 = mkSock('sync-h1');
+  const created = manager.createRoom(s1, { teamName: 'Sync Alpha' });
+  assert.equal(created.ok, true);
+  assert.equal(manager.addBotTeam(s1).ok, true);
+  assert.equal(manager.startAuction(s1).ok, true);
+
+  emitted.length = 0;
+  const bidRes = manager.placeBid(s1);
+  assert.equal(bidRes.ok, true);
+
+  // Verify slim bid_update emitted (and NOT heavy room_state)
+  const bidDelta = emitted.find((e) => e.event === 'bid_update');
+  assert.ok(bidDelta, 'Expected bid_update event');
+  assert.equal(bidDelta.payload.highestBidderId, created.teamId);
+  assert.ok(bidDelta.payload.bidHistoryItem?.id);
+  assert.equal(bidDelta.payload.remainingSeconds, 8);
+  assert.ok(typeof bidDelta.payload.lotEndsAt === 'number');
+  assert.ok(typeof bidDelta.payload.serverTime === 'number');
+  assert.equal(bidDelta.payload.teams, undefined, 'bid_update must NOT carry heavy teams array');
+  assert.equal(
+    emitted.some((e) => e.event === 'room_state'),
+    false,
+    'placeBid must NOT broadcast full room_state'
+  );
+
+  // Disconnect last human -> 15m empty-room grace timer scheduled, team preserved
+  manager.handleDisconnect(s1);
+  const roomObj = manager.rooms.get(created.roomCode);
+  assert.ok(roomObj, 'Room must remain alive during 15-min grace period');
+  assert.equal(roomObj.teams[0].connected, false);
+  assert.ok(manager.emptyRoomTimers.has(created.roomCode));
+
+  // Rejoin cancels grace timer and restores host + socket
+  const s1New = mkSock('sync-h1-new');
+  const rej = manager.rejoinRoom(s1New, {
+    roomCode: created.roomCode,
+    reconnectToken: created.reconnectToken
+  });
+  assert.equal(rej.ok, true);
+  assert.equal(manager.emptyRoomTimers.has(created.roomCode), false);
+  assert.equal(roomObj.hostSocketId, 'sync-h1-new');
+  assert.ok(typeof rej.state.serverTime === 'number');
+  assert.ok(typeof rej.state.auction.lotEndsAt === 'number');
+
+  // requestSync snaps state for background tab recovery
+  const s1Wake = mkSock('sync-h1-wake');
+  const synced = manager.requestSync(s1Wake, {
+    roomCode: created.roomCode,
+    reconnectToken: created.reconnectToken
+  });
+  assert.equal(synced.ok, true);
+  assert.equal(synced.state.auction.currentBid, bidRes.amount);
+  assert.ok(typeof synced.state.serverTime === 'number');
+
+  manager.cancelEmptyRoomTimer(created.roomCode);
   manager.clearRoomTimers(created.roomCode);
   io.close();
   server.close();

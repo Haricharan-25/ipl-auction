@@ -37,6 +37,8 @@ export function AuctionRoom({
   room,
   myTeamId,
   muted,
+  isBidding = false,
+  clockOffset = 0,
   onToggleMute,
   onPlaceBid,
   onPassPlayer,
@@ -58,6 +60,7 @@ export function AuctionRoom({
   const [mobileTab, setMobileTab] = useState('bids'); // 'bids' | 'banter' | 'ondeck'
   const [unreadBanter, setUnreadBanter] = useState(false);
   const [hostToolsOpen, setHostToolsOpen] = useState(false);
+  const [syncedTimer, setSyncedTimer] = useState(room.auction.timer);
 
   const banterCount = (room.banterFeed || []).length;
   const prevBanterCountRef = useRef(banterCount);
@@ -69,6 +72,30 @@ export function AuctionRoom({
     prevBanterCountRef.current = banterCount;
   }, [banterCount, mobileTab]);
 
+  const auction = room.auction;
+
+  // Timestamp-based synchronized countdown using server lotEndsAt + clockOffset
+  useEffect(() => {
+    if (auction.paused || auction.lastResult || !auction.lotEndsAt) {
+      setSyncedTimer(auction.timer);
+      return;
+    }
+
+    const computeRemaining = () => {
+      const speed = auction.timerSpeed || 1;
+      const intervalMs = speed === 3 ? 333 : speed === 2 ? 500 : 1000;
+      const serverNow = Date.now() + clockOffset;
+      const rem = Math.max(0, Math.ceil((auction.lotEndsAt - serverNow) / intervalMs));
+      return Math.min(auction.maxTimer || 15, rem);
+    };
+
+    setSyncedTimer(computeRemaining());
+    const id = setInterval(() => {
+      setSyncedTimer(computeRemaining());
+    }, 100);
+    return () => clearInterval(id);
+  }, [auction.lotEndsAt, auction.timer, auction.timerSpeed, auction.maxTimer, auction.paused, auction.lastResult, clockOffset]);
+
   const handleSelectMobileTab = (tab) => {
     setMobileTab(tab);
     if (tab === 'banter') {
@@ -78,7 +105,6 @@ export function AuctionRoom({
 
   const isHost = room.hostId === myTeamId;
   const myTeam = room.teams.find((t) => t.id === myTeamId);
-  const auction = room.auction;
   const player = auction.currentPlayer;
   const bidCheck = validateClientBid(room, myTeam);
   const myRoles = countRoles(myTeam?.squad || []);
@@ -90,9 +116,10 @@ export function AuctionRoom({
     setDrawerOpen(true);
   };
 
+  const displayTimer = syncedTimer;
   const timerRatio =
-    auction.maxTimer > 0 ? Math.max(0, Math.min(1, auction.timer / auction.maxTimer)) : 0;
-  const isUrgent = auction.timer <= 3 && !auction.lastResult && !auction.paused;
+    auction.maxTimer > 0 ? Math.max(0, Math.min(1, displayTimer / auction.maxTimer)) : 0;
+  const isUrgent = displayTimer <= 3 && !auction.lastResult && !auction.paused;
   const ringRadius = 42;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset = ringCircumference * (1 - timerRatio);
@@ -572,7 +599,7 @@ export function AuctionRoom({
                         </svg>
                         <div className="absolute inset-0 flex flex-col items-center justify-center">
                           <span className={`font-mono tabular-nums text-base font-extrabold leading-none ${isUrgent ? 'text-rose-400' : 'text-white'}`}>
-                            {auction.timer}s
+                            {displayTimer}s
                           </span>
                         </div>
                       </div>
@@ -676,7 +703,7 @@ export function AuctionRoom({
                         </svg>
                         <div className="absolute inset-0 flex flex-col items-center justify-center">
                           <span className={`font-mono tabular-nums text-2xl font-bold leading-none ${isUrgent ? 'text-rose-400' : 'text-white'}`}>
-                            {auction.timer}s
+                            {displayTimer}s
                           </span>
                           <span className="text-[9px] uppercase tracking-widest text-slate-400 mt-0.5 flex items-center gap-0.5">
                             <Clock className="w-2.5 h-2.5" /> Clock
@@ -816,7 +843,7 @@ export function AuctionRoom({
                 <div className="flex items-stretch gap-2">
                   <button
                     type="button"
-                    disabled={!bidCheck.valid}
+                    disabled={!bidCheck.valid || isBidding}
                     title={
                       !bidCheck.valid && bidCheck.reason
                         ? bidCheck.reason
@@ -827,7 +854,9 @@ export function AuctionRoom({
                   >
                     <Gavel className="w-5 h-5 shrink-0" />
                     <span className="truncate">
-                      {bidCheck.valid
+                      {isBidding
+                        ? 'Bidding...'
+                        : bidCheck.valid
                         ? `BID ${formatLakhs(bidCheck.nextBid)} (${incrementText})`
                         : auction.highestBidderId === myTeamId
                         ? 'Leading Bid'

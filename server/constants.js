@@ -42,10 +42,10 @@ export const INITIAL_TIMER_MAIN = 15;
 export const INITIAL_TIMER_ACCELERATED = 10;
 export const ANTI_SNIPE_RESET_SECONDS = 8;
 export const REVEAL_DURATION_MS = 3000;
-export const PLAYING_XI_TIMER_SECONDS = 180;
-export const TRADE_WINDOW_SECONDS = 120;
-export const TACTICS_WITH_TRADING_SECONDS = 180;
-export const TACTICS_NO_TRADING_SECONDS = 300;
+export const PLAYING_XI_TIMER_SECONDS = null;
+export const TRADE_WINDOW_SECONDS = 180;
+export const TACTICS_WITH_TRADING_SECONDS = null;
+export const TACTICS_NO_TRADING_SECONDS = null;
 export const MAX_TRADES_PER_TEAM = 2;
 
 export const PITCH_TYPES = ['RANDOM', 'BATTING', 'PACE', 'SPIN', 'BALANCED'];

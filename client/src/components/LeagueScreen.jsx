@@ -14,7 +14,9 @@ import {
   Shield,
   Play,
   FastForward,
-  Crown
+  Crown,
+  Volume2,
+  VolumeX
 } from 'lucide-react';
 import { TeamLogo } from './TeamCrests';
 import { SquadDrawer } from './SquadDrawer';
@@ -25,11 +27,18 @@ import { formatLakhs, PITCH_META } from '../utils/formatters';
 export function LeagueScreen({
   room,
   myTeamId,
+  muted = false,
+  onToggleMute,
+  liveReveal = null,
+  nailBiterAlert = '',
   onWatchNextMatch,
   onCycleMatchSpeed,
+  onToggleMatchPause,
   onEndMatch,
   onCloseLiveMatch,
   onSimRemainingLeague,
+  onSetBattingAggression,
+  onRequestBallChange,
   onRematch,
   onPlayAgain,
   onLeaveRoom
@@ -70,6 +79,20 @@ export function LeagueScreen({
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
+          {onToggleMute && (
+            <button
+              type="button"
+              onClick={onToggleMute}
+              title={muted ? 'Unmute Stadium SFX' : 'Mute Stadium SFX'}
+              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 active:scale-95 transition"
+            >
+              {muted ? (
+                <VolumeX className="w-4 h-4 text-rose-400" />
+              ) : (
+                <Volume2 className="w-4 h-4 text-emerald-400" />
+              )}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => inspectTeam(myTeamId)}
@@ -113,10 +136,16 @@ export function LeagueScreen({
       {liveMatch ? (
         <LiveMatchBroadcast
           match={liveMatch}
+          myTeamId={myTeamId}
           isHost={isHost}
+          liveReveal={liveReveal}
+          nailBiterAlert={nailBiterAlert}
           onCycleSpeed={onCycleMatchSpeed}
+          onTogglePause={onToggleMatchPause}
           onEndMatch={onEndMatch}
           onCloseMatch={onCloseLiveMatch}
+          onSetBattingAggression={onSetBattingAggression}
+          onRequestBallChange={onRequestBallChange}
         />
       ) : (
         <>

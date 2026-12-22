@@ -60,3 +60,37 @@
   animation: floatReaction 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform, opacity;
 }
+
+@keyframes ballPop {
+  0% {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-ball-pop {
+  animation: ballPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes commentaryGlow {
+  0% {
+    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.8), 0 0 18px rgba(251, 191, 36, 0.35);
+    filter: brightness(1.18);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0), 0 0 0 rgba(251, 191, 36, 0);
+    filter: brightness(1);
+  }
+}
+
+.animate-commentary-flash {
+  animation: commentaryGlow 1s ease-out forwards;
+}

@@ -25,7 +25,8 @@
       "bestBowling": "1/13"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p002",
@@ -53,7 +54,8 @@
       "bestBowling": "4/6"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p003",
@@ -81,7 +83,8 @@
       "bestBowling": "5/10"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p004",
@@ -109,7 +112,8 @@
       "bestBowling": "3/17"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p005",
@@ -137,7 +141,8 @@
       "bestBowling": "4/24"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p006",
@@ -165,7 +170,8 @@
       "bestBowling": "4/34"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p007",
@@ -193,7 +199,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p008",
@@ -221,7 +228,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p009",
@@ -249,7 +257,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p010",
@@ -277,7 +286,8 @@
       "bestBowling": "5/16"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "LHB"
   },
   {
     "id": "p011",
@@ -305,7 +315,8 @@
       "bestBowling": "5/15"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p012",
@@ -333,7 +344,8 @@
       "bestBowling": "5/19"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "LHB"
   },
   {
     "id": "p013",
@@ -361,7 +373,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p014",
@@ -389,7 +402,8 @@
       "bestBowling": "4/33"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "LHB"
   },
   {
     "id": "p015",
@@ -417,7 +431,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p016",
@@ -445,7 +460,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p017",
@@ -473,7 +489,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p018",
@@ -501,7 +518,8 @@
       "bestBowling": "1/21"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p019",
@@ -529,7 +547,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p020",
@@ -557,7 +576,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p021",
@@ -585,7 +605,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p022",
@@ -613,7 +634,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p023",
@@ -641,7 +663,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p024",
@@ -669,7 +692,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p025",
@@ -697,7 +721,8 @@
       "bestBowling": "1/28"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p026",
@@ -725,7 +750,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p027",
@@ -753,7 +779,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p028",
@@ -781,7 +808,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p029",
@@ -809,7 +837,8 @@
       "bestBowling": "1/19"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p030",
@@ -837,7 +866,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p031",
@@ -865,7 +895,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p032",
@@ -893,7 +924,8 @@
       "bestBowling": "1/25"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p033",
@@ -921,7 +953,8 @@
       "bestBowling": "1/20"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p034",
@@ -949,7 +982,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p035",
@@ -977,7 +1011,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p036",
@@ -1005,7 +1040,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p037",
@@ -1033,7 +1069,8 @@
       "bestBowling": "1/24"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p038",
@@ -1061,7 +1098,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p039",
@@ -1089,7 +1127,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p040",
@@ -1117,7 +1156,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p041",
@@ -1145,7 +1185,8 @@
       "bestBowling": "1/24"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p042",
@@ -1173,7 +1214,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p043",
@@ -1201,7 +1243,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p044",
@@ -1229,7 +1272,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p045",
@@ -1257,7 +1301,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p046",
@@ -1285,7 +1330,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p047",
@@ -1313,7 +1359,8 @@
       "bestBowling": "1/28"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p048",
@@ -1341,7 +1388,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p049",
@@ -1369,7 +1417,8 @@
       "bestBowling": "5/32"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "LHB"
   },
   {
     "id": "p050",
@@ -1397,7 +1446,8 @@
       "bestBowling": "4/11"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB"
   },
   {
     "id": "p051",
@@ -1425,7 +1475,8 @@
       "bestBowling": "5/12"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB"
   },
   {
     "id": "p052",
@@ -1453,7 +1504,8 @@
       "bestBowling": "4/14"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "LHB"
   },
   {
     "id": "p053",
@@ -1481,7 +1533,8 @@
       "bestBowling": "5/40"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p054",
@@ -1509,7 +1562,8 @@
       "bestBowling": "4/18"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB"
   },
   {
     "id": "p055",
@@ -1537,7 +1591,8 @@
       "bestBowling": "4/21"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "LHB"
   },
   {
     "id": "p056",
@@ -1565,7 +1620,8 @@
       "bestBowling": "4/33"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p057",
@@ -1593,7 +1649,8 @@
       "bestBowling": "5/12"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB"
   },
   {
     "id": "p058",
@@ -1621,7 +1678,8 @@
       "bestBowling": "5/24"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p059",
@@ -1649,7 +1707,8 @@
       "bestBowling": "5/24"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p060",
@@ -1677,7 +1736,8 @@
       "bestBowling": "4/23"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p061",
@@ -1705,7 +1765,8 @@
       "bestBowling": "5/19"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB"
   },
   {
     "id": "p062",
@@ -1733,7 +1794,8 @@
       "bestBowling": "4/15"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "LHB"
   },
   {
     "id": "p063",
@@ -1761,7 +1823,8 @@
       "bestBowling": "4/21"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p064",
@@ -1789,7 +1852,8 @@
       "bestBowling": "5/24"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p065",
@@ -1817,7 +1881,8 @@
       "bestBowling": "3/23"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p066",
@@ -1845,7 +1910,8 @@
       "bestBowling": "4/18"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB"
   },
   {
     "id": "p067",
@@ -1873,7 +1939,8 @@
       "bestBowling": "3/15"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB"
   },
   {
     "id": "p068",
@@ -1901,7 +1968,8 @@
       "bestBowling": "4/26"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB"
   },
   {
     "id": "p069",
@@ -1929,7 +1997,8 @@
       "bestBowling": "4/15"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p070",
@@ -1957,7 +2026,8 @@
       "bestBowling": "5/28"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p071",
@@ -1985,7 +2055,8 @@
       "bestBowling": "5/18"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p072",
@@ -2013,7 +2084,8 @@
       "bestBowling": "5/26"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p073",
@@ -2041,7 +2113,8 @@
       "bestBowling": "5/12"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p074",
@@ -2069,7 +2142,8 @@
       "bestBowling": "3/21"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p075",
@@ -2097,7 +2171,8 @@
       "bestBowling": "4/31"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p076",
@@ -2125,7 +2200,8 @@
       "bestBowling": "4/18"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p077",
@@ -2153,7 +2229,8 @@
       "bestBowling": "4/26"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "LHB"
   },
   {
     "id": "p078",
@@ -2181,7 +2258,8 @@
       "bestBowling": "4/18"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p079",
@@ -2209,7 +2287,8 @@
       "bestBowling": "4/26"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p080",
@@ -2237,7 +2316,8 @@
       "bestBowling": "4/28"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p081",
@@ -2265,7 +2345,8 @@
       "bestBowling": "4/21"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "LHB"
   },
   {
     "id": "p082",
@@ -2293,7 +2374,8 @@
       "bestBowling": "3/19"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p083",
@@ -2321,7 +2403,8 @@
       "bestBowling": "2/15"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p084",
@@ -2349,7 +2432,8 @@
       "bestBowling": "4/18"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "LHB"
   },
   {
     "id": "p085",
@@ -2377,7 +2461,8 @@
       "bestBowling": "3/23"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p086",
@@ -2405,7 +2490,8 @@
       "bestBowling": "3/28"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p087",
@@ -2433,7 +2519,8 @@
       "bestBowling": "3/18"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p088",
@@ -2461,7 +2548,8 @@
       "bestBowling": "4/15"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "LHB"
   },
   {
     "id": "p089",
@@ -2489,7 +2577,8 @@
       "bestBowling": "4/34"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p090",
@@ -2517,7 +2606,8 @@
       "bestBowling": "4/17"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "LHB"
   },
   {
     "id": "p091",
@@ -2545,7 +2635,8 @@
       "bestBowling": "3/28"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p092",
@@ -2573,7 +2664,8 @@
       "bestBowling": "3/34"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p093",
@@ -2601,7 +2693,8 @@
       "bestBowling": "4/33"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB"
   },
   {
     "id": "p094",
@@ -2629,7 +2722,8 @@
       "bestBowling": "4/33"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p095",
@@ -2657,7 +2751,8 @@
       "bestBowling": "3/22"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p096",
@@ -2685,7 +2780,8 @@
       "bestBowling": "3/17"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "LHB"
   },
   {
     "id": "p097",
@@ -2713,7 +2809,8 @@
       "bestBowling": "4/21"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "LHB"
   },
   {
     "id": "p098",
@@ -2741,7 +2838,8 @@
       "bestBowling": "3/27"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "LHB"
   },
   {
     "id": "p099",
@@ -2769,7 +2867,8 @@
       "bestBowling": "3/18"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB"
   },
   {
     "id": "p100",
@@ -2797,7 +2896,8 @@
       "bestBowling": "3/18"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "LHB"
   },
   {
     "id": "p101",
@@ -2825,7 +2925,8 @@
       "bestBowling": "3/24"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "LHB"
   },
   {
     "id": "p102",
@@ -2853,7 +2954,8 @@
       "bestBowling": "3/19"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p103",
@@ -2881,7 +2983,8 @@
       "bestBowling": "3/24"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p104",
@@ -2909,7 +3012,8 @@
       "bestBowling": "3/32"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "LHB"
   },
   {
     "id": "p105",
@@ -2937,7 +3041,8 @@
       "bestBowling": "3/25"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p106",
@@ -2965,7 +3070,8 @@
       "bestBowling": "3/24"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p107",
@@ -2993,7 +3099,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p108",
@@ -3021,7 +3128,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p109",
@@ -3049,7 +3157,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p110",
@@ -3077,7 +3186,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p111",
@@ -3105,7 +3215,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p112",
@@ -3133,7 +3244,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p113",
@@ -3161,7 +3273,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p114",
@@ -3189,7 +3302,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p115",
@@ -3217,7 +3331,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p116",
@@ -3245,7 +3360,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p117",
@@ -3273,7 +3389,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p118",
@@ -3301,7 +3418,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p119",
@@ -3329,7 +3447,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p120",
@@ -3357,7 +3476,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p121",
@@ -3385,7 +3505,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p122",
@@ -3413,7 +3534,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p123",
@@ -3441,7 +3563,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p124",
@@ -3469,7 +3592,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p125",
@@ -3497,7 +3621,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p126",
@@ -3525,7 +3650,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p127",
@@ -3553,7 +3679,8 @@
       "bestBowling": "3/22"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p128",
@@ -3581,7 +3708,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "TOP",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p129",
@@ -3609,7 +3737,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p130",
@@ -3637,7 +3766,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p131",
@@ -3665,7 +3795,8 @@
       "bestBowling": "3/25"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p132",
@@ -3693,7 +3824,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p133",
@@ -3721,7 +3853,8 @@
       "bestBowling": "4/18"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB"
   },
   {
     "id": "p134",
@@ -3749,7 +3882,8 @@
       "bestBowling": "3/17"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB"
   },
   {
     "id": "p135",
@@ -3777,7 +3911,8 @@
       "bestBowling": "4/24"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p136",
@@ -3805,7 +3940,8 @@
       "bestBowling": "3/25"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "LHB"
   },
   {
     "id": "p137",
@@ -3833,7 +3969,8 @@
       "bestBowling": "4/22"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p138",
@@ -3861,7 +3998,8 @@
       "bestBowling": "4/30"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p139",
@@ -3889,7 +4027,8 @@
       "bestBowling": "4/30"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "LHB"
   },
   {
     "id": "p140",
@@ -3917,7 +4056,8 @@
       "bestBowling": "4/16"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "LHB"
   },
   {
     "id": "p141",
@@ -3945,7 +4085,8 @@
       "bestBowling": "3/17"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB"
   },
   {
     "id": "p142",
@@ -3973,7 +4114,8 @@
       "bestBowling": "3/15"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE"
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB"
   },
   {
     "id": "p143",
@@ -4001,7 +4143,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p144",
@@ -4029,7 +4172,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "OPENER",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p145",
@@ -4057,7 +4201,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p146",
@@ -4085,7 +4230,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p147",
@@ -4113,7 +4259,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "RHB"
   },
   {
     "id": "p148",
@@ -4141,7 +4288,8 @@
       "bestBowling": "-"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": null
+    "bowlingPhase": null,
+    "battingHand": "LHB"
   },
   {
     "id": "p149",
@@ -4169,7 +4317,8 @@
       "bestBowling": "4/12"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB"
   },
   {
     "id": "p150",
@@ -4197,7 +4346,8 @@
       "bestBowling": "3/19"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   },
   {
     "id": "p151",
@@ -4225,7 +4375,8 @@
       "bestBowling": "3/22"
     },
     "preferredPosition": "MIDDLE",
-    "bowlingPhase": "POWERPLAY"
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB"
   },
   {
     "id": "p152",
@@ -4253,6 +4404,7 @@
       "bestBowling": "4/20"
     },
     "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH"
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB"
   }
 ]

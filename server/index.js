@@ -41,6 +41,7 @@ app.get('/', (_req, res) => {
 
 const server = http.createServer(app);
 const io = new Server(server, {
+  transports: ['websocket'],
   cors: {
     origin: allowedOrigins,
     methods: ['GET', 'POST']
@@ -63,6 +64,11 @@ io.on('connection', (socket) => {
 
   socket.on('rejoin_room', (payload, cb) => {
     const res = roomManager.rejoinRoom(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('request_sync', (payload, cb) => {
+    const res = roomManager.requestSync(socket, payload);
     if (typeof cb === 'function') cb(res);
   });
 
@@ -96,7 +102,8 @@ io.on('connection', (socket) => {
     if (typeof cb === 'function') cb(res);
   });
 
-  socket.on('place_bid', (_payload, cb) => {
+  socket.on('place_bid', (payloadOrCb, maybeCb) => {
+    const cb = typeof payloadOrCb === 'function' ? payloadOrCb : maybeCb;
     const res = roomManager.placeBid(socket);
     if (typeof cb === 'function') cb(res);
   });
@@ -197,8 +204,23 @@ io.on('connection', (socket) => {
     if (typeof cb === 'function') cb(res);
   });
 
+  socket.on('toggle_match_pause', (payload, cb) => {
+    const res = roomManager.toggleMatchPause(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
   socket.on('host_end_match', (_payload, cb) => {
     const res = roomManager.endLiveMatchEarly(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('set_batting_aggression', (payload, cb) => {
+    const res = roomManager.setBattingAggression(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('request_ball_change', (payload, cb) => {
+    const res = roomManager.requestBallChange(socket, payload);
     if (typeof cb === 'function') cb(res);
   });
 

@@ -9,6 +9,9 @@ import {
   validateBid,
   pickOptimalPlayingXI,
   validatePlayingXI,
+  validateCaptainAndImpact,
+  pickDefaultCaptainId,
+  pickDefaultImpactPlayerId,
   calculateXIRatings,
   simulateMiniLeague,
   fisherYatesShuffle,
@@ -23,8 +26,10 @@ import { AUCTION_SETS } from '../constants.js';
 import {
   createLiveMatchState,
   simulateNextOver,
+  simulateSuperOverInnings,
   finishMatchInstantly,
-  buildFinalMatchResult
+  buildFinalMatchResult,
+  serializeLiveMatch
 } from '../engine/matchEngine.js';
 import {
   createTournamentState,
@@ -388,4 +393,242 @@ test('tournamentEngine runs 4-team round-robin and full Q1 -> Eliminator -> Q2 -
   assert.ok(tournament.purpleCap?.wickets >= 0);
   assert.ok(tournament.mvpAward?.impactPoints > 0);
   assert.equal(tournament.completedMatches.length, 10); // 6 league + 4 playoffs
+});
+
+test('players.json battingHand metadata and matchEngine LHB-RHB boost + Death-Over clutch moments', () => {
+  const byName = new Map(players.map((p) => [p.name, p]));
+  for (const p of players) {
+    assert.ok(p.battingHand === 'LHB' || p.battingHand === 'RHB', `Missing battingHand on ${p.name}`);
+  }
+  for (const lhbName of [
+    'Yashasvi Jaiswal',
+    'Rishabh Pant',
+    'Rinku Singh',
+    'Travis Head',
+    'Nicholas Pooran',
+    'Ravindra Jadeja',
+    'Shivam Dube',
+    'Tilak Varma',
+    'Abhishek Sharma',
+    'Sai Sudharsan',
+    'Quinton de Kock'
+  ]) {
+    assert.equal(byName.get(lhbName)?.battingHand, 'LHB', `Expected ${lhbName} to be LHB`);
+  }
+  assert.equal(byName.get('Virat Kohli')?.battingHand, 'RHB');
+  assert.equal(byName.get('Rohit Sharma')?.battingHand, 'RHB');
+
+  // Verify LHB-RHB flag + death clutch over events + caps across 20 matches
+  const mkTeam = (id, sliceStart) => {
+    const squad = players.slice(sliceStart, sliceStart + 15);
+    const order = pickOptimalPlayingXI(squad);
+    const xi = order.map((pid) => squad.find((p) => p.id === pid));
+    return {
+      id,
+      teamName: `Team ${id}`,
+      color: '#F59E0B',
+      logo: { type: 'svg', value: 'crest-1' },
+      squad,
+      playingXI: order,
+      battingOrder: order,
+      bowlingPlan: pickOptimalBowlingPlan(xi)
+    };
+  };
+
+  const tA = mkTeam('A', 0);
+  const tB = mkTeam('B', 15);
+  const teamsById = new Map([
+    [tA.id, tA],
+    [tB.id, tB]
+  ]);
+
+  let sawLhbRhbTrue = false;
+  let sawBatClutch = false;
+  let sawBowlClutch = false;
+
+  for (let m = 0; m < 25; m++) {
+    const ms = createLiveMatchState(
+      { id: `M-${m}`, matchNo: m + 1, stage: 'LEAGUE', title: `Match ${m + 1}`, teamAId: tA.id, teamBId: tB.id },
+      teamsById,
+      'BALANCED'
+    );
+    while (ms.status !== 'FINISHED') {
+      simulateNextOver(ms);
+      const snap = serializeLiveMatch(ms);
+      if (snap.isLhbRhbActive === true) sawLhbRhbTrue = true;
+      if (snap.lastOver?.events?.includes('CLUTCH_OVER')) {
+        assert.ok(snap.lastOver.overNo >= 16, 'Clutch over must only occur in Overs 16–20');
+        if (snap.lastOver.clutchType === 'BATTING') {
+          sawBatClutch = true;
+          assert.match(snap.lastOver.clutchCallout, /CLUTCH OVER/i);
+        }
+        if (snap.lastOver.clutchType === 'BOWLING') {
+          sawBowlClutch = true;
+          assert.match(snap.lastOver.clutchCallout, /YORKER SPECIALIST/i);
+        }
+      }
+    }
+    assert.ok(ms.innings[0].battingClutchCount <= 2);
+    assert.ok(ms.innings[0].bowlingClutchCount <= 2);
+    assert.ok(ms.innings[1].battingClutchCount <= 2);
+    assert.ok(ms.innings[1].bowlingClutchCount <= 2);
+    const res = buildFinalMatchResult(ms);
+    assert.ok(res.winnerId === tA.id || res.winnerId === tB.id);
+  }
+
+  assert.equal(sawLhbRhbTrue, true, 'Expected at least one LHB-RHB active partnership');
+  assert.equal(sawBatClutch, true, 'Expected at least one Death-Over Batting Clutch surge');
+  assert.equal(sawBowlClutch, true, 'Expected at least one Death-Over Bowling Clutch spell');
+});
+
+test('Super Over tie-breaker runs 1-over/2-wicket shootout and crowns clear winner', () => {
+  const mkTeam = (id, sliceStart) => {
+    const squad = players.slice(sliceStart, sliceStart + 15);
+    const order = pickOptimalPlayingXI(squad);
+    const xi = order.map((pid) => squad.find((p) => p.id === pid));
+    return {
+      id,
+      teamName: `Club ${id}`,
+      color: '#F59E0B',
+      logo: { type: 'svg', value: 'crest-1' },
+      squad,
+      playingXI: order,
+      battingOrder: order,
+      bowlingPlan: pickOptimalBowlingPlan(xi)
+    };
+  };
+
+  const tA = mkTeam('A', 0);
+  const tB = mkTeam('B', 15);
+  const teamsById = new Map([
+    [tA.id, tA],
+    [tB.id, tB]
+  ]);
+
+  const ms = createLiveMatchState(
+    { id: 'TIE-1', matchNo: 1, stage: 'LEAGUE', title: 'League Tie Test', teamAId: tA.id, teamBId: tB.id },
+    teamsById,
+    'BALANCED'
+  );
+
+  // Advance to start of Over 20 of Innings 2 and force a tied score scenario cleanly
+  ms.status = 'LIVE';
+  ms.innings[0].runs = 175;
+  ms.innings[0].wickets = 6;
+  ms.innings[0].balls = 120;
+  ms.innings[0].oversCompleted = 20;
+  ms.innings[0].oversFloat = 20;
+  ms.innings[0].completed = true;
+
+  ms.currentInnings = 2;
+  ms.innings[1].runs = 175;
+  ms.innings[1].wickets = 9;
+  ms.innings[1].balls = 114;
+  ms.innings[1].oversCompleted = 19;
+
+  // Finish innings 2 cleanly via finalize by letting over 20 run if needed, or forcing exact tied finish:
+  ms.innings[1].wickets = 10;
+  ms.innings[1].balls = 120;
+  ms.innings[1].oversCompleted = 20;
+  simulateNextOver(ms); // triggers finalizeMatchResult -> initSuperOver
+
+  assert.equal(ms.status, 'SUPER_OVER_INTRO');
+  assert.ok(ms.superOver, 'Super Over state must be created on tie');
+  // Real IPL rule: team that batted second in main match bats FIRST in Super Over
+  assert.equal(ms.superOver.team1.id, ms.bowlingFirstTeam.teamId);
+
+  simulateSuperOverInnings(ms, 1);
+  assert.ok(ms.superOver.firstInnings);
+  assert.ok(ms.superOver.firstInnings.balls.length <= 6);
+  assert.ok(ms.superOver.firstInnings.wickets <= 2);
+
+  simulateSuperOverInnings(ms, 2);
+  assert.equal(ms.status, 'FINISHED');
+  assert.ok(ms.superOver.secondInnings);
+  assert.ok(ms.superOver.secondInnings.balls.length <= 6);
+  assert.ok(ms.superOver.secondInnings.wickets <= 2);
+  assert.match(ms.resultText, /Won via Super Over/i);
+  assert.ok(ms.winnerId === tA.id || ms.winnerId === tB.id);
+
+  const finalRes = buildFinalMatchResult(ms);
+  assert.ok(finalRes.superOver);
+  assert.match(finalRes.resultText, /Won via Super Over/i);
+});
+
+test('Captain boost (+4%) and Impact Player overseas rule + Innings Break sub enforce strict IPL rules', () => {
+  const dom = players.filter((p) => !p.isOverseas);
+  const os = players.filter((p) => p.isOverseas);
+
+  // Squad with 7 dom + 5 os = 12 players
+  const squad4OS = [...dom.slice(0, 7), ...os.slice(0, 5)];
+  const xi4OS = [...dom.slice(0, 7), ...os.slice(0, 4)]; // 4 OS in XI
+  const osBench = os[4];
+  const domBench = dom[7];
+
+  // Blocked: 4 OS in XI + OS Impact Sub = 5 OS
+  const fail5OS = validateCaptainAndImpact(squad4OS, xi4OS, xi4OS[0].id, osBench.id);
+  assert.equal(fail5OS.valid, false);
+  assert.match(fail5OS.reason, /Max 4 overseas/i);
+
+  // Allowed: 3 OS in XI + OS Impact Sub = 4 OS
+  const squad3OS = [...dom.slice(0, 8), ...os.slice(0, 4)];
+  const xi3OS = [...dom.slice(0, 8), ...os.slice(0, 3)]; // 3 OS in XI
+  const ok4OS = validateCaptainAndImpact(squad3OS, xi3OS, xi3OS[0].id, os[3].id);
+  assert.equal(ok4OS.valid, true);
+
+  // Captain not in XI rejected
+  const badCap = validateCaptainAndImpact(squad3OS, xi3OS, os[3].id, null);
+  assert.equal(badCap.valid, false);
+
+  // In-match Impact Player substitution check (Bowler & Batter subs at Innings Break)
+  const mkWithImp = (id, sliceStart, impRole) => {
+    const sq = players.slice(sliceStart, sliceStart + 15);
+    const ord = pickOptimalPlayingXI(sq);
+    const xi = ord.map((pid) => sq.find((p) => p.id === pid));
+    const capId = pickDefaultCaptainId(xi);
+    const xiSet = new Set(ord);
+    const imp =
+      sq.find((p) => !xiSet.has(p.id) && !p.isOverseas && p.role === impRole) ||
+      sq.find((p) => !xiSet.has(p.id) && !p.isOverseas) ||
+      null;
+    return {
+      id,
+      teamName: `Imp ${id}`,
+      color: '#8B5CF6',
+      logo: { type: 'svg', value: 'crest-1' },
+      squad: sq,
+      playingXI: ord,
+      battingOrder: ord,
+      bowlingPlan: pickOptimalBowlingPlan(xi),
+      captainId: capId,
+      impactPlayerId: imp ? imp.id : pickDefaultImpactPlayerId(sq, ord)
+    };
+  };
+
+  const t1 = mkWithImp('1', 0, 'BOWL');
+  const t2 = mkWithImp('2', 15, 'BAT');
+  const map = new Map([
+    [t1.id, t1],
+    [t2.id, t2]
+  ]);
+
+  const ms = createLiveMatchState(
+    { id: 'IMP-1', matchNo: 1, stage: 'LEAGUE', title: 'Impact Test', teamAId: t1.id, teamBId: t2.id },
+    map,
+    'BALANCED'
+  );
+  // Confirm Captain +4% flag applied
+  assert.ok(ms.battingFirstTeam.battingLineup.some((b) => b.isCaptain));
+  assert.ok(ms.bowlingFirstTeam.battingLineup.some((b) => b.isCaptain));
+
+  finishMatchInstantly(ms);
+  assert.equal(ms.innings[1].batters.length, 11, 'Strictly 11 batters in Innings 2 after Impact sub');
+  const res = buildFinalMatchResult(ms);
+  assert.ok(res.impactSubs.length >= 0);
+  // Ensure every bowler in both teams stayed <= 4 overs (24 balls)
+  for (const inn of [res.firstInnings, res.secondInnings]) {
+    for (const bw of inn.bowlingCard) {
+      assert.ok(bw.balls <= 24, `${bw.name} bowled ${bw.balls} balls (> 4 overs)!`);
+    }
+  }
 });
