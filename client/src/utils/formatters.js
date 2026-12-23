@@ -78,6 +78,9 @@ export function validateClientBid(room, myTeam) {
   if (room.auction.highestBidderId === myTeam.id) {
     return { valid: false, reason: 'You hold the highest bid', nextBid, maxAllowedBid };
   }
+  if ((room.auction.passedTeamIds || []).includes(myTeam.id)) {
+    return { valid: false, reason: 'You have already passed on this player', nextBid, maxAllowedBid };
+  }
   if (myTeam.squad.length >= maxSquad) {
     return { valid: false, reason: `Squad full (${maxSquad}/${maxSquad})`, nextBid, maxAllowedBid };
   }
@@ -112,30 +115,161 @@ export function countRoles(squad = []) {
 export const MAX_TRADES_PER_TEAM = 2;
 
 export const POSITION_META = {
-  OPENER: { label: 'Opener (1–2)', short: '1–2', range: [1, 2] },
-  TOP: { label: 'Top Order (3–4)', short: '3–4', range: [3, 4] },
-  MIDDLE: { label: 'Middle Order (5–7)', short: '5–7', range: [5, 7] },
-  LOWER: { label: 'Lower Order (8–11)', short: '8–11', range: [8, 11] }
+  OPENER: { label: 'Opener (1-2)', short: '1-2', range: [1, 2] },
+  TOP: { label: 'Top Order (3-4)', short: '3-4', range: [3, 4] },
+  MIDDLE: { label: 'Middle / Finisher (5-7)', short: '5-7', range: [5, 7] },
+  LOWER: { label: 'Lower Order (8-11)', short: '8-11', range: [8, 11] }
 };
 
 export const PHASE_META = {
-  POWERPLAY: { label: 'Powerplay (1–6)', short: 'PP', badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40' },
-  MIDDLE: { label: 'Middle (7–15)', short: 'MID', badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
-  DEATH: { label: 'Death (16–20)', short: 'DEATH', badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40' }
+  POWERPLAY: { label: 'Powerplay (1-6)', short: 'PP', badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40' },
+  MIDDLE: { label: 'Middle Overs (7-15)', short: 'MID', badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-500/40' },
+  DEATH: { label: 'Death Overs (16-20)', short: 'DEATH', badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40' }
 };
 
-export const PITCH_OPTIONS = [
+export function getSquadFitHint(player, mySquad = []) {
+  if (!player) return '';
+  const squad = Array.isArray(mySquad) ? mySquad : [];
+  const openers = squad.filter((p) => (p.role === 'BAT' || p.role === 'WK' || p.role === 'AR') && p.preferredPosition === 'OPENER').length;
+  const top = squad.filter((p) => (p.role === 'BAT' || p.role === 'WK' || p.role === 'AR') && p.preferredPosition === 'TOP').length;
+  const middle = squad.filter((p) => (p.role === 'BAT' || p.role === 'WK' || p.role === 'AR') && p.preferredPosition === 'MIDDLE').length;
+  const wks = squad.filter((p) => p.role === 'WK').length;
+  const ppBowlers = squad.filter((p) => (p.role === 'BOWL' || p.role === 'AR') && p.bowlingPhase === 'POWERPLAY').length;
+  const midBowlers = squad.filter((p) => (p.role === 'BOWL' || p.role === 'AR') && p.bowlingPhase === 'MIDDLE').length;
+  const deathBowlers = squad.filter((p) => (p.role === 'BOWL' || p.role === 'AR') && p.bowlingPhase === 'DEATH').length;
+
+  if (player.role === 'WK' && wks === 0) {
+    return 'Fills missing Wicketkeeper slot';
+  }
+  if (player.role === 'BOWL') {
+    if (player.bowlingPhase === 'DEATH' && deathBowlers === 0) return 'Fills missing Death Bowler slot';
+    if (player.bowlingPhase === 'POWERPLAY' && ppBowlers === 0) return 'Fills missing Powerplay Bowler slot';
+    if (player.bowlingPhase === 'MIDDLE' && midBowlers === 0) return 'Fills missing Middle-Overs Bowler slot';
+    if (player.bowlingPhase === 'DEATH' && deathBowlers >= 2) return `You already have ${deathBowlers} Death Bowlers`;
+    if (player.bowlingPhase === 'POWERPLAY' && ppBowlers >= 2) return `You already have ${ppBowlers} Powerplay Bowlers`;
+    if (player.bowlingPhase === 'MIDDLE' && midBowlers >= 3) return `You already have ${midBowlers} Middle-Overs Bowlers`;
+    return `Adds depth to ${PHASE_META[player.bowlingPhase]?.label || 'Bowling'} attack`;
+  }
+  if (player.role === 'AR') {
+    if (player.bowlingPhase === 'DEATH' && deathBowlers === 0) return 'Fills missing Death Bowler + Bat depth';
+    if (player.preferredPosition === 'MIDDLE' && middle < 2) return 'Fills Middle/Finisher All-Rounder slot';
+    if (player.preferredPosition === 'OPENER' && openers < 2) return 'Needs an Opener — strong AR option';
+    if (player.bowlingPhase === 'MIDDLE' && midBowlers === 0) return 'Fills missing Middle-Overs Bowler slot';
+    return 'Balanced two-way All-Rounder upgrade';
+  }
+  if (player.preferredPosition === 'OPENER') {
+    if (openers === 0) return 'Needs an Opener';
+    if (openers >= 3) return `You already have ${openers} Openers`;
+    return `Adds Opener depth (currently ${openers})`;
+  }
+  if (player.preferredPosition === 'TOP') {
+    if (top === 0) return 'Fills missing Top Order (3-4) slot';
+    if (top >= 3) return `You already have ${top} Top-Order batters`;
+    return `Adds Top-Order depth (currently ${top})`;
+  }
+  if (player.preferredPosition === 'MIDDLE') {
+    if (middle === 0) return 'Fills missing Finisher / Middle Order slot';
+    if (middle >= 3) return `You already have ${middle} Middle-Order batters`;
+    return `Adds Middle / Finisher depth (currently ${middle})`;
+  }
+  return '';
+}
+
+export const VENUE_OPTIONS = [
   {
     id: 'RANDOM',
-    label: 'Random Per Match',
+    label: 'Random IPL Venue',
+    shortName: 'Random Venue',
+    pitchType: 'RANDOM',
+    defaultDew: 'NONE',
     badge: 'Recommended',
     par: 'Dynamic',
-    sub: 'Rolls fresh before every toss',
+    sub: 'Rolls one of 6 real IPL stadiums per match',
     badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
+  },
+  {
+    id: 'WANKHEDE',
+    label: 'Wankhede Stadium, Mumbai',
+    shortName: 'Wankhede',
+    pitchType: 'PACE',
+    defaultDew: 'HEAVY',
+    badge: 'PACE · Heavy Dew',
+    par: '195 Par',
+    sub: '+8% PP pace swing, +6% boundaries, heavy dew',
+    badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+  },
+  {
+    id: 'CHEPAUK',
+    label: 'MA Chidambaram (Chepauk), Chennai',
+    shortName: 'Chepauk',
+    pitchType: 'SPIN',
+    defaultDew: 'NONE',
+    badge: 'SPIN · No Dew',
+    par: '162 Par',
+    sub: '+12% spin wickets/dots, -6% boundaries',
+    badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+  },
+  {
+    id: 'CHINNASWAMY',
+    label: 'M. Chinnaswamy Stadium, Bengaluru',
+    shortName: 'Chinnaswamy',
+    pitchType: 'FLAT',
+    defaultDew: 'MODERATE',
+    badge: 'FLAT · Mod Dew',
+    par: '208 Par',
+    sub: 'Short boundaries: +12% 6s, +6% 4s, mod dew',
+    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+  },
+  {
+    id: 'EKANA',
+    label: 'BRSABV Ekana Stadium, Lucknow',
+    shortName: 'Ekana',
+    pitchType: 'SPIN',
+    defaultDew: 'NONE',
+    badge: 'SPIN · No Dew',
+    par: '158 Par',
+    sub: 'Slow surface: +9% spin/control, -8% 6s',
+    badgeClass: 'bg-teal-500/20 text-teal-300 border-teal-500/40'
+  },
+  {
+    id: 'EDEN_GARDENS',
+    label: 'Eden Gardens, Kolkata',
+    shortName: 'Eden Gardens',
+    pitchType: 'BALANCED',
+    defaultDew: 'HEAVY',
+    badge: 'BAL · Heavy Dew',
+    par: '188 Par',
+    sub: 'Balanced carry Inn 1, heavy 2nd-inn dew',
+    badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-500/40'
+  },
+  {
+    id: 'AHMEDABAD',
+    label: 'Narendra Modi Stadium, Ahmedabad',
+    shortName: 'Ahmedabad',
+    pitchType: 'BALANCED',
+    defaultDew: 'MODERATE',
+    badge: 'BAL · Mod Dew',
+    par: '182 Par',
+    sub: 'Big outfield: +6% 2s/3s running weight',
+    badgeClass: 'bg-slate-600/40 text-slate-200 border-slate-500/60'
+  }
+];
+
+export const PITCH_OPTIONS = [
+  ...VENUE_OPTIONS,
+  {
+    id: 'FLAT',
+    label: 'Flat Track',
+    shortName: 'Flat Track',
+    badge: '208 Par',
+    par: '208 Par',
+    sub: 'Short boundaries, high 6s & 4s',
+    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40'
   },
   {
     id: 'BATTING',
     label: 'Batting Paradise',
+    shortName: 'Batting',
     badge: '195–215 Par',
     par: '195–215',
     sub: '+15% runs, high boundary rate',
@@ -144,30 +278,44 @@ export const PITCH_OPTIONS = [
   {
     id: 'PACE',
     label: 'Pace & Bounce',
-    badge: '160–175 Par',
-    par: '160–175',
+    shortName: 'Pace',
+    badge: '165–195 Par',
+    par: '165–195',
     sub: 'Boosts PP & Death pacers',
     badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40'
   },
   {
     id: 'SPIN',
-    label: 'Spin Track',
-    badge: '150–165 Par',
-    par: '150–165',
-    sub: 'Boosts Middle-over spinners',
+    label: 'Spin Turner',
+    shortName: 'Spin',
+    badge: '155–165 Par',
+    par: '155–165',
+    sub: 'Boosts spinners & dots',
     badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
   },
   {
     id: 'BALANCED',
-    label: 'Neutral T20',
-    badge: '170–180 Par',
-    par: '170–180',
+    label: 'Balanced T20',
+    shortName: 'Balanced',
+    badge: '175–190 Par',
+    par: '175–190',
     sub: 'Standard balanced T20 deck',
     badgeClass: 'bg-slate-700/60 text-slate-200 border-slate-600'
   }
 ];
 
 export const PITCH_META = Object.fromEntries(PITCH_OPTIONS.map((p) => [p.id, p]));
+
+export const BOWLING_TYPE_META = {
+  PACE: {
+    label: 'Pace',
+    badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-400/40'
+  },
+  SPIN: {
+    label: 'Spin',
+    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40'
+  }
+};
 
 export function formatTimerClock(seconds = 0) {
   const s = Math.max(0, Number(seconds) || 0);

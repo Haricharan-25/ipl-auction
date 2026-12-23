@@ -35,25 +35,25 @@ test('computeOverPacing follows exact 1x / 2x / 4x timing table and caps dramati
   const p1Calm = computeOverPacing({ speed: 1 }, calmOver);
   assert.equal(p1Calm.ballDelayMs, 800);
   assert.equal(p1Calm.dramaticBonusMs, 0);
-  assert.equal(p1Calm.breatherMs, 2000);
-  assert.equal(p1Calm.totalDelayMs, 6800);
+  assert.equal(p1Calm.breatherMs, 350);
+  assert.equal(p1Calm.totalDelayMs, 5150);
 
   const p1Crazy = computeOverPacing({ speed: 1 }, crazyOver);
   assert.equal(p1Crazy.dramaticBonusMs, 2400); // capped at +2400ms
   assert.equal(p1Crazy.drsHoldMs, 3000);
-  assert.equal(p1Crazy.totalDelayMs, 6800 + 2400 + 3000);
+  assert.equal(p1Crazy.totalDelayMs, 5150 + 2400 + 3000);
 
   const p2 = computeOverPacing({ speed: 2 }, crazyOver);
   assert.equal(p2.ballDelayMs, 400);
-  assert.equal(p2.breatherMs, 1000);
+  assert.equal(p2.breatherMs, 350);
   assert.equal(p2.drsHoldMs, 2000);
-  assert.equal(p2.totalDelayMs, 3400 + 2000);
+  assert.equal(p2.totalDelayMs, 2750 + 2000);
 
   const p4 = computeOverPacing({ speed: 4 }, crazyOver);
   assert.equal(p4.ballDelayMs, 0);
-  assert.equal(p4.breatherMs, 400);
+  assert.equal(p4.breatherMs, 350);
   assert.equal(p4.drsHoldMs, 1200);
-  assert.equal(p4.totalDelayMs, 1200 + 1200);
+  assert.equal(p4.totalDelayMs, 1150 + 1200);
 });
 
 test('ballSnapshots tick scoreboard monotonically and overSummary is separate', () => {
@@ -73,8 +73,7 @@ test('ballSnapshots tick scoreboard monotonically and overSummary is separate', 
   const ov = state.lastOver;
   assert.ok(Array.isArray(ov.ballSnapshots));
   assert.equal(ov.ballSnapshots.length, ov.balls.length);
-  assert.ok(ov.overSummary);
-  assert.equal(ov.overSummary.overNo, 1);
+  assert.equal(ov.overSummary, undefined);
 
   let prevRuns = 0;
   let prevWkts = 0;

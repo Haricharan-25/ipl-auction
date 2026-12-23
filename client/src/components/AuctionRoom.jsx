@@ -18,15 +18,23 @@ import {
   LogOut,
   Settings,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Mic,
+  MicOff
 } from 'lucide-react';
 import { TeamLogo } from './TeamCrests';
 import { SquadDrawer } from './SquadDrawer';
 import { PlayerAvatar } from './PlayerAvatar';
 import { LiveBanter } from './LiveBanter';
+import { PersonalityBadge } from './PersonalityBadge';
+import { announcerVoice } from '../utils/announcerVoice';
 import {
   ROLE_META,
   COUNTRY_FLAGS,
+  POSITION_META,
+  PHASE_META,
+  BOWLING_TYPE_META,
+  getSquadFitHint,
   formatLakhs,
   getBidIncrement,
   validateClientBid,
@@ -37,9 +45,11 @@ export function AuctionRoom({
   room,
   myTeamId,
   muted,
+  voiceEnabled = false,
   isBidding = false,
   clockOffset = 0,
   onToggleMute,
+  onToggleVoice,
   onPlaceBid,
   onPassPlayer,
   onFastForward,
@@ -382,6 +392,22 @@ export function AuctionRoom({
             )}
           </button>
 
+          {onToggleVoice && announcerVoice.isSupported() && (
+            <button
+              type="button"
+              onClick={onToggleVoice}
+              title={voiceEnabled ? 'Turn Announcer Voice OFF' : 'Turn Announcer Voice ON'}
+              className={`inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border text-xs font-bold active:scale-95 transition ${
+                voiceEnabled
+                  ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
+                  : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-300'
+              }`}
+            >
+              {voiceEnabled ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
+              <span className="hidden sm:inline">{voiceEnabled ? 'Voice' : 'Off'}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onLeaveRoom}
@@ -610,6 +636,126 @@ export function AuctionRoom({
                       )}
                     </div>
                   </div>
+
+                  {/* Role-Specific Tactical Badges + Private Squad Fit Hint */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(player.role === 'BAT' || player.role === 'WK') && (
+                      <>
+                        {player.preferredPosition && (
+                          <span className="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-200">
+                            {POSITION_META[player.preferredPosition]?.label || player.preferredPosition}
+                          </span>
+                        )}
+                        <span
+                          className={`text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-lg border ${
+                            player.battingHand === 'LHB'
+                              ? 'bg-purple-500/20 border-purple-400/45 text-purple-200'
+                              : 'bg-slate-800 border-slate-600 text-slate-300'
+                          }`}
+                        >
+                          {player.battingHand || 'RHB'}
+                        </span>
+                      </>
+                    )}
+                    {player.role === 'BOWL' && (
+                      <>
+                        {player.bowlingPhase && (
+                          <span
+                            className={`text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-lg border ${
+                              PHASE_META[player.bowlingPhase]?.badgeClass || 'bg-slate-800 border-slate-700 text-slate-200'
+                            }`}
+                          >
+                            {PHASE_META[player.bowlingPhase]?.label || player.bowlingPhase}
+                          </span>
+                        )}
+                        {player.bowlingType && BOWLING_TYPE_META[player.bowlingType] && (
+                          <span
+                            className={`text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-lg border ${
+                              BOWLING_TYPE_META[player.bowlingType].badgeClass
+                            }`}
+                          >
+                            {BOWLING_TYPE_META[player.bowlingType].label}
+                          </span>
+                        )}
+                      </>
+                    )}
+                    {player.role === 'AR' && (
+                      <>
+                        {player.preferredPosition && (
+                          <span className="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-200">
+                            Bat: {POSITION_META[player.preferredPosition]?.label || player.preferredPosition}
+                          </span>
+                        )}
+                        {player.bowlingPhase && (
+                          <span
+                            className={`text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-lg border ${
+                              PHASE_META[player.bowlingPhase]?.badgeClass || 'bg-slate-800 border-slate-700 text-slate-200'
+                            }`}
+                          >
+                            Bowl: {PHASE_META[player.bowlingPhase]?.label || player.bowlingPhase}
+                          </span>
+                        )}
+                        {player.bowlingType && BOWLING_TYPE_META[player.bowlingType] && (
+                          <span
+                            className={`text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-lg border ${
+                              BOWLING_TYPE_META[player.bowlingType].badgeClass
+                            }`}
+                          >
+                            {BOWLING_TYPE_META[player.bowlingType].label}
+                          </span>
+                        )}
+                        <span
+                          className={`text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-lg border ${
+                            player.battingHand === 'LHB'
+                              ? 'bg-purple-500/20 border-purple-400/45 text-purple-200'
+                              : 'bg-slate-800 border-slate-600 text-slate-300'
+                          }`}
+                        >
+                          {player.battingHand || 'RHB'}
+                        </span>
+                      </>
+                    )}
+                    <PersonalityBadge personality={player.personality} />
+                  </div>
+                  {myTeam && (() => {
+                    const fitHint = getSquadFitHint(player, myTeam.squad || []);
+                    const squad = myTeam.squad || [];
+                    const aggCount = squad.filter((p) => p.personality === 'AGGRESSIVE').length;
+                    const coolCount = squad.filter((p) => p.personality === 'COOL').length;
+                    const calcCount = squad.filter((p) => p.personality === 'CALCULATED').length;
+                    const total = squad.length;
+                    const skewHint =
+                      total >= 5 && aggCount / total >= 0.6
+                        ? 'High 🔥 volatility — draft a ❄️ Cool stabilizer'
+                        : total >= 5 && coolCount / total >= 0.6
+                        ? 'Very cautious ❄️ mix — draft a 🔥 Aggressive spark'
+                        : total >= 5 && calcCount / total >= 0.6
+                        ? 'Heavy 🧠 planners — add 🔥 firepower or ❄️ ice'
+                        : null;
+                    return (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {fitHint && (
+                          <div className="text-[11px] font-semibold text-amber-200/90 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-1 inline-flex items-center gap-1.5">
+                            <span className="text-[9px] font-extrabold uppercase tracking-wider text-amber-400">Squad Fit:</span>
+                            <span>{fitHint}</span>
+                          </div>
+                        )}
+                        <div className="text-[10px] font-bold text-slate-200 bg-slate-950/80 border border-slate-700/80 rounded-lg px-2.5 py-1 inline-flex items-center gap-1.5 tabular-nums">
+                          <span className="text-[9px] uppercase tracking-wider text-slate-400">Your Mix:</span>
+                          <span className="text-orange-300">🔥 {aggCount}</span>
+                          <span className="text-slate-600">|</span>
+                          <span className="text-cyan-300">❄️ {coolCount}</span>
+                          <span className="text-slate-600">|</span>
+                          <span className="text-indigo-300">🧠 {calcCount}</span>
+                        </div>
+                        {skewHint && (
+                          <span className="text-[10px] font-semibold text-rose-200 bg-rose-500/10 border border-rose-500/30 rounded-lg px-2 py-0.5">
+                            {skewHint}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {/* Rating Bars */}
                   <div className="grid grid-cols-3 md:grid-cols-1 gap-2 md:gap-2.5 pt-1">
@@ -843,9 +989,11 @@ export function AuctionRoom({
                 <div className="flex items-stretch gap-2">
                   <button
                     type="button"
-                    disabled={!bidCheck.valid || isBidding}
+                    disabled={!bidCheck.valid || hasPassed || isBidding}
                     title={
-                      !bidCheck.valid && bidCheck.reason
+                      hasPassed
+                        ? 'You have already passed on this player'
+                        : !bidCheck.valid && bidCheck.reason
                         ? bidCheck.reason
                         : `Place bid of ${formatLakhs(bidCheck.nextBid)}`
                     }
@@ -854,7 +1002,9 @@ export function AuctionRoom({
                   >
                     <Gavel className="w-5 h-5 shrink-0" />
                     <span className="truncate">
-                      {isBidding
+                      {hasPassed
+                        ? 'PASSED'
+                        : isBidding
                         ? 'Bidding...'
                         : bidCheck.valid
                         ? `BID ${formatLakhs(bidCheck.nextBid)} (${incrementText})`
@@ -866,22 +1016,24 @@ export function AuctionRoom({
 
                   <button
                     type="button"
-                    disabled={!bidCheck.valid || hasPassed}
+                    disabled={!bidCheck.valid || hasPassed || auction.highestBidderId === myTeamId}
                     onClick={onPassPlayer}
                     title={
                       hasPassed
-                        ? 'You passed on the current bid (resets if another team bids)'
-                        : 'Pass / opt out on this player'
+                        ? 'You have permanently passed on this player for this lot'
+                        : auction.highestBidderId === myTeamId
+                        ? 'You already hold the highest bid'
+                        : 'Pass / permanently opt out on this player'
                     }
                     className={`min-h-[48px] px-3.5 md:px-4 py-3 md:py-4 rounded-2xl border font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 active:scale-95 transition shrink-0 ${
                       hasPassed
-                        ? 'bg-slate-800/80 border-slate-600 text-slate-300 cursor-default'
+                        ? 'bg-rose-950/60 border-rose-500/50 text-rose-300 cursor-not-allowed'
                         : 'bg-slate-950/90 hover:bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed disabled:active:scale-100'
                     }`}
                   >
                     <Hand className="w-4 h-4 text-amber-400" />
-                    <span className="hidden sm:inline">{hasPassed ? 'Passed ✓' : "Pass / I'm Out"}</span>
-                    <span className="sm:hidden">{hasPassed ? 'Passed' : 'Pass'}</span>
+                    <span className="hidden sm:inline">{hasPassed ? 'PASSED' : "Pass / I'm Out"}</span>
+                    <span className="sm:hidden">{hasPassed ? 'PASSED' : 'Pass'}</span>
                   </button>
                 </div>
                 {!bidCheck.valid && bidCheck.reason && (
@@ -944,8 +1096,8 @@ export function AuctionRoom({
                         {t.teamName}
                       </span>
                       {teamPassed && (
-                        <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-300 shrink-0">
-                          Passed
+                        <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-rose-950/80 border border-rose-500/50 text-rose-300 shrink-0">
+                          PASSED
                         </span>
                       )}
                       {t.isBot && <Bot className="w-3.5 h-3.5 text-cyan-400 shrink-0" />}

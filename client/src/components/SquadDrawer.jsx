@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { X, Globe, Shield, Users } from 'lucide-react';
 import { TeamLogo } from './TeamCrests';
 import { PlayerAvatar } from './PlayerAvatar';
-import { ROLE_META, formatLakhs, countRoles } from '../utils/formatters';
+import { PersonalityBadge } from './PersonalityBadge';
+import { ROLE_META, POSITION_META, PHASE_META, formatLakhs, countRoles } from '../utils/formatters';
 
 export function SquadDrawer({ isOpen, onClose, room, initialTeamId }) {
   const [selectedTeamId, setSelectedTeamId] = useState(initialTeamId || room.teams[0]?.id);
@@ -160,8 +161,22 @@ export function SquadDrawer({ isOpen, onClose, room, initialTeamId }) {
                                     />
                                   )}
                                 </div>
-                                <div className="text-[11px] text-slate-400">
-                                  {p.country} • {p.boughtInSet || p.set}
+                                <div className="text-[11px] text-slate-400 flex flex-wrap items-center gap-1.5">
+                                  <span>{p.country}</span>
+                                  {(p.role === 'BAT' || p.role === 'WK' || p.role === 'AR') && p.preferredPosition && (
+                                    <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                                      {POSITION_META[p.preferredPosition]?.label}
+                                    </span>
+                                  )}
+                                  {(p.role === 'BOWL' || p.role === 'AR') && p.bowlingPhase && (
+                                    <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded border ${PHASE_META[p.bowlingPhase]?.badgeClass}`}>
+                                      {PHASE_META[p.bowlingPhase]?.label}
+                                    </span>
+                                  )}
+                                  {(p.role === 'BAT' || p.role === 'WK' || p.role === 'AR') && (
+                                    <span className="text-[9px] font-bold text-slate-400">{p.battingHand || 'RHB'}</span>
+                                  )}
+                                  <PersonalityBadge personality={p.personality} compact />
                                 </div>
                               </div>
                             </div>

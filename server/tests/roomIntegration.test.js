@@ -103,15 +103,18 @@ test('RoomManager full lifecycle: create, join, rejoin, bid, skip, end early -> 
   assert.equal(bid2.ok, true);
   assert.equal(roomObj.auction.highestBidderId, joined.teamId);
 
-  // Host passes -> only non-bot other team passed -> auto-accelerates timer to 2s
+  // Host passes -> permanent lock + only P2 remains -> Instant Auto-Hammer (SOLD to P2)
   const passed = manager.passCurrentPlayer(hostReSock);
   assert.equal(passed.ok, true);
-  assert.equal(roomObj.auction.timer, 2);
+  assert.equal(passed.autoHammered, true);
+  assert.equal(roomObj.auction.lastResult.status, 'SOLD');
+  assert.equal(roomObj.auction.lastResult.teamId, joined.teamId);
 
-  // If Host decides to bid anyway (not locked out), passedTeams resets
+  // Move to next lot and verify pass lock resets + fastForwardCurrentPlayer cycles 1 -> 2 -> 3
+  manager.advanceToNextPlayer(roomObj);
+  assert.equal(roomObj.auction.passedTeams.size, 0);
   const bid3 = manager.placeBid(hostReSock);
   assert.equal(bid3.ok, true);
-  assert.equal(roomObj.auction.passedTeams.size, 0);
   assert.equal(roomObj.auction.timer, 8);
 
   // Host fast-forward cycles timerSpeed 1 -> 2 -> 3 without changing timer or bids
@@ -138,9 +141,9 @@ test('RoomManager full lifecycle: create, join, rejoin, bid, skip, end early -> 
   assert.equal(bidWhilePaused.ok, false);
   manager.togglePause(hostReSock);
 
-  // Resolve current player naturally -> sells to P2 (teams[1])
+  // Resolve current player naturally -> sells to P2 (teams[1], who already won lot 1 via Auto-Hammer)
   manager.resolveCurrentPlayer(roomObj);
-  assert.equal(roomObj.teams[1].squad.length, 1);
+  assert.equal(roomObj.teams[1].squad.length, 2);
 
   // Advance to next player -> auto-resets timerSpeed back to 1x
   manager.advanceToNextPlayer(roomObj);

@@ -126,9 +126,33 @@ const TEMPLATES = {
     '🏐 BALL CHANGED! Umpires swap the soaked ball for a drier replacement — dew impact halved!',
     '🏐 Fresh drier ball in play! Relief for {bowler} and the fielding unit.'
   ],
-  AGGRESSION_CHANGE: [
-    '📋 Tactical shift! {team} switches batting stance to {stance} for this over.',
-    '📋 Dugout message arrives — {team} plays it {stance} heading into the new over!'
+  MOMENTUM_SURGE_BAT: [
+    '🔥 ON FIRE! {batter} is tearing the attack apart — unstoppable momentum surge!',
+    '🔥 Back-to-back boundaries! {batter} unleashes a fiery Momentum Surge!'
+  ],
+  MOMENTUM_SURGE_BOWL: [
+    '🔥 ON FIRE! {bowler} is steaming in with pure venom after that strike!',
+    '🔥 Momentum Surge! {bowler} smells blood and cranks up the intensity!'
+  ],
+  FRUSTRATED: [
+    '😤 Frustrated after three dots, {batter} swings hard and loses shape!',
+    '😤 Dot-ball pressure boils over — {batter} takes a rash gamble against {bowler}!'
+  ],
+  ICE_IN_VEINS: [
+    '❄️ Ice in his veins! {batter} absorbs the pressure with ice-cold composure!',
+    '❄️ Total calm under fire! {batter} plays the situation like a grandmaster!'
+  ],
+  ICE_IN_VEINS_BOWL: [
+    '❄️ Ice in his veins! {bowler} hits his mark effortlessly under extreme pressure!',
+    '❄️ Nerve of steel! {bowler} keeps it ice-cool when the game is on the line!'
+  ],
+  GAME_READ_BAT: [
+    '🧠 Game Read unlocked! {batter} has decoded the attack and works the gaps!',
+    '🧠 Chess match! {batter} anticipates the plan and manipulates the field!'
+  ],
+  GAME_READ_BOWL: [
+    '🧠 Game Read active! {bowler} spots the trigger early and adjusts the line!',
+    '🧠 Calculated mastery! {bowler} out-thinks the matchup with subtle variations!'
   ]
 };
 

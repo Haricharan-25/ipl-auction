@@ -26,7 +26,9 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p002",
@@ -55,7 +57,9 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
     "id": "p003",
@@ -84,7 +88,9 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
     "id": "p004",
@@ -113,7 +119,9 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
     "id": "p005",
@@ -142,7 +150,9 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
     "id": "p006",
@@ -171,7 +181,9 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
     "id": "p007",
@@ -200,7 +212,9 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
     "id": "p008",
@@ -229,7 +243,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p009",
@@ -258,7 +274,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
     "id": "p010",
@@ -287,7 +305,9 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": "SPIN"
   },
   {
     "id": "p011",
@@ -316,7 +336,9 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
     "id": "p012",
@@ -345,7 +367,9 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": "SPIN"
   },
   {
     "id": "p013",
@@ -374,7 +398,9 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
     "id": "p014",
@@ -403,7 +429,9 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
     "id": "p015",
@@ -432,7 +460,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
     "id": "p016",
@@ -443,9 +473,9 @@
     "set": "Marquee",
     "basePrice": 200,
     "ratings": {
-      "batting": 93,
+      "batting": 96,
       "bowling": 14,
-      "overall": 91
+      "overall": 94
     },
     "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/34/Shubman_Gill_2023_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
     "stats": {
@@ -461,7 +491,9 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
     "id": "p017",
@@ -490,7 +522,9 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p018",
@@ -519,7 +553,9 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p019",
@@ -548,7 +584,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
     "id": "p020",
@@ -577,7 +615,9 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
     "id": "p021",
@@ -606,7 +646,9 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
     "id": "p022",
@@ -635,7 +677,9 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p023",
@@ -664,7 +708,9 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
     "id": "p024",
@@ -693,7 +739,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
     "id": "p025",
@@ -722,7 +770,9 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p026",
@@ -733,9 +783,9 @@
     "set": "Batters",
     "basePrice": 150,
     "ratings": {
-      "batting": 89,
+      "batting": 94,
       "bowling": 15,
-      "overall": 87
+      "overall": 92
     },
     "imageUrl": null,
     "stats": {
@@ -751,7 +801,9 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
     "id": "p027",
@@ -780,7 +832,9 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
     "id": "p028",
@@ -809,7 +863,9 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p029",
@@ -838,7 +894,9 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
     "id": "p030",
@@ -867,7 +925,9 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p031",
@@ -878,9 +938,9 @@
     "set": "Batters",
     "basePrice": 150,
     "ratings": {
-      "batting": 87,
+      "batting": 92,
       "bowling": 14,
-      "overall": 85
+      "overall": 90
     },
     "imageUrl": null,
     "stats": {
@@ -896,7 +956,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
     "id": "p032",
@@ -925,7 +987,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
     "id": "p033",
@@ -954,7 +1018,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
     "id": "p034",
@@ -983,7 +1049,9 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
     "id": "p035",
@@ -1012,7 +1080,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
     "id": "p036",
@@ -1041,7 +1111,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p037",
@@ -1070,7 +1142,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
     "id": "p038",
@@ -1099,7 +1173,9 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p039",
@@ -1128,7 +1204,9 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p040",
@@ -1157,7 +1235,9 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
     "id": "p041",
@@ -1186,7 +1266,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p042",
@@ -1215,7 +1297,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p043",
@@ -1244,7 +1328,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
     "id": "p044",
@@ -1273,7 +1359,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
     "id": "p045",
@@ -1302,7 +1390,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
     "id": "p046",
@@ -1331,7 +1421,9 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p047",
@@ -1360,39 +1452,136 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
     "id": "p048",
-    "name": "Shubham Dubey",
+    "name": "Dewald Brevis",
+    "country": "South Africa",
+    "isOverseas": true,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 84,
+      "bowling": 32,
+      "overall": 83
+    },
+    "stats": {
+      "matches": 62,
+      "runs": 1495,
+      "battingAvg": 29.9,
+      "strikeRate": 148.6,
+      "hundreds": 1,
+      "fifties": 9,
+      "wickets": 5,
+      "economy": 9.1,
+      "bestBowling": "1/16"
+    },
+    "preferredPosition": "MIDDLE",
+    "bowlingPhase": null,
+    "battingHand": "RHB",
+    "imageUrl": null,
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
+  },
+  {
+    "id": "p049",
+    "name": "Shahrukh Khan",
     "country": "India",
     "isOverseas": false,
     "role": "BAT",
     "set": "Batters",
     "basePrice": 50,
     "ratings": {
-      "batting": 77,
-      "bowling": 12,
-      "overall": 76
+      "batting": 81,
+      "bowling": 28,
+      "overall": 80
+    },
+    "stats": {
+      "matches": 51,
+      "runs": 725,
+      "battingAvg": 23.39,
+      "strikeRate": 144.71,
+      "hundreds": 0,
+      "fifties": 1,
+      "wickets": 2,
+      "economy": 8.9,
+      "bestBowling": "1/14"
+    },
+    "preferredPosition": "MIDDLE",
+    "bowlingPhase": null,
+    "battingHand": "RHB",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Shahrukh_Khan.jpg/330px-Shahrukh_Khan.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
+  },
+  {
+    "id": "p050",
+    "name": "Priyansh Arya",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 88,
+      "bowling": 14,
+      "overall": 86
     },
     "imageUrl": null,
     "stats": {
-      "matches": 60,
-      "runs": 1106,
-      "battingAvg": 26.15,
-      "strikeRate": 134.15,
+      "matches": 34,
+      "runs": 764,
+      "battingAvg": 29.02,
+      "strikeRate": 141.08,
       "hundreds": 0,
-      "fifties": 8,
+      "fifties": 5,
       "wickets": 0,
       "economy": 0,
       "bestBowling": "-"
     },
-    "preferredPosition": "MIDDLE",
+    "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
-    "id": "p049",
+    "id": "p051",
+    "name": "Vaibhav Suryavanshi",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Batters",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 87,
+      "bowling": 12,
+      "overall": 85
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Vaibhav_Suryavanshi_meets_PM_Modi.jpg/330px-Vaibhav_Suryavanshi_meets_PM_Modi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 32,
+      "runs": 723,
+      "battingAvg": 28.55,
+      "strikeRate": 136.85,
+      "hundreds": 0,
+      "fifties": 5,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    },
+    "preferredPosition": "OPENER",
+    "bowlingPhase": null,
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
+  },
+  {
+    "id": "p052",
     "name": "Arshdeep Singh",
     "country": "India",
     "isOverseas": false,
@@ -1418,10 +1607,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p050",
+    "id": "p053",
     "name": "Mohammed Shami",
     "country": "India",
     "isOverseas": false,
@@ -1447,10 +1638,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p051",
+    "id": "p054",
     "name": "Mohammed Siraj",
     "country": "India",
     "isOverseas": false,
@@ -1459,8 +1652,8 @@
     "basePrice": 200,
     "ratings": {
       "batting": 16,
-      "bowling": 89,
-      "overall": 88
+      "bowling": 94,
+      "overall": 93
     },
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Mohammad_Siraj_%28cropped%29.jpg/330px-Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi_with_Mohammad_Siraj_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "stats": {
@@ -1476,10 +1669,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p052",
+    "id": "p055",
     "name": "Kuldeep Yadav",
     "country": "India",
     "isOverseas": false,
@@ -1505,10 +1700,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p053",
+    "id": "p056",
     "name": "Yuzvendra Chahal",
     "country": "India",
     "isOverseas": false,
@@ -1534,10 +1731,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p054",
+    "id": "p057",
     "name": "Trent Boult",
     "country": "New Zealand",
     "isOverseas": true,
@@ -1563,10 +1762,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p055",
+    "id": "p058",
     "name": "Kagiso Rabada",
     "country": "South Africa",
     "isOverseas": true,
@@ -1575,8 +1776,8 @@
     "basePrice": 200,
     "ratings": {
       "batting": 28,
-      "bowling": 91,
-      "overall": 90
+      "bowling": 94,
+      "overall": 93
     },
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/RSA_vs_AUS_Day_2_-_Kagiso_Rabada.jpg/330px-RSA_vs_AUS_Day_2_-_Kagiso_Rabada.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "stats": {
@@ -1592,10 +1793,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p056",
+    "id": "p059",
     "name": "Jofra Archer",
     "country": "England",
     "isOverseas": true,
@@ -1604,8 +1807,8 @@
     "basePrice": 200,
     "ratings": {
       "batting": 30,
-      "bowling": 91,
-      "overall": 89
+      "bowling": 94,
+      "overall": 92
     },
     "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/de/Jofra_Archer_%283%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
     "stats": {
@@ -1621,10 +1824,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p057",
+    "id": "p060",
     "name": "Josh Hazlewood",
     "country": "Australia",
     "isOverseas": true,
@@ -1633,8 +1838,8 @@
     "basePrice": 200,
     "ratings": {
       "batting": 18,
-      "bowling": 92,
-      "overall": 90
+      "bowling": 95,
+      "overall": 93
     },
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/RSA_vs_AUS_Day_1_-_Josh_Hazlewood-1_%28cropped%29.jpg/330px-RSA_vs_AUS_Day_1_-_Josh_Hazlewood-1_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "stats": {
@@ -1650,10 +1855,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p058",
+    "id": "p061",
     "name": "Matheesha Pathirana",
     "country": "Sri Lanka",
     "isOverseas": true,
@@ -1679,10 +1886,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p059",
+    "id": "p062",
     "name": "Varun Chakaravarthy",
     "country": "India",
     "isOverseas": false,
@@ -1708,10 +1917,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p060",
+    "id": "p063",
     "name": "Ravi Bishnoi",
     "country": "India",
     "isOverseas": false,
@@ -1737,10 +1948,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p061",
+    "id": "p064",
     "name": "Bhuvneshwar Kumar",
     "country": "India",
     "isOverseas": false,
@@ -1749,8 +1962,8 @@
     "basePrice": 150,
     "ratings": {
       "batting": 32,
-      "bowling": 87,
-      "overall": 86
+      "bowling": 92,
+      "overall": 91
     },
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Bhuvneshwar_kumar_With_Rashid_Zirak_%28Bhuvneshwar_Kumar_cropped%29.jpg/330px-Bhuvneshwar_kumar_With_Rashid_Zirak_%28Bhuvneshwar_Kumar_cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "stats": {
@@ -1766,10 +1979,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p062",
+    "id": "p065",
     "name": "T Natarajan",
     "country": "India",
     "isOverseas": false,
@@ -1795,10 +2010,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p063",
+    "id": "p066",
     "name": "Harshal Patel",
     "country": "India",
     "isOverseas": false,
@@ -1824,10 +2041,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p064",
+    "id": "p067",
     "name": "Prasidh Krishna",
     "country": "India",
     "isOverseas": false,
@@ -1836,8 +2055,8 @@
     "basePrice": 150,
     "ratings": {
       "batting": 14,
-      "bowling": 87,
-      "overall": 85
+      "bowling": 92,
+      "overall": 90
     },
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Prasidh_Krishna.jpg/330px-Prasidh_Krishna.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "stats": {
@@ -1853,10 +2072,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p065",
+    "id": "p068",
     "name": "Avesh Khan",
     "country": "India",
     "isOverseas": false,
@@ -1882,10 +2103,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p066",
+    "id": "p069",
     "name": "Khaleel Ahmed",
     "country": "India",
     "isOverseas": false,
@@ -1911,10 +2134,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p067",
+    "id": "p070",
     "name": "Mukesh Kumar",
     "country": "India",
     "isOverseas": false,
@@ -1940,10 +2165,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p068",
+    "id": "p071",
     "name": "Deepak Chahar",
     "country": "India",
     "isOverseas": false,
@@ -1969,10 +2196,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p069",
+    "id": "p072",
     "name": "Harshit Rana",
     "country": "India",
     "isOverseas": false,
@@ -1998,10 +2227,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p070",
+    "id": "p073",
     "name": "Mayank Yadav",
     "country": "India",
     "isOverseas": false,
@@ -2027,10 +2258,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p071",
+    "id": "p074",
     "name": "Anrich Nortje",
     "country": "South Africa",
     "isOverseas": true,
@@ -2056,10 +2289,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p072",
+    "id": "p075",
     "name": "Mark Wood",
     "country": "England",
     "isOverseas": true,
@@ -2085,10 +2320,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p073",
+    "id": "p076",
     "name": "Noor Ahmad",
     "country": "Afghanistan",
     "isOverseas": true,
@@ -2097,8 +2334,8 @@
     "basePrice": 150,
     "ratings": {
       "batting": 18,
-      "bowling": 89,
-      "overall": 87
+      "bowling": 94,
+      "overall": 92
     },
     "imageUrl": null,
     "stats": {
@@ -2114,10 +2351,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p074",
+    "id": "p077",
     "name": "Maheesh Theekshana",
     "country": "Sri Lanka",
     "isOverseas": true,
@@ -2143,10 +2382,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p075",
+    "id": "p078",
     "name": "Adam Zampa",
     "country": "Australia",
     "isOverseas": true,
@@ -2172,10 +2413,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p076",
+    "id": "p079",
     "name": "Lockie Ferguson",
     "country": "New Zealand",
     "isOverseas": true,
@@ -2201,10 +2444,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p077",
+    "id": "p080",
     "name": "Mustafizur Rahman",
     "country": "Bangladesh",
     "isOverseas": true,
@@ -2230,10 +2475,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "CALCULATED",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p078",
+    "id": "p081",
     "name": "Sandeep Sharma",
     "country": "India",
     "isOverseas": false,
@@ -2259,10 +2506,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p079",
+    "id": "p082",
     "name": "Tushar Deshpande",
     "country": "India",
     "isOverseas": false,
@@ -2288,10 +2537,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p080",
+    "id": "p083",
     "name": "Mohit Sharma",
     "country": "India",
     "isOverseas": false,
@@ -2317,10 +2568,74 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p081",
+    "id": "p084",
+    "name": "Nathan Ellis",
+    "country": "Australia",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 24,
+      "bowling": 87,
+      "overall": 86
+    },
+    "stats": {
+      "matches": 74,
+      "runs": 112,
+      "battingAvg": 9.33,
+      "strikeRate": 102.75,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 91,
+      "economy": 8.18,
+      "bestBowling": "4/30"
+    },
+    "preferredPosition": "LOWER",
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB",
+    "imageUrl": null,
+    "personality": "CALCULATED",
+    "bowlingType": "PACE"
+  },
+  {
+    "id": "p085",
+    "name": "Akash Deep",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 22,
+      "bowling": 83,
+      "overall": 82
+    },
+    "stats": {
+      "matches": 42,
+      "runs": 76,
+      "battingAvg": 9.5,
+      "strikeRate": 111.76,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 49,
+      "economy": 8.24,
+      "bestBowling": "4/23"
+    },
+    "preferredPosition": "LOWER",
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Akash_Deep.jpg/330px-Akash_Deep.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "personality": "COOL",
+    "bowlingType": "PACE"
+  },
+  {
+    "id": "p086",
     "name": "Axar Patel",
     "country": "India",
     "isOverseas": false,
@@ -2346,10 +2661,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p082",
+    "id": "p087",
     "name": "Liam Livingstone",
     "country": "England",
     "isOverseas": true,
@@ -2375,10 +2692,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p083",
+    "id": "p088",
     "name": "Glenn Maxwell",
     "country": "Australia",
     "isOverseas": true,
@@ -2404,10 +2723,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p084",
+    "id": "p089",
     "name": "Sam Curran",
     "country": "England",
     "isOverseas": true,
@@ -2433,10 +2754,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "DEATH",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "CALCULATED",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p085",
+    "id": "p090",
     "name": "Cameron Green",
     "country": "Australia",
     "isOverseas": true,
@@ -2462,10 +2785,12 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p086",
+    "id": "p091",
     "name": "Marcus Stoinis",
     "country": "Australia",
     "isOverseas": true,
@@ -2491,10 +2816,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p087",
+    "id": "p092",
     "name": "Mitchell Marsh",
     "country": "Australia",
     "isOverseas": true,
@@ -2502,9 +2829,9 @@
     "set": "All-Rounders",
     "basePrice": 200,
     "ratings": {
-      "batting": 86,
-      "bowling": 74,
-      "overall": 86
+      "batting": 89,
+      "bowling": 76,
+      "overall": 91
     },
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Mitchell_Marsh.jpg/330px-Mitchell_Marsh.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "stats": {
@@ -2520,10 +2847,12 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p088",
+    "id": "p093",
     "name": "Washington Sundar",
     "country": "India",
     "isOverseas": false,
@@ -2549,10 +2878,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p089",
+    "id": "p094",
     "name": "Ravichandran Ashwin",
     "country": "India",
     "isOverseas": false,
@@ -2578,10 +2909,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p090",
+    "id": "p095",
     "name": "Krunal Pandya",
     "country": "India",
     "isOverseas": false,
@@ -2589,9 +2922,9 @@
     "set": "All-Rounders",
     "basePrice": 150,
     "ratings": {
-      "batting": 74,
-      "bowling": 83,
-      "overall": 84
+      "batting": 76,
+      "bowling": 86,
+      "overall": 89
     },
     "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Krunal_Pandya_and_Hardik_Pandya_%28cropped%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
     "stats": {
@@ -2607,10 +2940,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p091",
+    "id": "p096",
     "name": "Riyan Parag",
     "country": "India",
     "isOverseas": false,
@@ -2636,10 +2971,12 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p092",
+    "id": "p097",
     "name": "Nitish Kumar Reddy",
     "country": "India",
     "isOverseas": false,
@@ -2665,10 +3002,12 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p093",
+    "id": "p098",
     "name": "Marco Jansen",
     "country": "South Africa",
     "isOverseas": true,
@@ -2694,10 +3033,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p094",
+    "id": "p099",
     "name": "Wanindu Hasaranga",
     "country": "Sri Lanka",
     "isOverseas": true,
@@ -2723,10 +3064,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p095",
+    "id": "p100",
     "name": "Will Jacks",
     "country": "England",
     "isOverseas": true,
@@ -2752,10 +3095,12 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p096",
+    "id": "p101",
     "name": "Moeen Ali",
     "country": "England",
     "isOverseas": true,
@@ -2781,10 +3126,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p097",
+    "id": "p102",
     "name": "Mitchell Santner",
     "country": "New Zealand",
     "isOverseas": true,
@@ -2810,10 +3157,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p098",
+    "id": "p103",
     "name": "Rachin Ravindra",
     "country": "New Zealand",
     "isOverseas": true,
@@ -2839,10 +3188,12 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p099",
+    "id": "p104",
     "name": "Shardul Thakur",
     "country": "India",
     "isOverseas": false,
@@ -2868,10 +3219,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p100",
+    "id": "p105",
     "name": "Rahul Tewatia",
     "country": "India",
     "isOverseas": false,
@@ -2897,10 +3250,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p101",
+    "id": "p106",
     "name": "Shahbaz Ahmed",
     "country": "India",
     "isOverseas": false,
@@ -2926,10 +3281,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p102",
+    "id": "p107",
     "name": "Romario Shepherd",
     "country": "West Indies",
     "isOverseas": true,
@@ -2955,10 +3312,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p103",
+    "id": "p108",
     "name": "Azmatullah Omarzai",
     "country": "Afghanistan",
     "isOverseas": true,
@@ -2984,10 +3343,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p104",
+    "id": "p109",
     "name": "Jacob Bethell",
     "country": "England",
     "isOverseas": true,
@@ -3013,68 +3374,136 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p105",
-    "name": "Deepak Hooda",
-    "country": "India",
-    "isOverseas": false,
+    "id": "p110",
+    "name": "Ben Stokes",
+    "country": "England",
+    "isOverseas": true,
     "role": "AR",
     "set": "All-Rounders",
-    "basePrice": 75,
+    "basePrice": 200,
     "ratings": {
-      "batting": 76,
-      "bowling": 64,
-      "overall": 78
+      "batting": 85,
+      "bowling": 82,
+      "overall": 88
     },
-    "imageUrl": null,
     "stats": {
-      "matches": 65,
-      "runs": 1288,
-      "battingAvg": 27.53,
-      "strikeRate": 146.13,
-      "hundreds": 0,
-      "fifties": 7,
-      "wickets": 39,
-      "economy": 8.75,
-      "bestBowling": "3/25"
-    },
-    "preferredPosition": "TOP",
-    "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
-  },
-  {
-    "id": "p106",
-    "name": "Vijay Shankar",
-    "country": "India",
-    "isOverseas": false,
-    "role": "AR",
-    "set": "All-Rounders",
-    "basePrice": 75,
-    "ratings": {
-      "batting": 76,
-      "bowling": 65,
-      "overall": 78
-    },
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Vijay_Shankar_4.jpg/330px-Vijay_Shankar_4.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "stats": {
-      "matches": 69,
-      "runs": 1368,
-      "battingAvg": 27.53,
-      "strikeRate": 146.13,
-      "hundreds": 0,
-      "fifties": 8,
-      "wickets": 43,
-      "economy": 8.7,
-      "bestBowling": "3/24"
+      "matches": 45,
+      "runs": 935,
+      "battingAvg": 25.27,
+      "strikeRate": 133.95,
+      "hundreds": 2,
+      "fifties": 2,
+      "wickets": 28,
+      "economy": 8.64,
+      "bestBowling": "3/15"
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "LHB",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/3_14_Captain_Ben_%28cropped%29_%28cropped%29.jpg/330px-3_14_Captain_Ben_%28cropped%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p107",
+    "id": "p111",
+    "name": "Glenn Phillips",
+    "country": "New Zealand",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 85,
+      "bowling": 70,
+      "overall": 85
+    },
+    "stats": {
+      "matches": 78,
+      "runs": 1890,
+      "battingAvg": 31.5,
+      "strikeRate": 149.8,
+      "hundreds": 2,
+      "fifties": 11,
+      "wickets": 32,
+      "economy": 7.95,
+      "bestBowling": "3/21"
+    },
+    "preferredPosition": "MIDDLE",
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Glenn_Phillips.jpg/330px-Glenn_Phillips.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
+  },
+  {
+    "id": "p112",
+    "name": "Harpreet Brar",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 75,
+    "ratings": {
+      "batting": 62,
+      "bowling": 83,
+      "overall": 82
+    },
+    "stats": {
+      "matches": 48,
+      "runs": 325,
+      "battingAvg": 19.12,
+      "strikeRate": 124.52,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 41,
+      "economy": 7.72,
+      "bestBowling": "4/30"
+    },
+    "preferredPosition": "LOWER",
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "LHB",
+    "imageUrl": null,
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
+  },
+  {
+    "id": "p113",
+    "name": "Anshul Kamboj",
+    "country": "India",
+    "isOverseas": false,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 75,
+    "ratings": {
+      "batting": 57,
+      "bowling": 84,
+      "overall": 85
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Anshul_Kamboj.jpg/330px-Anshul_Kamboj.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 18,
+      "runs": 212,
+      "battingAvg": 16.33,
+      "strikeRate": 122.33,
+      "hundreds": 0,
+      "fifties": 1,
+      "wickets": 15,
+      "economy": 7.95,
+      "bestBowling": "3/17"
+    },
+    "preferredPosition": "LOWER",
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
+  },
+  {
+    "id": "p114",
     "name": "Sanju Samson",
     "country": "India",
     "isOverseas": false,
@@ -3100,10 +3529,12 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
-    "id": "p108",
+    "id": "p115",
     "name": "Nicholas Pooran",
     "country": "West Indies",
     "isOverseas": true,
@@ -3129,10 +3560,12 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
-    "id": "p109",
+    "id": "p116",
     "name": "Ishan Kishan",
     "country": "India",
     "isOverseas": false,
@@ -3158,10 +3591,12 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
-    "id": "p110",
+    "id": "p117",
     "name": "Phil Salt",
     "country": "England",
     "isOverseas": true,
@@ -3187,10 +3622,12 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
-    "id": "p111",
+    "id": "p118",
     "name": "Quinton de Kock",
     "country": "South Africa",
     "isOverseas": true,
@@ -3216,10 +3653,12 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
-    "id": "p112",
+    "id": "p119",
     "name": "MS Dhoni",
     "country": "India",
     "isOverseas": false,
@@ -3227,9 +3666,9 @@
     "set": "Wicketkeepers",
     "basePrice": 150,
     "ratings": {
-      "batting": 85,
+      "batting": 90,
       "bowling": 10,
-      "overall": 88
+      "overall": 93
     },
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/MS_Dhoni_%28Prabhav_%2723_-_RiGI_2023%29.jpg/330px-MS_Dhoni_%28Prabhav_%2723_-_RiGI_2023%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "stats": {
@@ -3245,10 +3684,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
-    "id": "p113",
+    "id": "p120",
     "name": "Dhruv Jurel",
     "country": "India",
     "isOverseas": false,
@@ -3274,10 +3715,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
-    "id": "p114",
+    "id": "p121",
     "name": "Jitesh Sharma",
     "country": "India",
     "isOverseas": false,
@@ -3303,10 +3746,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
-    "id": "p115",
+    "id": "p122",
     "name": "Prabhsimran Singh",
     "country": "India",
     "isOverseas": false,
@@ -3332,10 +3777,12 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
-    "id": "p116",
+    "id": "p123",
     "name": "Rahmanullah Gurbaz",
     "country": "Afghanistan",
     "isOverseas": true,
@@ -3361,10 +3808,12 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
-    "id": "p117",
+    "id": "p124",
     "name": "Ryan Rickelton",
     "country": "South Africa",
     "isOverseas": true,
@@ -3390,10 +3839,12 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
-    "id": "p118",
+    "id": "p125",
     "name": "Jonny Bairstow",
     "country": "England",
     "isOverseas": true,
@@ -3419,10 +3870,12 @@
     },
     "preferredPosition": "OPENER",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
-    "id": "p119",
+    "id": "p126",
     "name": "Josh Inglis",
     "country": "Australia",
     "isOverseas": true,
@@ -3448,97 +3901,12 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
-    "id": "p120",
-    "name": "Anuj Rawat",
-    "country": "India",
-    "isOverseas": false,
-    "role": "WK",
-    "set": "Wicketkeepers",
-    "basePrice": 50,
-    "ratings": {
-      "batting": 77,
-      "bowling": 10,
-      "overall": 76
-    },
-    "imageUrl": null,
-    "stats": {
-      "matches": 46,
-      "runs": 966,
-      "battingAvg": 26.25,
-      "strikeRate": 137.65,
-      "hundreds": 0,
-      "fifties": 7,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "MIDDLE",
-    "bowlingPhase": null,
-    "battingHand": "LHB"
-  },
-  {
-    "id": "p121",
-    "name": "KS Bharat",
-    "country": "India",
-    "isOverseas": false,
-    "role": "WK",
-    "set": "Wicketkeepers",
-    "basePrice": 50,
-    "ratings": {
-      "batting": 76,
-      "bowling": 10,
-      "overall": 75
-    },
-    "imageUrl": null,
-    "stats": {
-      "matches": 37,
-      "runs": 696,
-      "battingAvg": 24.58,
-      "strikeRate": 139.42,
-      "hundreds": 0,
-      "fifties": 5,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "MIDDLE",
-    "bowlingPhase": null,
-    "battingHand": "RHB"
-  },
-  {
-    "id": "p122",
-    "name": "Vishnu Vinod",
-    "country": "India",
-    "isOverseas": false,
-    "role": "WK",
-    "set": "Wicketkeepers",
-    "basePrice": 40,
-    "ratings": {
-      "batting": 75,
-      "bowling": 10,
-      "overall": 74
-    },
-    "imageUrl": null,
-    "stats": {
-      "matches": 39,
-      "runs": 636,
-      "battingAvg": 23.41,
-      "strikeRate": 130.19,
-      "hundreds": 0,
-      "fifties": 4,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "MIDDLE",
-    "bowlingPhase": null,
-    "battingHand": "RHB"
-  },
-  {
-    "id": "p123",
+    "id": "p127",
     "name": "Abishek Porel",
     "country": "India",
     "isOverseas": false,
@@ -3564,39 +3932,12 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
-    "id": "p124",
-    "name": "Kusal Mendis",
-    "country": "Sri Lanka",
-    "isOverseas": true,
-    "role": "WK",
-    "set": "Wicketkeepers",
-    "basePrice": 75,
-    "ratings": {
-      "batting": 80,
-      "bowling": 10,
-      "overall": 79
-    },
-    "imageUrl": null,
-    "stats": {
-      "matches": 74,
-      "runs": 1535,
-      "battingAvg": 28.05,
-      "strikeRate": 141.85,
-      "hundreds": 0,
-      "fifties": 11,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "TOP",
-    "bowlingPhase": null,
-    "battingHand": "RHB"
-  },
-  {
-    "id": "p125",
+    "id": "p128",
     "name": "Nehal Wadhera",
     "country": "India",
     "isOverseas": false,
@@ -3622,10 +3963,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
-    "id": "p126",
+    "id": "p129",
     "name": "Ashutosh Sharma",
     "country": "India",
     "isOverseas": false,
@@ -3651,10 +3994,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
-    "id": "p127",
+    "id": "p130",
     "name": "Naman Dhir",
     "country": "India",
     "isOverseas": false,
@@ -3680,10 +4025,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p128",
+    "id": "p131",
     "name": "Angkrish Raghuvanshi",
     "country": "India",
     "isOverseas": false,
@@ -3709,10 +4056,12 @@
     },
     "preferredPosition": "TOP",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
-    "id": "p129",
+    "id": "p132",
     "name": "Sameer Rizvi",
     "country": "India",
     "isOverseas": false,
@@ -3738,10 +4087,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
-    "id": "p130",
+    "id": "p133",
     "name": "Ayush Badoni",
     "country": "India",
     "isOverseas": false,
@@ -3767,10 +4118,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": null
   },
   {
-    "id": "p131",
+    "id": "p134",
     "name": "Ramandeep Singh",
     "country": "India",
     "isOverseas": false,
@@ -3796,10 +4149,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p132",
+    "id": "p135",
     "name": "Abdul Samad",
     "country": "India",
     "isOverseas": false,
@@ -3825,10 +4180,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
-    "id": "p133",
+    "id": "p136",
     "name": "Yash Dayal",
     "country": "India",
     "isOverseas": false,
@@ -3854,10 +4211,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p134",
+    "id": "p137",
     "name": "Vaibhav Arora",
     "country": "India",
     "isOverseas": false,
@@ -3883,10 +4242,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p135",
+    "id": "p138",
     "name": "Akash Madhwal",
     "country": "India",
     "isOverseas": false,
@@ -3912,10 +4273,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p136",
+    "id": "p139",
     "name": "Mohsin Khan",
     "country": "India",
     "isOverseas": false,
@@ -3941,10 +4304,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p137",
+    "id": "p140",
     "name": "Rasikh Salam",
     "country": "India",
     "isOverseas": false,
@@ -3970,10 +4335,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p138",
+    "id": "p141",
     "name": "Suyash Sharma",
     "country": "India",
     "isOverseas": false,
@@ -3999,10 +4366,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p139",
+    "id": "p142",
     "name": "Manav Suthar",
     "country": "India",
     "isOverseas": false,
@@ -4028,10 +4397,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p140",
+    "id": "p143",
     "name": "Sai Kishore",
     "country": "India",
     "isOverseas": false,
@@ -4057,39 +4428,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p141",
-    "name": "Anshul Kamboj",
-    "country": "India",
-    "isOverseas": false,
-    "role": "AR",
-    "set": "Uncapped / Budget",
-    "basePrice": 20,
-    "ratings": {
-      "batting": 55,
-      "bowling": 79,
-      "overall": 78
-    },
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Anshul_Kamboj.jpg/330px-Anshul_Kamboj.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "stats": {
-      "matches": 18,
-      "runs": 212,
-      "battingAvg": 16.33,
-      "strikeRate": 122.33,
-      "hundreds": 0,
-      "fifties": 1,
-      "wickets": 15,
-      "economy": 7.95,
-      "bestBowling": "3/17"
-    },
-    "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB"
-  },
-  {
-    "id": "p142",
+    "id": "p144",
     "name": "Vipraj Nigam",
     "country": "India",
     "isOverseas": false,
@@ -4115,65 +4459,9 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB"
-  },
-  {
-    "id": "p143",
-    "name": "Priyansh Arya",
-    "country": "India",
-    "isOverseas": false,
-    "role": "BAT",
-    "set": "Uncapped / Budget",
-    "basePrice": 20,
-    "ratings": {
-      "batting": 81,
-      "bowling": 14,
-      "overall": 79
-    },
-    "imageUrl": null,
-    "stats": {
-      "matches": 34,
-      "runs": 764,
-      "battingAvg": 29.02,
-      "strikeRate": 141.08,
-      "hundreds": 0,
-      "fifties": 5,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "OPENER",
-    "bowlingPhase": null,
-    "battingHand": "LHB"
-  },
-  {
-    "id": "p144",
-    "name": "Vaibhav Suryavanshi",
-    "country": "India",
-    "isOverseas": false,
-    "role": "BAT",
-    "set": "Uncapped / Budget",
-    "basePrice": 20,
-    "ratings": {
-      "batting": 80,
-      "bowling": 12,
-      "overall": 78
-    },
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Vaibhav_Suryavanshi_meets_PM_Modi.jpg/330px-Vaibhav_Suryavanshi_meets_PM_Modi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "stats": {
-      "matches": 32,
-      "runs": 723,
-      "battingAvg": 28.55,
-      "strikeRate": 136.85,
-      "hundreds": 0,
-      "fifties": 5,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "OPENER",
-    "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
     "id": "p145",
@@ -4202,7 +4490,9 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": null
   },
   {
     "id": "p146",
@@ -4231,7 +4521,9 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "LHB"
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p147",
@@ -4260,39 +4552,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": null,
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
   },
   {
     "id": "p148",
-    "name": "Luvnith Sisodia",
-    "country": "India",
-    "isOverseas": false,
-    "role": "WK",
-    "set": "Uncapped / Budget",
-    "basePrice": 20,
-    "ratings": {
-      "batting": 74,
-      "bowling": 10,
-      "overall": 73
-    },
-    "imageUrl": null,
-    "stats": {
-      "matches": 34,
-      "runs": 550,
-      "battingAvg": 22.94,
-      "strikeRate": 136.46,
-      "hundreds": 0,
-      "fifties": 4,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "MIDDLE",
-    "bowlingPhase": null,
-    "battingHand": "LHB"
-  },
-  {
-    "id": "p149",
     "name": "Simarjeet Singh",
     "country": "India",
     "isOverseas": false,
@@ -4318,10 +4583,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p150",
+    "id": "p149",
     "name": "Yash Thakur",
     "country": "India",
     "isOverseas": false,
@@ -4347,10 +4614,12 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
   },
   {
-    "id": "p151",
+    "id": "p150",
     "name": "Swapnil Singh",
     "country": "India",
     "isOverseas": false,
@@ -4376,10 +4645,12 @@
     },
     "preferredPosition": "MIDDLE",
     "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
   },
   {
-    "id": "p152",
+    "id": "p151",
     "name": "Vyshak Vijaykumar",
     "country": "India",
     "isOverseas": false,
@@ -4405,6 +4676,39 @@
     },
     "preferredPosition": "LOWER",
     "bowlingPhase": "DEATH",
-    "battingHand": "RHB"
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "PACE"
+  },
+  {
+    "id": "p152",
+    "name": "Digvesh Rathi",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Uncapped / Budget",
+    "basePrice": 30,
+    "ratings": {
+      "batting": 15,
+      "bowling": 82,
+      "overall": 80
+    },
+    "stats": {
+      "matches": 18,
+      "runs": 24,
+      "battingAvg": 8,
+      "strikeRate": 85.71,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 22,
+      "economy": 7.68,
+      "bestBowling": "3/19"
+    },
+    "preferredPosition": "LOWER",
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB",
+    "imageUrl": null,
+    "personality": "AGGRESSIVE",
+    "bowlingType": "SPIN"
   }
 ]

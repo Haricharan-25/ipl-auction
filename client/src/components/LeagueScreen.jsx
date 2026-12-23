@@ -16,28 +16,49 @@ import {
   FastForward,
   Crown,
   Volume2,
-  VolumeX
+  VolumeX,
+  Mic,
+  MicOff,
+  Download
 } from 'lucide-react';
 import { TeamLogo } from './TeamCrests';
 import { SquadDrawer } from './SquadDrawer';
 import { PlayerAvatar } from './PlayerAvatar';
 import { LiveMatchBroadcast } from './LiveMatchBroadcast';
+import { announcerVoice } from '../utils/announcerVoice';
 import { formatLakhs, PITCH_META } from '../utils/formatters';
 
 export function LeagueScreen({
   room,
   myTeamId,
   muted = false,
+  voiceEnabled = false,
+  clockOffset = 0,
   onToggleMute,
+  onToggleVoice,
   liveReveal = null,
   nailBiterAlert = '',
+  signatureBanner = null,
+  myQueuedNextBowlerId = null,
+  myQueuedNextBatterId = null,
   onWatchNextMatch,
   onCycleMatchSpeed,
   onToggleMatchPause,
   onEndMatch,
   onCloseLiveMatch,
   onSimRemainingLeague,
-  onSetBattingAggression,
+  onSelectNextBowler,
+  onQueueNextBowler,
+  onQueueNextBatter,
+  onTriggerLiveImpactSub,
+  onLockPostTossXI,
+  onCallStrategicTimeout,
+  onStrategicTimeoutReady,
+  onSubmitDrsDecision,
+  onRematchWithVenue,
+  onExportSnapshot,
+  onSubmitTossCall,
+  onSubmitTossDecision,
   onRequestBallChange,
   onRematch,
   onPlayAgain,
@@ -93,6 +114,21 @@ export function LeagueScreen({
               )}
             </button>
           )}
+          {onToggleVoice && announcerVoice.isSupported() && (
+            <button
+              type="button"
+              onClick={onToggleVoice}
+              title={voiceEnabled ? 'Turn Announcer Voice OFF' : 'Turn Announcer Voice ON'}
+              className={`inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border text-xs font-bold active:scale-95 transition ${
+                voiceEnabled
+                  ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
+                  : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-300'
+              }`}
+            >
+              {voiceEnabled ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
+              <span className="hidden sm:inline">{voiceEnabled ? 'Voice ON' : 'Voice OFF'}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => inspectTeam(myTeamId)}
@@ -101,6 +137,17 @@ export function LeagueScreen({
             <Users className="w-4 h-4 text-amber-400" />
             Inspect All Squads
           </button>
+          {isHost && onExportSnapshot && (
+            <button
+              type="button"
+              onClick={onExportSnapshot}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 text-xs font-bold"
+              title="Download Auction Squad Snapshot (.json)"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Export Snapshot</span>
+            </button>
+          )}
           {isHost && (
             <>
               <button
@@ -137,14 +184,29 @@ export function LeagueScreen({
         <LiveMatchBroadcast
           match={liveMatch}
           myTeamId={myTeamId}
+          myTeam={room.teams.find((t) => t.id === myTeamId) || null}
           isHost={isHost}
+          clockOffset={clockOffset}
           liveReveal={liveReveal}
           nailBiterAlert={nailBiterAlert}
+          signatureBanner={signatureBanner}
+          myQueuedNextBowlerId={myQueuedNextBowlerId}
+          myQueuedNextBatterId={myQueuedNextBatterId}
           onCycleSpeed={onCycleMatchSpeed}
           onTogglePause={onToggleMatchPause}
           onEndMatch={onEndMatch}
           onCloseMatch={onCloseLiveMatch}
-          onSetBattingAggression={onSetBattingAggression}
+          onSelectNextBowler={onSelectNextBowler}
+          onQueueNextBowler={onQueueNextBowler}
+          onQueueNextBatter={onQueueNextBatter}
+          onTriggerLiveImpactSub={onTriggerLiveImpactSub}
+          onLockPostTossXI={onLockPostTossXI}
+          onCallStrategicTimeout={onCallStrategicTimeout}
+          onStrategicTimeoutReady={onStrategicTimeoutReady}
+          onSubmitDrsDecision={onSubmitDrsDecision}
+          onRematchWithVenue={onRematchWithVenue}
+          onSubmitTossCall={onSubmitTossCall}
+          onSubmitTossDecision={onSubmitTossDecision}
           onRequestBallChange={onRequestBallChange}
         />
       ) : (

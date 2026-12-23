@@ -26,6 +26,7 @@ app.use(express.json());
 app.get('/health', (_req, res) => {
   res.json({
     ok: true,
+    status: 'ok',
     service: 'ipl-auction-server',
     uptime: Math.round(process.uptime()),
     timestamp: new Date().toISOString()
@@ -107,8 +108,17 @@ io.on('connection', (socket) => {
     const res = roomManager.placeBid(socket);
     if (typeof cb === 'function') cb(res);
   });
+  socket.on('placeBid', (payloadOrCb, maybeCb) => {
+    const cb = typeof payloadOrCb === 'function' ? payloadOrCb : maybeCb;
+    const res = roomManager.placeBid(socket);
+    if (typeof cb === 'function') cb(res);
+  });
 
   socket.on('player_pass', (_payload, cb) => {
+    const res = roomManager.passCurrentPlayer(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+  socket.on('passBid', (_payload, cb) => {
     const res = roomManager.passCurrentPlayer(socket);
     if (typeof cb === 'function') cb(res);
   });
@@ -214,8 +224,80 @@ io.on('connection', (socket) => {
     if (typeof cb === 'function') cb(res);
   });
 
-  socket.on('set_batting_aggression', (payload, cb) => {
-    const res = roomManager.setBattingAggression(socket, payload);
+  socket.on('select_next_bowler', (payload, cb) => {
+    const res = roomManager.selectNextBowler(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('queueNextBowler', (payload, cb) => {
+    const res = roomManager.queueNextBowler(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+  socket.on('queue_next_bowler', (payload, cb) => {
+    const res = roomManager.queueNextBowler(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('queueNextBatter', (payload, cb) => {
+    const res = roomManager.queueNextBatter(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+  socket.on('queue_next_batter', (payload, cb) => {
+    const res = roomManager.queueNextBatter(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('triggerLiveImpactSub', (payload, cb) => {
+    const res = roomManager.triggerLiveImpactSub(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+  socket.on('trigger_live_impact_sub', (payload, cb) => {
+    const res = roomManager.triggerLiveImpactSub(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('lock_post_toss_xi', (payload, cb) => {
+    const res = roomManager.lockPostTossXI(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('call_strategic_timeout', (payload, cb) => {
+    const res = roomManager.callStrategicTimeout(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('strategic_timeout_ready', (payload, cb) => {
+    const res = roomManager.strategicTimeoutReady(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('submit_drs_decision', (payload, cb) => {
+    const res = roomManager.submitDrsDecision(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('rematch_with_venue', (payload, cb) => {
+    const res = roomManager.rematchWithVenue(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('export_snapshot', (_payload, cb) => {
+    const res = roomManager.exportSnapshot(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('create_room_from_snapshot', (payload, cb) => {
+    const res = roomManager.createRoomFromSnapshot(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('submit_toss_call', (payload, cb) => {
+    const res = roomManager.submitTossCall(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('submit_toss_decision', (payload, cb) => {
+    const res = roomManager.submitTossDecision(socket, payload);
     if (typeof cb === 'function') cb(res);
   });
 

@@ -7,8 +7,6 @@ import { getCommentary, getTotalTemplateCount } from '../engine/commentary.js';
 import {
   createLiveMatchState,
   simulateNextOver,
-  setBattingAggression,
-  getBotDesiredAggression,
   isBallChangeAvailable,
   applyBallChange,
   finishMatchInstantly,
@@ -52,44 +50,6 @@ test('commentary engine has 60+ templates, interpolates placeholders, and avoids
     assert.notEqual(line, prev, 'Commentary repeated back-to-back');
     prev = line;
   }
-});
-
-test('batting aggression queues for next over and Bot AI picks situational stances', () => {
-  const teamA = makeTestTeam('t1', 'Alpha', 0);
-  const teamB = makeTestTeam('t2', 'Beta', 15);
-  const map = new Map([
-    [teamA.id, teamA],
-    [teamB.id, teamB]
-  ]);
-  const state = createLiveMatchState(
-    { id: 'f1', matchNo: 1, teamAId: 't1', teamBId: 't2', title: 'M1' },
-    map,
-    'BALANCED'
-  );
-
-  // Before first ball -> applies immediately
-  const r1 = setBattingAggression(state, 'ATTACK');
-  assert.equal(r1.ok, true);
-  assert.equal(state.battingAggression, 'ATTACK');
-  assert.equal(state.pendingBattingAggression, null);
-
-  // After Over 1 -> queues for next over cleanly
-  simulateNextOver(state);
-  const r2 = setBattingAggression(state, 'REBUILD');
-  assert.equal(r2.ok, true);
-  assert.equal(r2.queued, true);
-  assert.equal(state.battingAggression, 'ATTACK');
-  assert.equal(state.pendingBattingAggression, 'REBUILD');
-
-  // Next over applies queued stance
-  simulateNextOver(state);
-  assert.equal(state.battingAggression, 'REBUILD');
-  assert.equal(state.pendingBattingAggression, null);
-
-  // Bot AI checks
-  assert.equal(getBotDesiredAggression(0, { wickets: 3, balls: 18, runs: 22 }, 3, null), 'REBUILD');
-  assert.equal(getBotDesiredAggression(1, { wickets: 2, balls: 90, runs: 100 }, 15, 165), 'ATTACK');
-  assert.equal(getBotDesiredAggression(0, { wickets: 1, balls: 42, runs: 58 }, 7, null), 'BALANCED');
 });
 
 test('Heavy Dew 10-over ball change unlocks strictly after Over 10 in Innings 2 and is one-time', () => {
@@ -165,7 +125,7 @@ test('DRS review resolves NOT_OUT/UMPIRES_CALL/OUT atomically and scorecard stay
         }
       }
       const snap = serializeLiveMatch(state);
-      assert.ok(snap.commentaryFeed.length <= 40, 'Commentary feed exceeded 40 lines cap');
+      assert.equal(snap.commentaryFeed, undefined, 'Full commentaryFeed must stay omitted for lean payloads');
     }
     finishMatchInstantly(state);
     assert.equal(state.status, 'FINISHED');
@@ -174,7 +134,7 @@ test('DRS review resolves NOT_OUT/UMPIRES_CALL/OUT atomically and scorecard stay
   assert.ok(sawNotOut || sawUmpiresCall || sawOut, 'Expected at least one DRS review event');
 });
 
-test('RoomManager enforces batting-only aggression, bowling-only ball swap, and clear_drs on End Match', () => {
+test('RoomManager enforces bowling-only ball swap and clear_drs on End Match', () => {
   const emitted = [];
   const io = {
     to: (room) => ({
@@ -204,23 +164,6 @@ test('RoomManager enforces batting-only aggression, bowling-only ball swap, and 
   const bowlSock = batFirstId === created.teamId ? s2 : s1;
   const batToken = batFirstId === created.teamId ? created.reconnectToken : joined.reconnectToken;
   const bowlToken = batFirstId === created.teamId ? joined.reconnectToken : created.reconnectToken;
-
-  // Bowling team cannot change batting aggression
-  const badStance = rm.setBattingAggression(bowlSock, {
-    roomCode: created.roomCode,
-    reconnectToken: bowlToken,
-    stance: 'ATTACK'
-  });
-  assert.equal(badStance.ok, false);
-
-  // Batting team can change batting aggression
-  const okStance = rm.setBattingAggression(batSock, {
-    roomCode: created.roomCode,
-    reconnectToken: batToken,
-    stance: 'ATTACK'
-  });
-  assert.equal(okStance.ok, true);
-  assert.equal(okStance.stance, 'ATTACK');
 
   // Advance to Innings 2 Over 10
   while (room.liveMatch.currentInnings === 1 && room.liveMatch.status !== 'FINISHED') {

@@ -8,8 +8,9 @@ import { PlayingXIScreen } from './components/PlayingXIScreen';
 import { LeagueScreen } from './components/LeagueScreen';
 import { ReactionOverlay } from './components/ReactionOverlay';
 import { BroadcastStinger } from './components/BroadcastStinger';
-import { DrsOverlay } from './components/DrsOverlay';
+import { DrsBroadcastModal } from './components/drs/DrsBroadcastModal';
 import { soundEngine } from './utils/soundEngine';
+import { announcerVoice } from './utils/announcerVoice';
 
 const SESSION_KEY = 'ipl_auction_session';
 const ROOM_TOKENS_KEY = 'ipl_auction_room_tokens';
@@ -86,9 +87,14 @@ export default function App() {
   const drsVerdictTimerRef = useRef(null);
   const revealTimersRef = useRef([]);
   const nailBiterTimerRef = useRef(null);
+  const signatureTimerRef = useRef(null);
   const lastMatchOverKeyRef = useRef('');
   const lastFixtureIdRef = useRef('');
-  const baseCommentaryRef = useRef([]);
+  const lastProcessedOverSeqRef = useRef(0);
+  const overQueueRef = useRef([]);
+  const isAnimatingOverRef = useRef(false);
+  const drsPausedRef = useRef(false);
+  const lastFlipIdRef = useRef('');
 
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -98,12 +104,16 @@ export default function App() {
   const [stinger, setStinger] = useState(null);
   const [drsOverlay, setDrsOverlay] = useState(null);
   const [nailBiterAlert, setNailBiterAlert] = useState('');
+  const [signatureBanner, setSignatureBanner] = useState(null);
   const [liveReveal, setLiveReveal] = useState(null);
+  const [myQueuedNextBowlerId, setMyQueuedNextBowlerId] = useState(null);
+  const [myQueuedNextBatterId, setMyQueuedNextBatterId] = useState(null);
   const [error, setError] = useState('');
   const [room, setRoom] = useState(null);
   const [myTeamId, setMyTeamId] = useState(null);
   const [savedSession, setSavedSession] = useState(() => readSavedSession());
   const [muted, setMuted] = useState(() => soundEngine.isMuted());
+  const [voiceEnabled, setVoiceEnabled] = useState(() => announcerVoice.isEnabled());
   const [phaseBanner, setPhaseBanner] = useState(null);
   const [toast, setToast] = useState('');
   const [reactions, setReactions] = useState([]);
@@ -129,7 +139,20 @@ export default function App() {
       clearTimeout(tid);
     }
     revealTimersRef.current = [];
+    if (signatureTimerRef.current) {
+      clearTimeout(signatureTimerRef.current);
+      signatureTimerRef.current = null;
+    }
+    isAnimatingOverRef.current = false;
   }, []);
+
+  const resetOverPlaybackQueue = useCallback(() => {
+    clearRevealTimers();
+    drsPausedRef.current = false;
+    overQueueRef.current = [];
+    lastProcessedOverSeqRef.current = 0;
+    lastMatchOverKeyRef.current = '';
+  }, [clearRevealTimers]);
 
   const showError = useCallback((msg) => {
     setError(msg || 'Something went wrong.');
@@ -278,6 +301,8 @@ export default function App() {
         if (lastTickSoundRef.current !== tickKey) {
           lastTickSoundRef.current = tickKey;
           soundEngine.playTick(nextRemaining <= 3, tick.timerSpeed || 1);
+          if (tick.statusCue === 'Going once...') announcerVoice.goingOnce(tick.currentPlayerId);
+          else if (tick.statusCue === 'Going twice...') announcerVoice.goingTwice(tick.currentPlayerId);
         }
       }
     });
@@ -339,10 +364,10 @@ export default function App() {
           teams: prev.teams.map((t) =>
             t.id === payload.teamId
               ? {
-                  ...t,
-                  connected: payload.connected !== undefined ? payload.connected : t.connected,
-                  isBot: payload.isBot !== undefined ? payload.isBot : t.isBot
-                }
+                ...t,
+                connected: payload.connected !== undefined ? payload.connected : t.connected,
+                isBot: payload.isBot !== undefined ? payload.isBot : t.isBot
+              }
               : t
           )
         };
@@ -364,32 +389,27 @@ export default function App() {
       setRoom((prev) => (prev ? { ...prev, tradeTimer: tick.timer } : prev));
     });
 
-    const runSequentialOverReveal = (match, balls, overSummary, pacing) => {
-      if (!match?.lastOver) return;
-      if (match.fixtureId !== lastFixtureIdRef.current) {
-        lastFixtureIdRef.current = match.fixtureId;
-        baseCommentaryRef.current = [];
+    const pumpOverQueue = () => {
+      if (isAnimatingOverRef.current || drsPausedRef.current) return;
+      const nextItem = overQueueRef.current.shift();
+      if (!nextItem) return;
+      const { match, balls, pacing } = nextItem;
+      if (!match?.lastOver) {
+        pumpOverQueue();
+        return;
       }
 
+      isAnimatingOverRef.current = true;
       const overKey = `${match.fixtureId}-${match.lastOver.inningsNo}-${match.lastOver.overNo}`;
-      if (lastMatchOverKeyRef.current === overKey) return;
       lastMatchOverKeyRef.current = overKey;
-      clearRevealTimers();
 
       const speed = Number(pacing?.speed ?? match.speed ?? 1) || 1;
       const ballDelayMs = speed >= 4 ? 0 : speed === 2 ? 400 : 800;
-      const fullFeed = match.commentaryFeed || [];
-      const currentOverLineIds = new Set(
-        (match.lastOver.commentaryLines || []).map((c) => c?.id).filter(Boolean)
-      );
-      const priorFeed = fullFeed.filter((c) => c && !currentOverLineIds.has(c.id));
-      baseCommentaryRef.current = priorFeed.slice(0, 34);
-
+      const overBeatMs = 350; // silent 350ms beat after final ball before next over starts
       const safeBalls = Array.isArray(balls) && balls.length > 0 ? balls : match.lastOver.ballSnapshots || [];
 
       const triggerBallAudioAndStinger = (ball) => {
         const bev = ball.events || [];
-        // SFX per exact delivery
         if (bev.includes('HAT_TRICK') || bev.includes('WICKET')) {
           soundEngine.playWicketHorn();
         } else if (bev.includes('SIX')) {
@@ -408,9 +428,9 @@ export default function App() {
           soundEngine.playHeartbeat();
         }
 
-        // Broadcast Stinger per exact delivery
         if (bev.includes('HAT_TRICK')) {
           flashStinger('HAT_TRICK', match.lastOver.bowlerName);
+          announcerVoice.bigWicket(ball.overBallLabel || ball.ballLabel);
         } else if (bev.includes('CENTURY')) {
           flashStinger('CENTURY', ball.milestoneBatter || '');
         } else if (bev.includes('FIFTY')) {
@@ -422,12 +442,35 @@ export default function App() {
             Boolean(ball.isGoldenDuck),
             ball.isGoldenDuck ? ball.dismissedBatterName : ''
           );
+          announcerVoice.bigWicket(ball.overBallLabel || ball.ballLabel);
         } else if (bev.includes('SIX')) {
           flashStinger('SIX', `Over ${match.lastOver.overNo}`);
+          announcerVoice.hugeSix(ball.overBallLabel || ball.ballLabel);
+        }
+
+        if (Array.isArray(ball.triggeredEffects) && ball.triggeredEffects.length > 0) {
+          const eff = ball.triggeredEffects[0];
+          if (eff?.personality) {
+            soundEngine.playSignatureTrigger(eff.personality);
+          }
+          if (signatureTimerRef.current) clearTimeout(signatureTimerRef.current);
+          setSignatureBanner({
+            id: `${eff.type}-${Date.now()}`,
+            ...eff
+          });
+          signatureTimerRef.current = setTimeout(() => {
+            setSignatureBanner(null);
+            signatureTimerRef.current = null;
+          }, 1800);
         }
       };
 
-      // 4x Turbo Sim: batch-reveal all 6 balls immediately + show summary card right away
+      const finishOverAndAdvance = () => {
+        isAnimatingOverRef.current = false;
+        pumpOverQueue();
+      };
+
+      // 4x Turbo Sim: batch-reveal all balls immediately + silent 350ms beat
       if (speed >= 4 || safeBalls.length === 0) {
         const lastBall = safeBalls[safeBalls.length - 1] || null;
         const drsBall = safeBalls.find((b) => b.drs);
@@ -436,86 +479,67 @@ export default function App() {
           overKey,
           revealedBalls: safeBalls,
           latestSnap: lastBall,
-          commentaryFeed: fullFeed.slice(0, 40),
-          newestCommentaryId: fullFeed[0]?.id || '',
-          showOverSummary: true,
-          overSummary: overSummary || match.lastOver.overSummary || null
+          overDone: true
         });
         if (drsBall?.drs) {
           if (drsTimerRef.current) clearTimeout(drsTimerRef.current);
           soundEngine.playDrsTension();
-          setDrsOverlay({ drs: drsBall.drs, durationMs: 1200, speed: 4 });
+          setDrsOverlay({
+            ...drsBall.drs,
+            drsActive: true,
+            revealDurationMs: 1200,
+            drsRevealEndsAt: Date.now() + clockOffsetRef.current + 1200
+          });
           drsTimerRef.current = setTimeout(() => setDrsOverlay(null), 1250);
         } else if (lastBall) {
-          // Pick most dramatic ball SFX/stinger for the 4x batch
           const wBall = safeBalls.find((b) => b.events?.includes('WICKET') || b.events?.includes('HAT_TRICK'));
           const sixBall = safeBalls.find((b) => b.events?.includes('SIX'));
           triggerBallAudioAndStinger(wBall || sixBall || lastBall);
         }
+        queueRevealTimeout(finishOverAndAdvance, overBeatMs);
         return;
       }
 
-      // 1x / 2x Sequential Ball-by-Ball Reveal Loop
+      // 1x / 2x Sequential Ball-by-Ball Reveal Loop (atomic scoreAfterBall snapshots only!)
+      // Keep Over N pills visible until Ball 1 of Over N+1 actually commits.
       let revealedBallsAcc = [];
-      let commentaryAcc = [...baseCommentaryRef.current];
-
-      // Reset strip cleanly for the new over before .1 appears
-      setLiveReveal({
-        fixtureId: match.fixtureId,
-        overKey,
-        revealedBalls: [],
-        latestSnap: null,
-        commentaryFeed: commentaryAcc.slice(0, 40),
-        newestCommentaryId: '',
-        showOverSummary: false,
-        overSummary: overSummary || match.lastOver.overSummary || null
-      });
 
       const revealBallAt = (idx) => {
         if (idx >= safeBalls.length) {
-          // End of over: reveal summary card cleanly for the breather window
           setLiveReveal((prev) =>
             prev && prev.overKey === overKey
-              ? {
-                  ...prev,
-                  showOverSummary: true,
-                  commentaryFeed: fullFeed.slice(0, 40)
-                }
+              ? { ...prev, overDone: true }
               : prev
           );
+          // Silent 350ms beat so Ball 6 registers visually before advancing
+          queueRevealTimeout(finishOverAndAdvance, overBeatMs);
           return;
         }
 
         const ball = safeBalls[idx];
-
         const commitBall = () => {
           revealedBallsAcc = [...revealedBallsAcc, ball];
-          if (ball.commentaryItem) {
-            commentaryAcc = [
-              ball.commentaryItem,
-              ...commentaryAcc.filter((c) => c.id !== ball.commentaryItem.id)
-            ].slice(0, 40);
-          }
           setLiveReveal({
             fixtureId: match.fixtureId,
             overKey,
             revealedBalls: revealedBallsAcc,
             latestSnap: ball,
-            commentaryFeed: commentaryAcc,
-            newestCommentaryId: ball.commentaryItem?.id || '',
-            showOverSummary: false,
-            overSummary: overSummary || match.lastOver.overSummary || null
+            overDone: false
           });
         };
 
         if (ball.drs) {
-          // DRS Spoiler Protection: hold scorebug/wicket count until verdict flashes!
           const drsDuration = speed === 2 ? 2000 : 3000;
           const verdictDelay = Math.round(drsDuration * 0.55);
           if (drsTimerRef.current) clearTimeout(drsTimerRef.current);
           if (drsVerdictTimerRef.current) clearTimeout(drsVerdictTimerRef.current);
           soundEngine.playDrsTension();
-          setDrsOverlay({ drs: ball.drs, durationMs: drsDuration, speed });
+          setDrsOverlay({
+            ...ball.drs,
+            drsActive: true,
+            revealDurationMs: drsDuration,
+            drsRevealEndsAt: Date.now() + clockOffsetRef.current + drsDuration
+          });
 
           drsVerdictTimerRef.current = setTimeout(() => {
             soundEngine.playDrsVerdict(ball.drs.verdict !== 'NOT_OUT');
@@ -540,6 +564,190 @@ export default function App() {
       queueRevealTimeout(() => revealBallAt(0), speed === 1 ? 150 : 80);
     };
 
+    const enqueueOverReveal = (match, balls, pacing, seqId) => {
+      if (!match?.lastOver) return;
+      if (match.fixtureId !== lastFixtureIdRef.current) {
+        lastFixtureIdRef.current = match.fixtureId;
+        resetOverPlaybackQueue();
+      }
+
+      const incomingSeq = Number(seqId ?? match.lastOver.overSeqId ?? match.overSeqId ?? 0);
+      // Ignore duplicate or stale payloads so scoreboard never flickers backward
+      if (incomingSeq > 0 && incomingSeq <= lastProcessedOverSeqRef.current) {
+        return;
+      }
+      if (incomingSeq > 0) {
+        lastProcessedOverSeqRef.current = incomingSeq;
+      }
+
+      overQueueRef.current.push({ match, balls, pacing });
+      pumpOverQueue();
+    };
+
+    socket.on('match_prematch_update', (payload) => {
+      if (!payload?.match) return;
+      if (payload.match.serverTime) syncClock(payload.match.serverTime);
+      if (payload.match.status === 'TOSS_FLIP') {
+        const flipKey = `${payload.match.fixtureId}-${payload.match.tossOutcome}`;
+        if (lastFlipIdRef.current !== flipKey) {
+          lastFlipIdRef.current = flipKey;
+          soundEngine.playCoinFlip();
+        }
+      }
+      setRoom((prev) => {
+        if (!prev?.tournament) return prev;
+        return {
+          ...prev,
+          tournament: {
+            ...prev.tournament,
+            liveMatch: payload.match
+          }
+        };
+      });
+    });
+
+    socket.on('match_bowler_pick_update', (payload) => {
+      if (!payload?.match) return;
+      if (payload.match.serverTime) syncClock(payload.match.serverTime);
+      setRoom((prev) => {
+        if (!prev?.tournament) return prev;
+        return {
+          ...prev,
+          tournament: {
+            ...prev.tournament,
+            liveMatch: payload.match
+          }
+        };
+      });
+    });
+
+    socket.on('my_queue_state', (payload) => {
+      if (!payload) return;
+      if ('queuedNextBowlerId' in payload) {
+        setMyQueuedNextBowlerId(payload.queuedNextBowlerId || null);
+      }
+      if ('queuedNextBatterId' in payload) {
+        setMyQueuedNextBatterId(payload.queuedNextBatterId || null);
+      }
+    });
+
+    socket.on('IMPACT_SUB_ACTIVATED', (payload) => {
+      if (payload?.match) {
+        setRoom((prev) => {
+          if (!prev?.tournament) return prev;
+          return {
+            ...prev,
+            tournament: {
+              ...prev.tournament,
+              liveMatch: payload.match
+            }
+          };
+        });
+      }
+    });
+
+    socket.on('match_timeout_update', (payload) => {
+      if (!payload?.match) return;
+      if (payload.match.serverTime) syncClock(payload.match.serverTime);
+      setRoom((prev) => {
+        if (!prev?.tournament) return prev;
+        return {
+          ...prev,
+          tournament: {
+            ...prev.tournament,
+            liveMatch: payload.match
+          }
+        };
+      });
+    });
+
+    socket.on('drs_prompt', (payload) => {
+      if (!payload?.match) return;
+      drsPausedRef.current = true;
+      if (payload.match.serverTime) syncClock(payload.match.serverTime);
+      setRoom((prev) => {
+        if (!prev?.tournament) return prev;
+        return {
+          ...prev,
+          tournament: {
+            ...prev.tournament,
+            liveMatch: payload.match
+          }
+        };
+      });
+    });
+
+    socket.on('drs_reveal', (payload) => {
+      if (!payload?.drs) return;
+      drsPausedRef.current = true;
+      if (payload.match?.serverTime) syncClock(payload.match.serverTime);
+      if (payload.match) {
+        setRoom((prev) => {
+          if (!prev?.tournament) return prev;
+          return {
+            ...prev,
+            tournament: {
+              ...prev.tournament,
+              liveMatch: payload.match
+            }
+          };
+        });
+      }
+      const durMs = payload.revealDurationMs || 5000;
+      const endsAt = payload.drsRevealEndsAt || payload.drs.drsRevealEndsAt || Date.now() + durMs;
+      if (drsTimerRef.current) clearTimeout(drsTimerRef.current);
+      if (drsVerdictTimerRef.current) clearTimeout(drsVerdictTimerRef.current);
+      announcerVoice.drsTaken(payload.drs.id);
+      setDrsOverlay({
+        ...payload.drs,
+        drsActive: true,
+        revealDurationMs: durMs,
+        drsRevealEndsAt: endsAt
+      });
+      drsVerdictTimerRef.current = setTimeout(() => {
+        announcerVoice.drsVerdict(payload.drs.finalVerdict || payload.drs.verdict, payload.drs.id);
+      }, 3800);
+    });
+
+    socket.on('drs_resolved', (payload) => {
+      if (!payload?.match) return;
+      if (drsTimerRef.current) clearTimeout(drsTimerRef.current);
+      if (drsVerdictTimerRef.current) clearTimeout(drsVerdictTimerRef.current);
+      drsPausedRef.current = false;
+      setDrsOverlay(null);
+      // Sync atomic resolved DRS snapshot (wickets, batters, reviews left) cleanly
+      setLiveReveal((prev) => {
+        if (!prev || prev.fixtureId !== payload.match.fixtureId) return prev;
+        const m = payload.match;
+        const updatedSnap = prev.latestSnap
+          ? {
+            ...prev.latestSnap,
+            scoreAfterBall: m.runs,
+            wicketsAfterBall: m.wickets,
+            teamRuns: m.runs,
+            teamWickets: m.wickets,
+            strikerStats: m.striker,
+            nonStrikerStats: m.nonStriker,
+            bowlerStats: m.currentBowler,
+            drsReviewsLeft: m.drsReviewsLeft,
+            teamDrsLeft: m.teamDrsLeft
+          }
+          : null;
+        return updatedSnap ? { ...prev, latestSnap: updatedSnap } : prev;
+      });
+      setRoom((prev) => {
+        if (!prev?.tournament) return prev;
+        return {
+          ...prev,
+          tournament: {
+            ...prev.tournament,
+            liveMatch: payload.match
+          }
+        };
+      });
+      pumpOverQueue();
+    });
+
     socket.on('match_over_update', (payload) => {
       if (!payload?.match) return;
       setRoom((prev) => {
@@ -554,26 +762,29 @@ export default function App() {
       });
 
       if (payload.metaOnly) {
-        // Stance / wet-ball metadata change — never interrupt current ball reveal
         return;
       }
 
       if (payload.snapFinal) {
-        clearRevealTimers();
+        resetOverPlaybackQueue();
         setLiveReveal(null);
         return;
       }
 
       const freshBalls = payload.balls || payload.match.lastOver?.ballSnapshots || [];
       if (freshBalls.length > 0) {
-        runSequentialOverReveal(payload.match, freshBalls, payload.overSummary, payload.pacing);
-      } else {
-        // Toss banner or fallback with no balls
-        if (payload.match.status === 'TOSS') {
-          clearRevealTimers();
-          setLiveReveal(null);
-          lastMatchOverKeyRef.current = '';
-        }
+        enqueueOverReveal(
+          payload.match,
+          freshBalls,
+          payload.pacing,
+          payload.overSeqId
+        );
+      } else if (
+        payload.match.status === 'TOSS' ||
+        payload.match.status === 'PITCH_REPORT'
+      ) {
+        resetOverPlaybackQueue();
+        setLiveReveal(null);
       }
     });
 
@@ -642,6 +853,7 @@ export default function App() {
     socket.on('clear_drs', () => {
       if (drsTimerRef.current) clearTimeout(drsTimerRef.current);
       if (drsVerdictTimerRef.current) clearTimeout(drsVerdictTimerRef.current);
+      drsPausedRef.current = false;
       clearRevealTimers();
       setLiveReveal(null);
       setDrsOverlay(null);
@@ -707,13 +919,39 @@ export default function App() {
 
     socket.on('room_state', (nextState) => {
       applyFullState(nextState);
+      if (
+        (nextState?.phase === 'AUCTION' || nextState?.phase === 'ACCELERATED') &&
+        nextState?.auction?.currentPlayer?.name &&
+        !nextState?.auction?.lastResult &&
+        nextState?.auction?.currentBid === 0
+      ) {
+        announcerVoice.playerIntro(
+          nextState.auction.currentPlayer.name,
+          nextState.auction.currentPlayer.basePrice
+        );
+      }
+      // Refresh mid-DRS hydration (exact clock-seek contract)
+      if (nextState?.tournament?.liveMatch?.status === 'DRS_REVEAL' && nextState.tournament.liveMatch.drsReveal) {
+        const d = nextState.tournament.liveMatch.drsReveal;
+        const endsAt = nextState.tournament.liveMatch.drsRevealEndsAt || d.drsRevealEndsAt;
+        if (endsAt && endsAt - Date.now() > 100) {
+          setDrsOverlay({
+            ...d,
+            drsActive: true,
+            revealDurationMs: d.revealDurationMs || 5000,
+            drsRevealEndsAt: endsAt
+          });
+        }
+      }
     });
 
     socket.on('player_resolved', (payload) => {
       if (payload?.status === 'SOLD') {
         soundEngine.playGavelSlam();
+        announcerVoice.sold(payload.playerName, payload.teamName, payload.amount);
       } else if (payload?.status === 'UNSOLD') {
         soundEngine.playUnsoldBuzzer();
+        announcerVoice.unsold(payload.playerName);
       }
     });
 
@@ -787,6 +1025,7 @@ export default function App() {
       if (drsTimerRef.current) clearTimeout(drsTimerRef.current);
       if (drsVerdictTimerRef.current) clearTimeout(drsVerdictTimerRef.current);
       if (nailBiterTimerRef.current) clearTimeout(nailBiterTimerRef.current);
+      if (signatureTimerRef.current) clearTimeout(signatureTimerRef.current);
       clearRevealTimers();
       socket.disconnect();
     };
@@ -1000,6 +1239,47 @@ export default function App() {
     setMuted(next);
   };
 
+  const handleToggleVoice = () => {
+    const next = announcerVoice.toggle();
+    setVoiceEnabled(next);
+  };
+
+  const handleImportSnapshot = async (snapshot) => {
+    const socket = socketRef.current;
+    if (!socket?.connected) return showError('Not connected to server.');
+    setLoading(true);
+    socket.emit('create_room_from_snapshot', { snapshot }, (res) => {
+      setLoading(false);
+      if (!res?.ok) return showError(res?.error || 'Could not import snapshot.');
+      const nextSession = {
+        roomCode: res.roomCode,
+        reconnectToken: res.reconnectToken,
+        teamId: res.teamId
+      };
+      activeTokenRef.current = res.reconnectToken;
+      activeSessionRef.current = nextSession;
+      writeSavedSession(nextSession);
+      setSavedSession(nextSession);
+      setMyTeamId(res.teamId);
+      setRoom(res.state);
+    });
+  };
+
+  const handleExportSnapshot = () => {
+    const socket = socketRef.current;
+    if (!socket?.connected) return showError('Not connected to server.');
+    socket.emit('export_snapshot', {}, (res) => {
+      if (!res?.ok || !res.snapshot) return showError(res?.error || 'Could not export snapshot.');
+      const blob = new Blob([JSON.stringify(res.snapshot, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ipl-auction-${room?.code || 'snapshot'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  };
+
   if (!room && reconnecting) {
     return (
       <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 text-center">
@@ -1025,6 +1305,7 @@ export default function App() {
         onJoinRoom={handleJoinRoom}
         onRejoinSaved={handleRejoinSaved}
         onClearSaved={handleClearSaved}
+        onImportSnapshot={handleImportSnapshot}
         loading={loading}
         error={error}
         connected={connected}
@@ -1055,9 +1336,11 @@ export default function App() {
           room={room}
           myTeamId={myTeamId}
           muted={muted}
+          voiceEnabled={voiceEnabled}
           isBidding={isBidding}
           clockOffset={clockOffset}
           onToggleMute={handleToggleMute}
+          onToggleVoice={handleToggleVoice}
           onPlaceBid={handlePlaceBid}
           onPassPlayer={() => emitWithAck('player_pass')}
           onFastForward={() => emitWithAck('host_fast_forward')}
@@ -1119,11 +1402,17 @@ export default function App() {
         room={room}
         myTeamId={myTeamId}
         muted={muted}
+        voiceEnabled={voiceEnabled}
+        clockOffset={clockOffset}
         onToggleMute={handleToggleMute}
+        onToggleVoice={handleToggleVoice}
         liveReveal={liveReveal}
         nailBiterAlert={nailBiterAlert}
+        signatureBanner={signatureBanner}
+        myQueuedNextBowlerId={myQueuedNextBowlerId}
+        myQueuedNextBatterId={myQueuedNextBatterId}
         onWatchNextMatch={() => {
-          clearRevealTimers();
+          resetOverPlaybackQueue();
           setLiveReveal(null);
           emitWithAck('host_watch_next_match');
         }}
@@ -1135,25 +1424,93 @@ export default function App() {
           })
         }
         onEndMatch={() => {
-          clearRevealTimers();
+          resetOverPlaybackQueue();
           setLiveReveal(null);
           emitWithAck('host_end_match');
         }}
         onCloseLiveMatch={() => {
-          clearRevealTimers();
+          resetOverPlaybackQueue();
           setLiveReveal(null);
           emitWithAck('host_close_live_match');
         }}
         onSimRemainingLeague={() => {
-          clearRevealTimers();
+          resetOverPlaybackQueue();
           setLiveReveal(null);
           emitWithAck('host_sim_remaining_league');
         }}
-        onSetBattingAggression={(stance) =>
-          emitWithAck('set_batting_aggression', {
+        onSelectNextBowler={(bowlerId) =>
+          emitWithAck('select_next_bowler', {
             roomCode: room.code,
             reconnectToken: activeSessionRef.current?.reconnectToken,
-            stance
+            bowlerId
+          })
+        }
+        onQueueNextBowler={(bowlerId) =>
+          emitWithAck('queueNextBowler', {
+            roomCode: room.code,
+            reconnectToken: activeSessionRef.current?.reconnectToken,
+            bowlerId
+          })
+        }
+        onQueueNextBatter={(batterId) =>
+          emitWithAck('queueNextBatter', {
+            roomCode: room.code,
+            reconnectToken: activeSessionRef.current?.reconnectToken,
+            batterId
+          })
+        }
+        onTriggerLiveImpactSub={(subInPlayerId, subOutPlayerId) =>
+          emitWithAck('triggerLiveImpactSub', {
+            roomCode: room.code,
+            reconnectToken: activeSessionRef.current?.reconnectToken,
+            subInPlayerId,
+            subOutPlayerId
+          })
+        }
+        onLockPostTossXI={(payload) =>
+          emitWithAck('lock_post_toss_xi', {
+            roomCode: room.code,
+            reconnectToken: activeSessionRef.current?.reconnectToken,
+            ...(payload || {})
+          })
+        }
+        onCallStrategicTimeout={() =>
+          emitWithAck('call_strategic_timeout', {
+            roomCode: room.code,
+            reconnectToken: activeSessionRef.current?.reconnectToken
+          })
+        }
+        onStrategicTimeoutReady={() =>
+          emitWithAck('strategic_timeout_ready', {
+            roomCode: room.code,
+            reconnectToken: activeSessionRef.current?.reconnectToken
+          })
+        }
+        onSubmitDrsDecision={(takeReview) =>
+          emitWithAck('submit_drs_decision', {
+            roomCode: room.code,
+            reconnectToken: activeSessionRef.current?.reconnectToken,
+            takeReview
+          })
+        }
+        onRematchWithVenue={(venueId) => {
+          resetOverPlaybackQueue();
+          setLiveReveal(null);
+          emitWithAck('rematch_with_venue', { venueId });
+        }}
+        onExportSnapshot={handleExportSnapshot}
+        onSubmitTossCall={(call) =>
+          emitWithAck('submit_toss_call', {
+            roomCode: room.code,
+            reconnectToken: activeSessionRef.current?.reconnectToken,
+            call
+          })
+        }
+        onSubmitTossDecision={(decision) =>
+          emitWithAck('submit_toss_decision', {
+            roomCode: room.code,
+            reconnectToken: activeSessionRef.current?.reconnectToken,
+            decision
           })
         }
         onRequestBallChange={() =>
@@ -1167,7 +1524,12 @@ export default function App() {
         onLeaveRoom={handleLeaveRoom}
       />
       <BroadcastStinger stinger={stinger} />
-      <DrsOverlay drsState={drsOverlay} />
+      <DrsBroadcastModal
+        drsData={drsOverlay}
+        clockOffset={clockOffset}
+        isMuted={muted}
+        onComplete={() => setDrsOverlay(null)}
+      />
     </>
   );
 }

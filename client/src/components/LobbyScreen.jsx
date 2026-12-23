@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { TeamLogo } from './TeamCrests';
 import { TeamCustomizer } from './TeamCustomizer';
-import { formatLakhs, PITCH_OPTIONS } from '../utils/formatters';
+import { formatLakhs, VENUE_OPTIONS } from '../utils/formatters';
 
 export function LobbyScreen({
   room,
@@ -311,13 +311,13 @@ export function LobbyScreen({
               </div>
             </div>
 
-            {/* Pitch Condition Selector */}
+            {/* IPL Stadium Venue Selector */}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                Match Pitch Condition
+                IPL Stadium Venue
               </label>
-              <div className="grid grid-cols-1 gap-1.5">
-                {PITCH_OPTIONS.map((opt) => {
+              <div className="grid grid-cols-1 gap-1.5 max-h-64 overflow-y-auto pr-0.5">
+                {VENUE_OPTIONS.map((opt) => {
                   const active = (room.settings.pitchType || 'RANDOM') === opt.id;
                   return (
                     <button
@@ -331,11 +331,11 @@ export function LobbyScreen({
                           : 'bg-slate-950/70 border-slate-800 text-slate-400'
                       } ${isHost ? 'hover:border-slate-600 cursor-pointer' : 'cursor-default opacity-80'}`}
                     >
-                      <div>
-                        <div className="text-xs font-bold">{opt.label}</div>
-                        <div className="text-[11px] opacity-75">{opt.sub}</div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold truncate">{opt.label}</div>
+                        <div className="text-[10px] opacity-75 truncate">{opt.sub}</div>
                       </div>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${opt.badgeClass}`}>
+                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${opt.badgeClass}`}>
                         {opt.badge}
                       </span>
                     </button>
