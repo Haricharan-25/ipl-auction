@@ -3256,6 +3256,8 @@ export function serializeLiveMatch(matchState) {
     phaseEndsAt: matchState.phaseEndsAt ?? null,
     xiLockEndsAt: matchState.xiLockEndsAt ?? null,
     xiLockedTeamIds: matchState.xiLockedTeamIds || [],
+    postTossLocked: matchState.postTossLocked || {},
+    postTossResolved: Boolean(matchState.postTossResolved),
     bowlerPickEndsAt: matchState.bowlerPickEndsAt ?? null,
     drsPromptEndsAt: matchState.drsPromptEndsAt ?? null,
     drsRevealEndsAt: matchState.drsRevealEndsAt ?? null,
@@ -3341,6 +3343,12 @@ export function serializeLiveMatch(matchState) {
         striker.battingHand !== nonStriker.battingHand
     ),
     currentBowler,
+    tactics: matchState.tactics || {
+      battingAggression: 'BALANCED',
+      bowlingIntent: 'CONTAIN',
+      fieldPreset: 'BALANCED_RING'
+    },
+    latestDelivery: matchState.latestDelivery || null,
     lastOver: matchState.lastOver,
     events: matchState.lastOver?.events || [],
     bowlerOverrideEndsAt: matchState.bowlerOverrideEndsAt ?? null,

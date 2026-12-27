@@ -82,12 +82,13 @@ export function PreMatchSequence({
     stage === 'TOSS_DECISION' ||
     isPostTossLock;
 
-  const duration = stage === 'TOSS_FLIP' ? 2.5 : isPostTossLock ? 45 : 10;
+  const duration = stage === 'TOSS_FLIP' ? 2.5 : isPostTossLock ? 40 : 10;
   const endTs = isPostTossLock ? match?.xiLockEndsAt || match?.phaseEndsAt : match?.phaseEndsAt;
   const { secs, pct } = useSyncedCountdown(endTs, duration, clockOffset);
 
   const squad = myTeam?.squad || [];
   const [xiIds, setXiIds] = useState([]);
+  const [bowlingPlan, setBowlingPlan] = useState([]);
   const [captainId, setCaptainId] = useState(null);
   const [impactId, setImpactId] = useState(null);
 
@@ -100,8 +101,13 @@ export function PreMatchSequence({
         ? [...myTeam.playingXI]
         : autoPickOptimalBattingOrder(squad);
     setXiIds(init);
-    const squadMap = new Map(squad.map((p) => [p.id, p]));
-    const xiPlayers = init.map((id) => squadMap.get(id)).filter(Boolean);
+    const sMap = new Map(squad.map((p) => [p.id, p]));
+    const xiPlayers = init.map((id) => sMap.get(id)).filter(Boolean);
+    const initPlan =
+      Array.isArray(myTeam.bowlingPlan) && myTeam.bowlingPlan.length === 20 && myTeam.bowlingPlan.every((id) => init.includes(id))
+        ? [...myTeam.bowlingPlan]
+        : autoPickOptimalBowlingPlan(xiPlayers);
+    setBowlingPlan(initPlan);
     setCaptainId(
       myTeam.captainId && init.includes(myTeam.captainId)
         ? myTeam.captainId
@@ -137,7 +143,10 @@ export function PreMatchSequence({
     : `${winnerTeam?.name} chose to ${String(match.toss?.decision || 'BAT').toLowerCase()} first`;
   const dewShort =
     dewFactor === 'HEAVY' ? 'Heavy Dew' : dewFactor === 'MODERATE' ? 'Moderate Dew' : 'No Dew';
-  const alreadyLocked = Boolean(myTeamId && (match.xiLockedTeamIds || []).includes(myTeamId));
+  const alreadyLocked = Boolean(
+    myTeamId &&
+      (match.postTossLocked?.[myTeamId] === true || (match.xiLockedTeamIds || []).includes(myTeamId))
+  );
 
   const xiSet = new Set(xiIds);
   const osCount = xiIds.filter((id) => squadMap.get(id)?.isOverseas).length;
@@ -173,10 +182,15 @@ export function PreMatchSequence({
   const handleLockXI = () => {
     if (!canLock || alreadyLocked) return;
     const xiPlayers = xiIds.map((id) => squadMap.get(id)).filter(Boolean);
-    const bowlingPlan = autoPickOptimalBowlingPlan(xiPlayers);
+    const hasValidEditedPlan =
+      Array.isArray(bowlingPlan) &&
+      bowlingPlan.length === 20 &&
+      bowlingPlan.every((id) => xiIds.includes(id));
+    const finalPlan = hasValidEditedPlan ? [...bowlingPlan] : autoPickOptimalBowlingPlan(xiPlayers);
     onLockPostTossXI?.({
+      playingXI: xiIds,
       battingOrder: xiIds,
-      bowlingPlan,
+      bowlingPlan: finalPlan,
       captainId,
       impactPlayerId: impactId || null
     });
@@ -383,6 +397,28 @@ export function PreMatchSequence({
             <span className="text-white">{myRoleLabel}</span>
           </div>
 
+          {/* Live Both-Team Lock Status Badges */}
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+            {[match.teamA, match.teamB].filter(Boolean).map((tm) => {
+              const tLocked = Boolean(
+                match.postTossLocked?.[tm.id] || (match.xiLockedTeamIds || []).includes(tm.id)
+              );
+              return (
+                <span
+                  key={tm.id}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border ${
+                    tLocked
+                      ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
+                      : 'bg-amber-500/15 border-amber-400/50 text-amber-200'
+                  }`}
+                >
+                  <span>{tm.name}:</span>
+                  <span>{tLocked ? 'Locked ✓' : 'Editing…'}</span>
+                </span>
+              );
+            })}
+          </div>
+
           {!isPlayingTeam ? (
             <div className="text-center py-4 text-sm text-slate-300 font-semibold">
               Both captains are finalizing their Playing XI &amp; Impact Sub ({secs}s)…
@@ -488,6 +524,60 @@ export function PreMatchSequence({
                       </div>
                     );
                   })}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+                <label className="flex items-center gap-2 text-slate-300 font-semibold">
+                  <span className="text-[10px] uppercase text-amber-300 font-bold">#1 Opener:</span>
+                  <select
+                    value={xiIds[0] || ''}
+                    onChange={(e) => {
+                      const nextId = e.target.value;
+                      setXiIds((cur) => {
+                        const idx = cur.indexOf(nextId);
+                        if (idx <= 0) return cur;
+                        const copy = [...cur];
+                        [copy[0], copy[idx]] = [copy[idx], copy[0]];
+                        return copy;
+                      });
+                    }}
+                    className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white"
+                  >
+                    {xiIds.map((id) => (
+                      <option key={id} value={id}>{squadMap.get(id)?.name || id}</option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="flex items-center gap-2 text-slate-300 font-semibold">
+                  <span className="text-[10px] uppercase text-sky-300 font-bold">Over 1 Bowler:</span>
+                  <select
+                    value={bowlingPlan[0] || ''}
+                    onChange={(e) => {
+                      const nextB = e.target.value;
+                      setBowlingPlan((cur) => {
+                        if (cur.length !== 20) return cur;
+                        const copy = [...cur];
+                        const swapIdx = copy.findIndex((id, i) => i > 0 && id === nextB && copy[1] !== nextB);
+                        if (swapIdx >= 1) {
+                          copy[swapIdx] = copy[0];
+                        }
+                        copy[0] = nextB;
+                        return copy;
+                      });
+                    }}
+                    className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white"
+                  >
+                    {xiIds
+                      .filter((id) => {
+                        const p = squadMap.get(id);
+                        return p && (p.role === 'BOWL' || p.role === 'AR' || (p.ratings?.bowling || 0) >= 50);
+                      })
+                      .map((id) => (
+                        <option key={id} value={id}>{squadMap.get(id)?.name || id}</option>
+                      ))}
+                  </select>
+                </label>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-1">

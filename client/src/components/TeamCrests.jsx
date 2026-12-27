@@ -97,23 +97,56 @@ export function SvgCrest({ crestId = 'crest-1', color = '#F59E0B', className = '
   );
 }
 
-export function TeamLogo({ logo, color = '#F59E0B', size = 'md', className = '' }) {
+export function TeamLogo({ logo, color = '#F59E0B', size = 'md', shortCode = '', className = '' }) {
+  const [imgFailed, setImgFailed] = React.useState(false);
   const sizeClasses = {
-    xs: 'w-6 h-6',
-    sm: 'w-8 h-8',
-    md: 'w-11 h-11',
-    lg: 'w-14 h-14',
-    xl: 'w-16 h-16'
+    xs: 'w-6 h-6 text-xs',
+    sm: 'w-8 h-8 text-sm',
+    md: 'w-11 h-11 text-lg',
+    lg: 'w-14 h-14 text-2xl',
+    xl: 'w-16 h-16 text-3xl'
   };
   const dim = sizeClasses[size] || sizeClasses.md;
 
-  if (logo?.type === 'upload' && logo?.value) {
+  React.useEffect(() => {
+    setImgFailed(false);
+  }, [logo?.value]);
+
+  if (logo?.type === 'upload' && logo?.value && !imgFailed) {
     return (
       <div
         className={`${dim} rounded-xl overflow-hidden shrink-0 border-2 bg-slate-900 flex items-center justify-center ${className}`}
         style={{ borderColor: color }}
       >
-        <img src={logo.value} alt="Team logo" className="w-full h-full object-cover" />
+        <img
+          src={logo.value}
+          alt="Team logo"
+          referrerPolicy="no-referrer"
+          onError={() => setImgFailed(true)}
+          className="w-full h-full object-cover"
+        />
+      </div>
+    );
+  }
+
+  if (logo?.type === 'emoji' && logo?.value) {
+    return (
+      <div
+        className={`${dim} rounded-xl shrink-0 flex items-center justify-center bg-slate-900/90 border-2 select-none ${className}`}
+        style={{ borderColor: `${color}99`, boxShadow: `0 0 18px ${color}26` }}
+      >
+        <span className="leading-none">{logo.value}</span>
+      </div>
+    );
+  }
+
+  if (imgFailed && shortCode) {
+    return (
+      <div
+        className={`${dim} rounded-xl shrink-0 flex items-center justify-center bg-slate-900/95 border-2 font-mono font-extrabold text-white select-none ${className}`}
+        style={{ borderColor: color }}
+      >
+        {String(shortCode).slice(0, 3).toUpperCase()}
       </div>
     );
   }
@@ -123,7 +156,7 @@ export function TeamLogo({ logo, color = '#F59E0B', size = 'md', className = '' 
       className={`${dim} rounded-xl shrink-0 flex items-center justify-center bg-slate-900/90 border ${className}`}
       style={{ borderColor: `${color}55`, boxShadow: `0 0 18px ${color}22` }}
     >
-      <SvgCrest crestId={logo?.value || 'crest-1'} color={color} className="w-3/4 h-3/4" />
+      <SvgCrest crestId={logo?.value && !imgFailed ? logo.value : 'crest-1'} color={color} className="w-3/4 h-3/4" />
     </div>
   );
 }

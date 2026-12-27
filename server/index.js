@@ -1,16 +1,23 @@
+import 'dotenv/config';
 import express from 'express';
 import http from 'http';
 import cors from 'cors';
 import { Server } from 'socket.io';
 import { RoomManager } from './roomManager.js';
+import { franchiseRouter } from './routes/franchises.js';
+import { createTournamentRouter } from './routes/tournaments.js';
+import { createSeasonRouter } from './routes/seasons.js';
+import { supabaseAdmin } from './lib/supabaseAdmin.js';
+import { verifyAndSyncUser } from './middleware/requireAuth.js';
 
-const PORT = Number(process.env.PORT) || 3001;
-const CLIENT_URL = process.env.CLIENT_URL || '*';
+const PORT = Number(process.env.PORT) || 5000;
+const RAW_ORIGINS =
+  process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173';
 
 const allowedOrigins =
-  CLIENT_URL === '*'
+  RAW_ORIGINS === '*'
     ? '*'
-    : CLIENT_URL.split(',')
+    : RAW_ORIGINS.split(',')
         .map((s) => s.trim())
         .filter(Boolean);
 
@@ -18,10 +25,12 @@ const app = express();
 app.use(
   cors({
     origin: allowedOrigins,
-    methods: ['GET', 'POST']
+    methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
   })
 );
 app.use(express.json());
+app.use('/api', franchiseRouter);
 
 app.get('/health', (_req, res) => {
   res.json({
@@ -45,14 +54,93 @@ const io = new Server(server, {
   transports: ['websocket'],
   cors: {
     origin: allowedOrigins,
-    methods: ['GET', 'POST']
+    methods: ['GET', 'POST', 'PATCH'],
+    allowedHeaders: ['Content-Type', 'Authorization']
   },
   maxHttpBufferSize: 1e6 // 1 MB max packet (custom 128x128 Base64 logos are < 50 KB)
 });
 
+// Phase 1: Optional JWT Socket.IO auth handshake (never breaks existing room/reconnect flows)
+io.use(async (socket, next) => {
+  try {
+    const token = socket.handshake.auth?.token;
+    if (token && supabaseAdmin) {
+      const { user } = await verifyAndSyncUser(token);
+      if (user) {
+        socket.data.user = user;
+        const { data: franchise } = await supabaseAdmin
+          .from('franchises')
+          .select('*')
+          .eq('owner_user_id', user.id)
+          .maybeSingle();
+        if (franchise) {
+          socket.data.franchise = franchise;
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[SOCKET AUTH] Non-fatal handshake error:', err?.message);
+  }
+  return next();
+});
+
 const roomManager = new RoomManager(io);
+app.use('/api', createTournamentRouter(io, roomManager));
+app.use('/api', createSeasonRouter(io, roomManager));
+
+const LOBBY_REACTION_EMOJIS = new Set(['🔥', '🏏', '😂', '🏆', '👀', '👏']);
+const lobbyReactionCooldowns = new Map();
 
 io.on('connection', (socket) => {
+  // Phase 2: Friendly Tournament Lobby real-time events (ephemeral, zero DB writes)
+  socket.on('tournament:join_lobby', (payload) => {
+    const tid = String(payload?.tournamentId || '').trim();
+    if (!tid) return;
+    socket.join(`tournament:${tid}`);
+  });
+
+  socket.on('tournament:leave_lobby', (payload) => {
+    const tid = String(payload?.tournamentId || '').trim();
+    if (!tid) return;
+    socket.leave(`tournament:${tid}`);
+  });
+
+  socket.on('tournament:lobby_reaction', (payload, cb) => {
+    const tid = String(payload?.tournamentId || '').trim();
+    if (!tid) return cb?.({ ok: false, error: 'Missing tournamentId.' });
+
+    const now = Date.now();
+    const prev = lobbyReactionCooldowns.get(socket.id) || 0;
+    if (now - prev < 400) {
+      return cb?.({ ok: false, error: 'Too fast!' });
+    }
+    lobbyReactionCooldowns.set(socket.id, now);
+
+    const rawEmoji = String(payload?.emoji || '').trim();
+    const emoji = LOBBY_REACTION_EMOJIS.has(rawEmoji) ? rawEmoji : null;
+    const text = String(payload?.text || '').trim().slice(0, 100);
+    if (!emoji && !text) {
+      return cb?.({ ok: false, error: 'Provide an emoji or message.' });
+    }
+
+    const sender = socket.data?.franchise;
+    const eventPayload = {
+      id: `${now}-${Math.random().toString(36).slice(2, 7)}`,
+      tournamentId: tid,
+      emoji,
+      text,
+      franchiseId: sender?.id || null,
+      franchiseName: sender?.name || socket.data?.user?.display_name || 'Friend',
+      shortCode: sender?.short_code || '',
+      primaryColor: sender?.primary_color || '#F59E0B',
+      presetBadge: sender?.preset_badge || '🦁',
+      logoUrl: sender?.logo_url || null,
+      timestamp: now
+    };
+
+    io.to(`tournament:${tid}`).emit('tournament:lobby_reaction', eventPayload);
+    return cb?.({ ok: true, event: eventPayload });
+  });
   socket.on('create_room', (payload, cb) => {
     const res = roomManager.createRoom(socket, payload);
     if (typeof cb === 'function') cb(res);
@@ -106,6 +194,11 @@ io.on('connection', (socket) => {
   socket.on('place_bid', (payloadOrCb, maybeCb) => {
     const cb = typeof payloadOrCb === 'function' ? payloadOrCb : maybeCb;
     const res = roomManager.placeBid(socket);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('auction:rtm_decision', (payload, cb) => {
+    const res = roomManager.handleRtmDecision(socket, payload || {});
     if (typeof cb === 'function') cb(res);
   });
   socket.on('placeBid', (payloadOrCb, maybeCb) => {
@@ -244,6 +337,11 @@ io.on('connection', (socket) => {
   });
   socket.on('queue_next_batter', (payload, cb) => {
     const res = roomManager.queueNextBatter(socket, payload);
+    if (typeof cb === 'function') cb(res);
+  });
+
+  socket.on('match:set_tactics', (payload, cb) => {
+    const res = roomManager.setMatchTactics(socket, payload || {});
     if (typeof cb === 'function') cb(res);
   });
 

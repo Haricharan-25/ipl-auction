@@ -68,6 +68,20 @@ import {
   serializeTournament,
   buildLeagueResultCompatibility
 } from './engine/tournamentEngine.js';
+import {
+  persistAuctionRosters,
+  persistMatchResult,
+  persistSeasonCompletion
+} from './services/tournamentPersistence.js';
+import {
+  buildDeliveryEventFromSnapshot,
+  normalizeTactics
+} from './engine/deliveryTelemetryAdapter.js';
+import {
+  BATTING_AGGRESSION_OPTIONS,
+  BOWLING_INTENT_OPTIONS,
+  FIELD_PRESET_OPTIONS
+} from './engine/battingStyles.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -168,10 +182,18 @@ export class RoomManager {
       return { type: 'svg', value: logo.value };
     }
     if (
+      logo.type === 'emoji' &&
+      typeof logo.value === 'string' &&
+      logo.value.trim().length > 0 &&
+      logo.value.length <= 16
+    ) {
+      return { type: 'emoji', value: logo.value.trim() };
+    }
+    if (
       logo.type === 'upload' &&
       typeof logo.value === 'string' &&
-      logo.value.startsWith('data:image/') &&
-      logo.value.length <= 75000
+      ((logo.value.startsWith('data:image/') && logo.value.length <= 75000) ||
+        (/^https?:\/\//i.test(logo.value) && logo.value.length <= 500))
     ) {
       return { type: 'upload', value: logo.value };
     }
@@ -750,6 +772,9 @@ export class RoomManager {
     }
     if (room.auction.paused) {
       return { ok: false, error: 'Auction is paused by Host.' };
+    }
+    if (room.auction.rtmDecision) {
+      return { ok: false, error: 'Waiting for Right to Match (RTM) decision.' };
     }
     if (room.auction.lastResult || !room.auction.currentPlayer) {
       return { ok: false, error: 'Wait for the next player.' };
@@ -1517,19 +1542,23 @@ export class RoomManager {
     const teamA = room.teams.find((t) => t.id === teamAId);
     const teamB = room.teams.find((t) => t.id === teamBId);
 
-    const lockedIds = [];
-    if (!teamA || teamA.isBot || !teamA.connected) lockedIds.push(teamAId);
-    if (!teamB || teamB.isBot || !teamB.connected) lockedIds.push(teamBId);
+    // Clean per-match post-toss lock map strictly for the 2 participating teams!
+    const postTossLocked = {
+      [teamAId]: Boolean(!teamA || teamA.isBot),
+      [teamBId]: Boolean(!teamB || teamB.isBot)
+    };
+    const lockedIds = Object.keys(postTossLocked).filter((id) => postTossLocked[id]);
 
     room.liveMatch.status = 'POST_TOSS_XI_LOCK';
+    room.liveMatch.postTossLocked = postTossLocked;
+    room.liveMatch.postTossResolved = false;
     room.liveMatch.xiLockedTeamIds = lockedIds;
-    room.liveMatch.xiLockEndsAt = Date.now() + 45000;
+    room.liveMatch.xiLockEndsAt = Date.now() + 40000;
     room.liveMatch.phaseEndsAt = room.liveMatch.xiLockEndsAt;
     room.lastActivityAt = Date.now();
 
-    // If both are bots/offline, launch immediately
-    if (lockedIds.includes(teamAId) && lockedIds.includes(teamBId)) {
-      this.startInnings1FromXiLock(room);
+    if (postTossLocked[teamAId] && postTossLocked[teamBId]) {
+      this.finalizePostTossAndStartMatch(room);
       return;
     }
 
@@ -1539,30 +1568,57 @@ export class RoomManager {
 
     const entry = this.timers.get(room.code) || {};
     if (entry.xiLockTimeout) clearTimeout(entry.xiLockTimeout);
-    entry.xiLockTimeout = setTimeout(() => {
+    if (room.liveMatch.postTossTimer) clearTimeout(room.liveMatch.postTossTimer);
+
+    const timer = setTimeout(() => {
       entry.xiLockTimeout = null;
+      if (room.liveMatch) room.liveMatch.postTossTimer = null;
       if (!this.rooms.has(room.code) || room.liveMatch?.status !== 'POST_TOSS_XI_LOCK') return;
-      this.startInnings1FromXiLock(room);
-    }, 45000);
-    if (entry.xiLockTimeout.unref) entry.xiLockTimeout.unref();
+      this.finalizePostTossAndStartMatch(room);
+    }, 40000);
+    if (timer.unref) timer.unref();
+    entry.xiLockTimeout = timer;
+    room.liveMatch.postTossTimer = timer;
     this.timers.set(room.code, entry);
   }
 
-  startInnings1FromXiLock(room) {
-    if (!room.liveMatch) return;
+  finalizePostTossAndStartMatch(room) {
+    const match = room?.liveMatch;
+    if (!match || match.postTossResolved) return;
+    match.postTossResolved = true;
+
     const entry = this.timers.get(room.code) || {};
-    if (entry.xiLockTimeout) clearTimeout(entry.xiLockTimeout);
-    entry.xiLockTimeout = null;
+    if (entry.xiLockTimeout) {
+      clearTimeout(entry.xiLockTimeout);
+      entry.xiLockTimeout = null;
+    }
+    if (match.postTossTimer) {
+      clearTimeout(match.postTossTimer);
+      match.postTossTimer = null;
+    }
     this.timers.set(room.code, entry);
 
-    room.liveMatch.xiLockEndsAt = null;
-    room.liveMatch.status = 'LIVE';
+    // Re-commit BOTH teams' latest saved post-toss lineups & 20-over bowling plans
+    // before Innings 1 begins so opening batters and Over 1 bowler always match!
+    const teamAId = match.battingFirstTeam.teamId;
+    const teamBId = match.bowlingFirstTeam.teamId;
+    const teamA = room.teams.find((t) => t.id === teamAId);
+    const teamB = room.teams.find((t) => t.id === teamBId);
+    if (teamA) applyMatchTeamTactics(match, teamA.id, teamA);
+    if (teamB) applyMatchTeamTactics(match, teamB.id, teamB);
+
+    match.xiLockEndsAt = null;
+    match.status = 'LIVE';
     room.lastActivityAt = Date.now();
 
-    const snap = serializeLiveMatch(room.liveMatch);
+    const snap = serializeLiveMatch(match);
     this.io.to(room.code).emit('match_prematch_update', { match: snap });
     this.broadcastRoomState(room);
-    this.scheduleLiveMatchTicker(room, 600);
+    this.scheduleLiveMatchTicker(room, 300);
+  }
+
+  startInnings1FromXiLock(room) {
+    return this.finalizePostTossAndStartMatch(room);
   }
 
   lockPostTossXI(socket, payload = {}) {
@@ -1574,60 +1630,102 @@ export class RoomManager {
       const team = room?.teams.find((t) => t.reconnectToken === token);
       if (room && team) ctx = { room, team };
     }
+    if (!ctx && payload?.roomCode) {
+      const code = String(payload.roomCode).trim().toUpperCase();
+      const room = this.rooms.get(code);
+      const fid = socket?.data?.franchise?.id || payload?.franchiseId || null;
+      const uid = socket?.data?.user?.id || null;
+      const team = room?.teams.find(
+        (t) => (fid && t.franchiseId === fid) || (uid && t.ownerUserId === uid)
+      );
+      if (room && team) ctx = { room, team };
+    }
     if (!ctx) return { ok: false, error: 'Not in a room.' };
     const { room, team } = ctx;
+    const match = room.liveMatch;
 
-    if (!room.liveMatch || room.liveMatch.status !== 'POST_TOSS_XI_LOCK') {
+    if (!match || match.status !== 'POST_TOSS_XI_LOCK' || match.postTossResolved) {
       return { ok: false, error: 'Not in post-toss XI confirmation stage.' };
     }
-    const teamAId = room.liveMatch.battingFirstTeam.teamId;
-    const teamBId = room.liveMatch.bowlingFirstTeam.teamId;
+    const teamAId = match.battingFirstTeam.teamId;
+    const teamBId = match.bowlingFirstTeam.teamId;
     if (team.id !== teamAId && team.id !== teamBId) {
       return { ok: false, error: 'Only playing captains can lock their Playing XI.' };
     }
 
-    // If captain passed updated XI / Captain / Impact Sub, validate & apply before locking
-    if (Array.isArray(payload.battingOrder) && payload.battingOrder.length === 11) {
-      const xiCheck = validatePlayingXI(team.squad, payload.battingOrder);
+    if (!match.postTossLocked) {
+      match.postTossLocked = { [teamAId]: false, [teamBId]: false };
+    }
+    if (match.postTossLocked[team.id]) {
+      return { ok: false, error: 'Your post-toss Playing XI is already locked.' };
+    }
+
+    // Atomically validate & persist latest edited XI, Batting Order, Bowling Plan, Captain, Impact Sub
+    const incomingOrder =
+      Array.isArray(payload.battingOrder) && payload.battingOrder.length > 0
+        ? payload.battingOrder
+        : Array.isArray(payload.playingXI) && payload.playingXI.length > 0
+        ? payload.playingXI
+        : null;
+
+    if (incomingOrder) {
+      const xiCheck = validatePlayingXI(team.squad, incomingOrder);
       if (!xiCheck.ok) return xiCheck;
+
       const squadMap = new Map(team.squad.map((p) => [p.id, p]));
-      const xiPlayers = payload.battingOrder.map((id) => squadMap.get(id)).filter(Boolean);
+      const xiPlayers = incomingOrder.map((id) => squadMap.get(id)).filter(Boolean);
+
       const nextPlan =
         Array.isArray(payload.bowlingPlan) && payload.bowlingPlan.length === 20
           ? payload.bowlingPlan
+          : Array.isArray(team.bowlingPlan) && team.bowlingPlan.length === 20
+          ? team.bowlingPlan
           : pickOptimalBowlingPlan(xiPlayers);
       const bowlCheck = validateBowlingPlan(xiPlayers, nextPlan);
       const safePlan = bowlCheck.ok ? nextPlan : pickOptimalBowlingPlan(xiPlayers);
+
       const nextCap = payload.captainId || pickDefaultCaptainId(xiPlayers);
       const nextImp =
         payload.impactPlayerId !== undefined
           ? payload.impactPlayerId
-          : pickDefaultImpactPlayerId(team.squad, payload.battingOrder);
-      const roleCheck = validateCaptainAndImpact(team.squad, payload.battingOrder, nextCap, nextImp);
+          : payload.impactSubs !== undefined
+          ? payload.impactSubs
+          : pickDefaultImpactPlayerId(team.squad, incomingOrder);
+      const roleCheck = validateCaptainAndImpact(team.squad, incomingOrder, nextCap, nextImp);
       if (!roleCheck.ok) return roleCheck;
 
-      team.playingXI = [...payload.battingOrder];
-      team.battingOrder = [...payload.battingOrder];
+      team.playingXI = [...incomingOrder];
+      team.battingOrder = [...incomingOrder];
       team.bowlingPlan = [...safePlan];
       team.captainId = roleCheck.captainId;
       team.impactPlayerId = roleCheck.impactPlayerId;
-      applyMatchTeamTactics(room.liveMatch, team.id, team);
+      applyMatchTeamTactics(match, team.id, team);
     }
 
-    const lockedSet = new Set(room.liveMatch.xiLockedTeamIds || []);
-    lockedSet.add(team.id);
-    room.liveMatch.xiLockedTeamIds = [...lockedSet];
+    match.postTossLocked[team.id] = true;
+    match.xiLockedTeamIds = Object.keys(match.postTossLocked).filter(
+      (id) => match.postTossLocked[id]
+    );
     room.lastActivityAt = Date.now();
 
-    if (lockedSet.has(teamAId) && lockedSet.has(teamBId)) {
-      this.startInnings1FromXiLock(room);
-      return { ok: true, started: true };
+    const bothLocked =
+      Boolean(match.postTossLocked[teamAId]) &&
+      Boolean(match.postTossLocked[teamBId]);
+
+    if (bothLocked) {
+      this.finalizePostTossAndStartMatch(room);
+      return { ok: true, started: true, lockedTeamIds: match.xiLockedTeamIds };
     }
 
-    const snap = serializeLiveMatch(room.liveMatch);
+    const snap = serializeLiveMatch(match);
     this.io.to(room.code).emit('match_prematch_update', { match: snap });
     this.broadcastRoomState(room);
-    return { ok: true, started: false, lockedTeamIds: room.liveMatch.xiLockedTeamIds };
+    return {
+      ok: true,
+      started: false,
+      lockedTeamIds: match.xiLockedTeamIds,
+      postTossLocked: { ...match.postTossLocked }
+    };
   }
 
   submitTossCall(socket, payload = {}) {
@@ -1701,11 +1799,51 @@ export class RoomManager {
     const emitOverPayload = () => {
       const snap = serializeLiveMatch(room.liveMatch);
       const lastOver = snap.lastOver;
+      const activeTactics = normalizeTactics(
+        room.liveMatch.tactics,
+        Math.max(0, (lastOver?.overNo || 1) - 1)
+      );
+      snap.tactics = activeTactics;
+
+      const ballSnaps = lastOver?.ballSnapshots || [];
+      if (!Number.isFinite(room.liveMatch.deliverySeq)) room.liveMatch.deliverySeq = 0;
+      const runningOverBalls = [];
+      const deliveries = ballSnaps.map((ball, idx) => {
+        room.liveMatch.deliverySeq += 1;
+        const label =
+          ball?.extraType === 'WIDE'
+            ? 'Wd'
+            : ball?.extraType === 'NO_BALL'
+            ? 'Nb'
+            : String(ball?.outcome ?? '0');
+        runningOverBalls.push(label);
+        return buildDeliveryEventFromSnapshot({
+          ball,
+          ballIndex: idx,
+          inningsNo: lastOver?.inningsNo || snap.currentInnings || 1,
+          overNo: lastOver?.overNo || 1,
+          deliverySeq: room.liveMatch.deliverySeq,
+          runningOverBalls: [...runningOverBalls],
+          lastOver,
+          matchState: room.liveMatch,
+          tactics: activeTactics
+        });
+      });
+      if (deliveries.length > 0) {
+        room.liveMatch.latestDelivery = deliveries[deliveries.length - 1];
+        snap.deliverySeq = room.liveMatch.deliverySeq;
+        snap.latestDelivery = room.liveMatch.latestDelivery;
+        for (const ev of deliveries) {
+          this.io.to(room.code).emit('match:delivery', ev);
+        }
+      }
+
       this.io.to(room.code).emit('match_over_update', {
         overSeqId: lastOver?.overSeqId || snap.overSeqId || 0,
         overNumber: lastOver?.overNumber || lastOver?.overNo || 0,
         match: snap,
-        balls: lastOver?.ballSnapshots || [],
+        balls: ballSnaps,
+        deliveries,
         pacing: lastOver?.pacing || snap.pacing
       });
       if (lastOver?.nailBiterAlert) {
@@ -1740,6 +1878,7 @@ export class RoomManager {
           simulateSuperOverInnings(room.liveMatch, 2);
           const result = buildFinalMatchResult(room.liveMatch);
           applyCompletedMatchToTournament(room.tournament, result);
+          this._persistMatchIfLinked(room, result);
           room.leagueResult = buildLeagueResultCompatibility(room.tournament);
           const snap = serializeLiveMatch(room.liveMatch);
           this.io.to(room.code).emit('super_over_update', { match: snap });
@@ -1822,6 +1961,7 @@ export class RoomManager {
       if (room.liveMatch.status === 'FINISHED') {
         const result = buildFinalMatchResult(room.liveMatch);
         applyCompletedMatchToTournament(room.tournament, result);
+        this._persistMatchIfLinked(room, result);
         room.leagueResult = buildLeagueResultCompatibility(room.tournament);
         emitOverPayload();
         this.broadcastRoomState(room);
@@ -1932,6 +2072,33 @@ export class RoomManager {
             if (ePick.bowlerPickTimeout.unref) ePick.bowlerPickTimeout.unref();
             this.timers.set(room.code, ePick);
             return;
+          }
+        }
+
+        // Respect pre-set 20-Over Bowling Plan first (no blocking popup every over!)
+        const innIdxPlan = room.liveMatch.currentInnings === 1 ? 0 : 1;
+        const innPlan = room.liveMatch.innings[innIdxPlan];
+        const plannedBowlerId =
+          innPlan && Array.isArray(innPlan.bowlingPlan)
+            ? innPlan.bowlingPlan[innPlan.oversCompleted]
+            : null;
+        if (!room.liveMatch.queuedNextBowlerId && plannedBowlerId && shouldOfferBowlerPick()) {
+          const eligibleList = getEligibleBowlersForNextOver(room.liveMatch);
+          const plannedEntry = eligibleList.find((b) => b.id === plannedBowlerId);
+          if (plannedEntry) {
+            const setPlanRes = setNextOverBowler(room.liveMatch, plannedBowlerId);
+            if (setPlanRes.ok) {
+              room.liveMatch.bowlerOverrideEndsAt = null;
+              room.liveMatch.wicketOnLastBall = false;
+              this.io.to(room.code).emit('match:planned_bowler', {
+                overNumber: innPlan.oversCompleted + 1,
+                bowlerId: plannedEntry.id,
+                bowlerName: plannedEntry.name,
+                source: 'PLANNED'
+              });
+              runNextOverStep();
+              return;
+            }
           }
         }
 
@@ -2138,6 +2305,7 @@ export class RoomManager {
       finishMatchInstantly(room.liveMatch);
       const result = buildFinalMatchResult(room.liveMatch);
       applyCompletedMatchToTournament(room.tournament, result);
+      this._persistMatchIfLinked(room, result);
       room.leagueResult = buildLeagueResultCompatibility(room.tournament);
     }
 
@@ -2719,6 +2887,9 @@ export class RoomManager {
 
     const teamsById = new Map(room.teams.map((t) => [t.id, t]));
     simulateAllRemainingLeagueFixtures(room.tournament, teamsById);
+    for (const cm of room.tournament.completedMatches || []) {
+      this._persistMatchIfLinked(room, cm);
+    }
     room.leagueResult = buildLeagueResultCompatibility(room.tournament);
     room.lastActivityAt = Date.now();
     this.broadcastRoomState(room);
@@ -2950,47 +3121,92 @@ export class RoomManager {
     if (!forceUnsold && auction.highestBidderId) {
       const winner = room.teams.find((t) => t.id === auction.highestBidderId);
       const soldPrice = auction.currentBid;
-      if (winner) {
-        winner.purse -= soldPrice;
-        winner.squad.push({
-          ...player,
-          soldPrice,
-          boughtInSet: auction.currentSet
-        });
-        if (player.isOverseas) {
-          winner.overseasCount += 1;
+
+      // Phase 3: Backend-Validated Right to Match (RTM) check (all 5 conditions must pass)
+      const rtmMap = auction.rtmEligibleByPlayerId || {};
+      const formerFranchiseId = rtmMap[String(player.id)] || null;
+      if (winner && formerFranchiseId) {
+        const formerTeam = room.teams.find(
+          (t) => t.franchiseId === formerFranchiseId && t.id !== winner.id
+        );
+        const canAfford = formerTeam && formerTeam.purse >= soldPrice;
+        const hasRtm = formerTeam && (Number(formerTeam.rtmRemaining) || 0) > 0;
+        const hasSquadRoom = formerTeam && formerTeam.squad.length < (room.settings.maxSquad || 15);
+        const hasOverseasRoom =
+          formerTeam &&
+          (!player.isOverseas || formerTeam.overseasCount < (room.settings.maxOverseas || MAX_OVERSEAS_SQUAD));
+
+        if (formerTeam && hasRtm && canAfford && hasSquadRoom && hasOverseasRoom) {
+          const rtmEndsAt = Date.now() + 12000;
+          auction.rtmDecision = {
+            player,
+            highestBid: soldPrice,
+            highestBidderTeamId: winner.id,
+            highestBidderFranchiseId: winner.franchiseId || null,
+            highestBidderName: winner.teamName,
+            highestBidderColor: winner.color,
+            highestBidderLogo: winner.logo,
+            eligibleTeamId: formerTeam.id,
+            eligibleFranchiseId: formerTeam.franchiseId,
+            eligibleFranchiseName: formerTeam.teamName,
+            eligibleFranchiseColor: formerTeam.color,
+            eligibleFranchiseLogo: formerTeam.logo,
+            rtmRemaining: formerTeam.rtmRemaining,
+            rtmEndsAt
+          };
+          auction.statusCue = 'RTM DECISION';
+          auction.lotEndsAt = rtmEndsAt;
+
+          this.io.to(room.code).emit('auction:rtm_prompt', {
+            player,
+            highestBid: soldPrice,
+            highestBidder: {
+              id: winner.id,
+              franchiseId: winner.franchiseId || null,
+              name: winner.teamName,
+              color: winner.color,
+              logo: winner.logo
+            },
+            eligibleFranchise: {
+              id: formerTeam.franchiseId,
+              teamId: formerTeam.id,
+              name: formerTeam.teamName,
+              color: formerTeam.color,
+              logo: formerTeam.logo
+            },
+            rtmRemaining: formerTeam.rtmRemaining,
+            rtmEndsAt
+          });
+          this.broadcastRoomState(room);
+
+          const rtmTimeout = setTimeout(() => {
+            if (!this.rooms.has(room.code) || !room.auction.rtmDecision) return;
+            this._finalizeRtmDecision(room, 'DECLINE', { timedOut: true });
+          }, 12000);
+          const entry = this.timers.get(room.code) || {};
+          entry.rtmTimeout = rtmTimeout;
+          this.timers.set(room.code, entry);
+          return;
         }
-        auction.soldCount += 1;
-        auction.statusCue = 'SOLD!';
-        auction.lastResult = {
-          status: 'SOLD',
-          player,
-          teamId: winner.id,
-          teamName: winner.teamName,
-          teamColor: winner.color,
-          amount: soldPrice
-        };
-
-        this.io.to(room.code).emit('player_resolved', {
-          status: 'SOLD',
-          playerName: player.name,
-          teamName: winner.teamName,
-          amount: soldPrice
-        });
       }
-    } else {
-      auction.unsoldPool.push(player);
-      auction.statusCue = 'UNSOLD!';
-      auction.lastResult = {
-        status: 'UNSOLD',
-        player
-      };
 
-      this.io.to(room.code).emit('player_resolved', {
-        status: 'UNSOLD',
-        playerName: player.name
-      });
+      if (winner) {
+        this._awardPlayerToTeam(room, winner, player, soldPrice, 'AUCTION');
+        return;
+      }
     }
+
+    auction.unsoldPool.push(player);
+    auction.statusCue = 'UNSOLD!';
+    auction.lastResult = {
+      status: 'UNSOLD',
+      player
+    };
+
+    this.io.to(room.code).emit('player_resolved', {
+      status: 'UNSOLD',
+      playerName: player.name
+    });
 
     this.broadcastRoomState(room);
 
@@ -3003,6 +3219,142 @@ export class RoomManager {
     const entry = this.timers.get(room.code) || {};
     entry.revealTimeout = revealTimeout;
     this.timers.set(room.code, entry);
+  }
+
+  _awardPlayerToTeam(room, winner, player, soldPrice, acquiredVia = 'AUCTION', revealMs = REVEAL_DURATION_MS) {
+    const auction = room.auction;
+    winner.purse -= soldPrice;
+    winner.squad.push({
+      ...player,
+      soldPrice,
+      acquiredVia,
+      boughtInSet: acquiredVia === 'RTM' ? 'RTM Match' : auction.currentSet
+    });
+    if (player.isOverseas) {
+      winner.overseasCount += 1;
+    }
+    auction.soldCount += 1;
+    auction.rtmDecision = null;
+    auction.statusCue = acquiredVia === 'RTM' ? 'RTM MATCHED!' : 'SOLD!';
+    auction.lastResult = {
+      status: 'SOLD',
+      acquiredVia,
+      player,
+      teamId: winner.id,
+      teamName: winner.teamName,
+      teamColor: winner.color,
+      amount: soldPrice
+    };
+
+    this.io.to(room.code).emit('player_resolved', {
+      status: 'SOLD',
+      acquiredVia,
+      playerName: player.name,
+      teamName: winner.teamName,
+      amount: soldPrice
+    });
+
+    this.broadcastRoomState(room);
+
+    const revealTimeout = setTimeout(() => {
+      if (this.rooms.has(room.code)) {
+        this.advanceToNextPlayer(room);
+      }
+    }, revealMs);
+
+    const entry = this.timers.get(room.code) || {};
+    entry.revealTimeout = revealTimeout;
+    this.timers.set(room.code, entry);
+  }
+
+  _finalizeRtmDecision(room, action, { timedOut = false } = {}) {
+    const auction = room.auction;
+    const rtm = auction.rtmDecision;
+    if (!rtm) return { ok: false, error: 'No active RTM decision.' };
+
+    const entry = this.timers.get(room.code) || {};
+    if (entry.rtmTimeout) {
+      clearTimeout(entry.rtmTimeout);
+      entry.rtmTimeout = null;
+      this.timers.set(room.code, entry);
+    }
+
+    const player = rtm.player;
+    const price = rtm.highestBid;
+    const eligibleTeam = room.teams.find((t) => t.id === rtm.eligibleTeamId);
+    const highestBidder = room.teams.find((t) => t.id === rtm.highestBidderTeamId);
+
+    const canMatch =
+      action === 'MATCH' &&
+      eligibleTeam &&
+      (Number(eligibleTeam.rtmRemaining) || 0) > 0 &&
+      eligibleTeam.purse >= price &&
+      eligibleTeam.squad.length < (room.settings.maxSquad || 15) &&
+      (!player.isOverseas || eligibleTeam.overseasCount < (room.settings.maxOverseas || MAX_OVERSEAS_SQUAD));
+
+    if (canMatch) {
+      eligibleTeam.rtmRemaining = Math.max(0, (Number(eligibleTeam.rtmRemaining) || 0) - 1);
+      // Remove RTM eligibility so player cannot be RTM-ed twice
+      if (auction.rtmEligibleByPlayerId) delete auction.rtmEligibleByPlayerId[String(player.id)];
+
+      this.io.to(room.code).emit('auction:rtm_resolved', {
+        matched: true,
+        timedOut: false,
+        player,
+        price,
+        winnerTeamId: eligibleTeam.id,
+        winnerFranchiseId: eligibleTeam.franchiseId || null,
+        winnerName: eligibleTeam.teamName,
+        winnerColor: eligibleTeam.color,
+        rtmRemaining: eligibleTeam.rtmRemaining
+      });
+      this._awardPlayerToTeam(room, eligibleTeam, player, price, 'RTM', 2500);
+      return { ok: true, matched: true, rtmRemaining: eligibleTeam.rtmRemaining };
+    }
+
+    // Decline or timeout or failed re-check -> original highest bidder wins
+    if (highestBidder) {
+      this.io.to(room.code).emit('auction:rtm_resolved', {
+        matched: false,
+        timedOut,
+        player,
+        price,
+        winnerTeamId: highestBidder.id,
+        winnerFranchiseId: highestBidder.franchiseId || null,
+        winnerName: highestBidder.teamName,
+        winnerColor: highestBidder.color
+      });
+      this._awardPlayerToTeam(room, highestBidder, player, price, 'AUCTION', 2500);
+      return { ok: true, matched: false };
+    }
+
+    auction.rtmDecision = null;
+    this.advanceToNextPlayer(room);
+    return { ok: true, matched: false };
+  }
+
+  handleRtmDecision(socket, payload = {}) {
+    const ctx = this.getSessionContext(socket);
+    if (!ctx) return { ok: false, error: 'Not in a room.' };
+    const { room, team } = ctx;
+    const rtm = room.auction?.rtmDecision;
+    if (!rtm) return { ok: false, error: 'No active RTM decision.' };
+
+    const authFranchiseId = socket.data?.franchise?.id || null;
+    const ownsEligible =
+      (authFranchiseId && authFranchiseId === rtm.eligibleFranchiseId) ||
+      team.id === rtm.eligibleTeamId;
+
+    if (!ownsEligible) {
+      return { ok: false, error: `Only ${rtm.eligibleFranchiseName} can make this RTM decision.` };
+    }
+
+    const action = String(payload.action || '').trim().toUpperCase();
+    if (action !== 'MATCH' && action !== 'DECLINE') {
+      return { ok: false, error: 'Action must be MATCH or DECLINE.' };
+    }
+
+    return this._finalizeRtmDecision(room, action, { timedOut: false });
   }
 
   scheduleBotEvaluations(room) {
@@ -3100,6 +3452,14 @@ export class RoomManager {
     room.auction.lastResult = null;
     room.lastActivityAt = Date.now();
 
+    // Phase 2: Persist completed auction squads into Supabase `season_rosters`
+    if (room.tournamentMeta?.seasonId) {
+      persistAuctionRosters({
+        seasonId: room.tournamentMeta.seasonId,
+        teams: room.teams
+      }).catch((err) => console.warn('[TOURNAMENT DB] roster hook error:', err?.message));
+    }
+
     if (room.settings.enableTrading !== false) {
       this.enterTradeWindow(room);
     } else {
@@ -3184,6 +3544,7 @@ export class RoomManager {
     if (entry.bowlerPickTimeout) clearTimeout(entry.bowlerPickTimeout);
     if (entry.xiLockTimeout) clearTimeout(entry.xiLockTimeout);
     if (entry.timeoutTimeout) clearTimeout(entry.timeoutTimeout);
+    if (entry.rtmTimeout) clearTimeout(entry.rtmTimeout);
     this.timers.delete(roomCode);
   }
 
@@ -3266,6 +3627,7 @@ export class RoomManager {
         paused: room.auction.paused,
         statusCue: room.auction.statusCue,
         lastResult: room.auction.lastResult,
+        rtmDecision: room.auction.rtmDecision || null,
         isAccelerated: room.auction.isAccelerated,
         upcomingPlayers: room.auction.deck
           .slice(room.auction.currentIndex + 1, room.auction.currentIndex + 5)
@@ -3284,6 +3646,15 @@ export class RoomManager {
       tradeHistory: room.tradeHistory || [],
       timerSpeed: room.auction.timerSpeed || 1,
       banterFeed: room.banterFeed || [],
+      tournamentMeta: room.tournamentMeta
+        ? {
+            tournamentId: room.tournamentMeta.tournamentId,
+            tournamentName: room.tournamentMeta.tournamentName,
+            seasonId: room.tournamentMeta.seasonId,
+            seasonNumber: room.tournamentMeta.seasonNumber,
+            inviteCode: room.tournamentMeta.inviteCode
+          }
+        : null,
       tournament: serializeTournament(room.tournament, room.liveMatch),
       leagueResult: room.leagueResult,
       serverTime: Date.now()
@@ -3292,6 +3663,419 @@ export class RoomManager {
 
   broadcastRoomState(room) {
     this.io.to(room.code).emit('room_state', this.serializeRoom(room));
+  }
+
+  setMatchTactics(socket, payload = {}) {
+    const ctx = this.getSessionContext(socket);
+    if (!ctx) return { ok: false, error: 'Not in a room.' };
+    const { room, team } = ctx;
+    const match = room.liveMatch;
+    if (!match || match.status === 'FINISHED') {
+      return { ok: false, error: 'No active match.' };
+    }
+
+    const innIdx = match.currentInnings === 2 ? 1 : 0;
+    const inn = match.innings?.[innIdx];
+    if (!inn) return { ok: false, error: 'Innings not initialized.' };
+
+    if (!match.tactics) {
+      match.tactics = normalizeTactics({}, inn.oversCompleted || 0);
+    }
+
+    const isBattingCaptain = team.id === inn.battingTeamId;
+    const isBowlingCaptain = team.id === inn.bowlingTeamId;
+    if (!isBattingCaptain && !isBowlingCaptain) {
+      return { ok: false, error: 'Only an active team captain can change match tactics.' };
+    }
+
+    let changed = false;
+    if (isBattingCaptain && payload.battingAggression !== undefined) {
+      const val = String(payload.battingAggression).toUpperCase();
+      if (!BATTING_AGGRESSION_OPTIONS.includes(val)) {
+        return { ok: false, error: 'Invalid battingAggression value.' };
+      }
+      match.tactics.battingAggression = val;
+      changed = true;
+    }
+
+    if (isBowlingCaptain && payload.bowlingIntent !== undefined) {
+      const val = String(payload.bowlingIntent).toUpperCase();
+      if (!BOWLING_INTENT_OPTIONS.includes(val)) {
+        return { ok: false, error: 'Invalid bowlingIntent value.' };
+      }
+      match.tactics.bowlingIntent = val;
+      changed = true;
+    }
+
+    if (isBowlingCaptain && payload.fieldPreset !== undefined) {
+      const val = String(payload.fieldPreset).toUpperCase();
+      if (!FIELD_PRESET_OPTIONS.includes(val)) {
+        return { ok: false, error: 'Invalid fieldPreset value.' };
+      }
+      match.tactics.fieldPreset = val;
+      changed = true;
+    }
+
+    if (!changed) {
+      return { ok: false, error: 'No permitted tactical change provided for your role.' };
+    }
+
+    room.lastActivityAt = Date.now();
+    this.io.to(room.code).emit('match:tactics_update', {
+      fixtureId: match.fixtureId,
+      tactics: { ...match.tactics }
+    });
+    return { ok: true, tactics: { ...match.tactics } };
+  }
+
+  getRoomByCode(roomCode) {
+    const code = String(roomCode || '').trim().toUpperCase();
+    return this.rooms.get(code) || null;
+  }
+
+  createTournamentAuctionRoom({
+    tournament,
+    season,
+    franchises,
+    hostUserId,
+    retainedSquadsByFranchiseId = {},
+    purseOverridesByFranchiseId = {},
+    excludedPlayerIds = [],
+    rtmEligibleByPlayerId = {},
+    rtmLimitPerTeam = null
+  }) {
+    const roomCode = String(tournament.invite_code || '').trim().toUpperCase();
+    const existing = this.rooms.get(roomCode);
+    if (existing && existing.tournamentMeta?.seasonId === season.id) {
+      return existing;
+    }
+
+    const s = tournament.settings_json || {};
+    const defaultPurseLimit = Number(s.purse) || 10000;
+    const maxSquad = Number(s.maxSquadSize) || 15;
+    const isFull = maxSquad >= 20 || s.squadMode === 'full';
+    const minSquad = isFull ? 18 : 11;
+    const maxOverseas = Number(s.maxOverseas) || MAX_OVERSEAS_SQUAD;
+    const playerOrder = s.playerOrder === 'classic' ? 'classic' : isFull ? 'classic' : 'random';
+    const resolvedRtmLimit =
+      rtmLimitPerTeam !== null && Number.isFinite(Number(rtmLimitPerTeam))
+        ? Math.max(0, Number(rtmLimitPerTeam))
+        : Math.max(0, Number(season.rtm_limit_per_team ?? s.rtmLimit ?? 2));
+
+    const teams = franchises.map((f, idx) => {
+      const fid = f.id || f.franchise_id;
+      const teamId = this.generateId('team');
+      const reconnectToken = this.generateToken();
+      const logo = f.logo_url
+        ? { type: 'upload', value: f.logo_url }
+        : f.preset_badge
+        ? { type: 'emoji', value: f.preset_badge }
+        : { type: 'svg', value: `crest-${(idx % 8) + 1}` };
+      const preloadedSquad = Array.isArray(retainedSquadsByFranchiseId[fid])
+        ? retainedSquadsByFranchiseId[fid]
+        : [];
+      const preloadedOverseas = preloadedSquad.filter((p) => p.isOverseas).length;
+      const startingPurse =
+        purseOverridesByFranchiseId[fid] !== undefined
+          ? Number(purseOverridesByFranchiseId[fid])
+          : defaultPurseLimit;
+
+      return {
+        id: teamId,
+        reconnectToken,
+        socketId: null,
+        connected: false,
+        isBot: false,
+        franchiseId: fid,
+        ownerUserId: f.owner_user_id,
+        shortCode: f.short_code || '',
+        teamName: this.sanitizeTeamName(f.name, `Franchise ${idx + 1}`),
+        color: this.sanitizeColor(f.primary_color, TEAM_COLORS[idx % TEAM_COLORS.length]),
+        logo: this.sanitizeLogo(logo, `crest-${(idx % 8) + 1}`),
+        purse: startingPurse,
+        rtmRemaining: resolvedRtmLimit,
+        squad: preloadedSquad,
+        overseasCount: preloadedOverseas,
+        tradesUsed: 0,
+        playingXI: [],
+        battingOrder: [],
+        bowlingPlan: [],
+        captainId: null,
+        impactPlayerId: null,
+        xiLocked: false
+      };
+    });
+
+    const hostTeam = teams.find((t) => t.ownerUserId === hostUserId) || teams[0];
+
+    const room = {
+      code: roomCode,
+      hostId: hostTeam.id,
+      hostToken: hostTeam.reconnectToken,
+      hostSocketId: null,
+      phase: ROOM_PHASES.LOBBY,
+      settings: {
+        purseLimit: defaultPurseLimit,
+        squadMode: isFull ? 'full' : 'quick',
+        minSquad,
+        maxSquad,
+        maxOverseas,
+        playerOrder,
+        enableTrading: s.enableTrading !== undefined ? Boolean(s.enableTrading) : false,
+        pitchType: PITCH_TYPES.includes(s.pitchType) ? s.pitchType : 'RANDOM'
+      },
+      tournamentMeta: {
+        tournamentId: tournament.id,
+        tournamentName: tournament.name,
+        seasonId: season.id,
+        seasonNumber: season.season_number || 1,
+        inviteCode: roomCode,
+        persistedMatchKeys: new Set(),
+        completionPersisted: false
+      },
+      teams,
+      auction: this.createEmptyAuctionState(),
+      banterFeed: [],
+      pendingTrades: [],
+      tradeHistory: [],
+      tradeTimer: TRADE_WINDOW_SECONDS,
+      playingXiTimer: PLAYING_XI_TIMER_SECONDS,
+      tournament: null,
+      liveMatch: null,
+      leagueResult: null,
+      allHumansDisconnectedAt: null,
+      createdAt: Date.now(),
+      lastActivityAt: Date.now()
+    };
+
+    this.rooms.set(roomCode, room);
+
+    const excludedSet = new Set((excludedPlayerIds || []).map(String));
+    const filteredPool = excludedSet.size > 0
+      ? ALL_PLAYERS.filter((p) => !excludedSet.has(String(p.id)))
+      : ALL_PLAYERS;
+
+    const { deck, reservePool, playerOrder: resolvedOrder, isTopStarsPool } = buildAuctionDeck(
+      filteredPool,
+      room.settings,
+      room.teams.length
+    );
+
+    room.phase = ROOM_PHASES.AUCTION;
+    room.auction = {
+      deck,
+      reservePool,
+      playerOrder: resolvedOrder,
+      isTopStarsPool,
+      currentIndex: -1,
+      currentSet: isTopStarsPool ? 'Quick Auction: Top Stars' : AUCTION_SETS[0],
+      currentPlayer: null,
+      unsoldPool: [],
+      soldCount: 0,
+      currentBid: 0,
+      highestBidderId: null,
+      highestBidderName: null,
+      highestBidderColor: null,
+      bidHistory: [],
+      passedTeams: new Set(),
+      rtmEligibleByPlayerId: { ...(rtmEligibleByPlayerId || {}) },
+      rtmDecision: null,
+      timer: INITIAL_TIMER_MAIN,
+      maxTimer: INITIAL_TIMER_MAIN,
+      lotEndsAt: null,
+      timerSpeed: 1,
+      paused: false,
+      statusCue: '',
+      lastResult: null,
+      isAccelerated: false
+    };
+
+    this.advanceToNextPlayer(room);
+    return room;
+  }
+
+  createCarryForwardLeagueRoom({ tournament, season, franchises, clonedRosters = [], hostUserId }) {
+    const roomCode = String(tournament.invite_code || '').trim().toUpperCase();
+    this.clearRoomTimers(roomCode);
+
+    const s = tournament.settings_json || {};
+    const defaultPurseLimit = Number(s.purse) || 10000;
+    const maxSquad = Number(s.maxSquadSize) || 15;
+    const isFull = maxSquad >= 20 || s.squadMode === 'full';
+    const minSquad = isFull ? 18 : 11;
+    const maxOverseas = Number(s.maxOverseas) || MAX_OVERSEAS_SQUAD;
+    const playersById = new Map(ALL_PLAYERS.map((p) => [String(p.id), p]));
+
+    const teams = franchises.map((f, idx) => {
+      const fid = f.id || f.franchise_id;
+      const teamId = this.generateId('team');
+      const reconnectToken = this.generateToken();
+      const logo = f.logo_url
+        ? { type: 'upload', value: f.logo_url }
+        : f.preset_badge
+        ? { type: 'emoji', value: f.preset_badge }
+        : { type: 'svg', value: `crest-${(idx % 8) + 1}` };
+
+      const fRows = clonedRosters.filter((r) => r.franchise_id === fid);
+      const squad = fRows.map((r) => {
+        const base = playersById.get(String(r.player_id));
+        return {
+          ...(base || {
+            id: String(r.player_id),
+            name: r.player_name || 'Player',
+            role: 'BAT',
+            country: 'India',
+            isOverseas: false,
+            basePrice: 20,
+            ratings: { batting: 75, bowling: 30, overall: 75 },
+            preferredPosition: 'MIDDLE',
+            bowlingPhase: null,
+            battingHand: 'RHB',
+            personality: 'COOL',
+            bowlingType: null
+          }),
+          soldPrice: Number(r.price) || 20,
+          acquiredVia: r.acquired_via || 'CARRY_FORWARD',
+          boughtInSet: 'Carry Forward'
+        };
+      });
+
+      const overseasCount = squad.filter((p) => p.isOverseas).length;
+      const order = pickOptimalPlayingXI(squad);
+      const squadMap = new Map(squad.map((p) => [p.id, p]));
+      const xi = order.map((id) => squadMap.get(id)).filter(Boolean);
+      const bowlingPlan = pickOptimalBowlingPlan(xi);
+      const captainId = pickDefaultCaptainId(xi);
+      const impactPlayerId = pickDefaultImpactPlayerId(squad, order);
+
+      return {
+        id: teamId,
+        reconnectToken,
+        socketId: null,
+        connected: false,
+        isBot: false,
+        franchiseId: fid,
+        ownerUserId: f.owner_user_id,
+        shortCode: f.short_code || '',
+        teamName: this.sanitizeTeamName(f.name, `Franchise ${idx + 1}`),
+        color: this.sanitizeColor(f.primary_color, TEAM_COLORS[idx % TEAM_COLORS.length]),
+        logo: this.sanitizeLogo(logo, `crest-${(idx % 8) + 1}`),
+        purse: defaultPurseLimit,
+        rtmRemaining: 0,
+        squad,
+        overseasCount,
+        tradesUsed: 0,
+        playingXI: order,
+        battingOrder: order,
+        bowlingPlan,
+        captainId,
+        impactPlayerId,
+        xiLocked: true
+      };
+    });
+
+    const hostTeam = teams.find((t) => t.ownerUserId === hostUserId) || teams[0];
+    const pitchType = PITCH_TYPES.includes(s.pitchType) ? s.pitchType : 'RANDOM';
+    const tournamentState = createTournamentState(teams, pitchType);
+
+    const room = {
+      code: roomCode,
+      hostId: hostTeam.id,
+      hostToken: hostTeam.reconnectToken,
+      hostSocketId: null,
+      phase: ROOM_PHASES.SIMULATION,
+      settings: {
+        purseLimit: defaultPurseLimit,
+        squadMode: isFull ? 'full' : 'quick',
+        minSquad,
+        maxSquad,
+        maxOverseas,
+        playerOrder: isFull ? 'classic' : 'random',
+        enableTrading: false,
+        pitchType
+      },
+      tournamentMeta: {
+        tournamentId: tournament.id,
+        tournamentName: tournament.name,
+        seasonId: season.id,
+        seasonNumber: season.season_number || 1,
+        inviteCode: roomCode,
+        persistedMatchKeys: new Set(),
+        completionPersisted: false
+      },
+      teams,
+      auction: this.createEmptyAuctionState(),
+      banterFeed: [],
+      pendingTrades: [],
+      tradeHistory: [],
+      tradeTimer: TRADE_WINDOW_SECONDS,
+      playingXiTimer: PLAYING_XI_TIMER_SECONDS,
+      tournament: tournamentState,
+      liveMatch: null,
+      leagueResult: buildLeagueResultCompatibility(tournamentState),
+      allHumansDisconnectedAt: null,
+      createdAt: Date.now(),
+      lastActivityAt: Date.now()
+    };
+
+    this.rooms.set(roomCode, room);
+    return room;
+  }
+
+  getSeatForUser(roomCode, userId, franchiseId = null) {
+    const room = this.getRoomByCode(roomCode);
+    if (!room) return null;
+    const team = room.teams.find(
+      (t) =>
+        (userId && t.ownerUserId === userId) ||
+        (franchiseId && t.franchiseId === franchiseId)
+    );
+    if (!team) return null;
+    return {
+      roomCode: room.code,
+      teamId: team.id,
+      reconnectToken: team.reconnectToken,
+      state: this.serializeRoom(room)
+    };
+  }
+
+  _persistMatchIfLinked(room, result) {
+    const meta = room?.tournamentMeta;
+    if (!meta?.seasonId || !result) return;
+    const matchKey = String(result.fixtureId || result.matchNo || `${result.teamA?.id}-${result.teamB?.id}-${result.stage}`);
+    if (meta.persistedMatchKeys.has(matchKey)) return;
+    meta.persistedMatchKeys.add(matchKey);
+
+    const teamsById = new Map(room.teams.map((t) => [t.id, t]));
+    persistMatchResult({
+      seasonId: meta.seasonId,
+      result,
+      teamsById
+    })
+      .then(() => {
+        this.io.to(`tournament:${meta.tournamentId}`).emit('tournament:match_recorded', {
+          tournamentId: meta.tournamentId,
+          seasonId: meta.seasonId,
+          matchKey
+        });
+      })
+      .catch((err) => console.warn('[TOURNAMENT DB] match hook error:', err?.message));
+
+    if (room.tournament?.stage === 'COMPLETED' && !meta.completionPersisted) {
+      meta.completionPersisted = true;
+      const champTeam = teamsById.get(room.tournament.champion?.id);
+      const runnerTeam = teamsById.get(room.tournament.runnerUp?.id);
+      if (champTeam?.franchiseId) {
+        persistSeasonCompletion({
+          tournamentId: meta.tournamentId,
+          seasonId: meta.seasonId,
+          seasonNumber: meta.seasonNumber,
+          tournamentName: meta.tournamentName,
+          championFranchiseId: champTeam.franchiseId,
+          runnerUpFranchiseId: runnerTeam?.franchiseId || null
+        }).catch((err) => console.warn('[TOURNAMENT DB] completion hook error:', err?.message));
+      }
+    }
   }
 
   cleanupOldRooms() {

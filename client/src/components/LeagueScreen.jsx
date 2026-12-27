@@ -25,6 +25,7 @@ import { TeamLogo } from './TeamCrests';
 import { SquadDrawer } from './SquadDrawer';
 import { PlayerAvatar } from './PlayerAvatar';
 import { LiveMatchBroadcast } from './LiveMatchBroadcast';
+import { MatchErrorBoundary } from './MatchErrorBoundary';
 import { announcerVoice } from '../utils/announcerVoice';
 import { formatLakhs, PITCH_META } from '../utils/formatters';
 
@@ -41,6 +42,11 @@ export function LeagueScreen({
   signatureBanner = null,
   myQueuedNextBowlerId = null,
   myQueuedNextBatterId = null,
+  matchTactics = null,
+  latestDelivery = null,
+  deliveryBatch = null,
+  plannedBowlerNotice = null,
+  onSetMatchTactics,
   onWatchNextMatch,
   onCycleMatchSpeed,
   onToggleMatchPause,
@@ -181,34 +187,41 @@ export function LeagueScreen({
 
       {/* Live Match Broadcast View (if active) */}
       {liveMatch ? (
-        <LiveMatchBroadcast
-          match={liveMatch}
-          myTeamId={myTeamId}
-          myTeam={room.teams.find((t) => t.id === myTeamId) || null}
-          isHost={isHost}
-          clockOffset={clockOffset}
-          liveReveal={liveReveal}
-          nailBiterAlert={nailBiterAlert}
-          signatureBanner={signatureBanner}
-          myQueuedNextBowlerId={myQueuedNextBowlerId}
-          myQueuedNextBatterId={myQueuedNextBatterId}
-          onCycleSpeed={onCycleMatchSpeed}
-          onTogglePause={onToggleMatchPause}
-          onEndMatch={onEndMatch}
-          onCloseMatch={onCloseLiveMatch}
-          onSelectNextBowler={onSelectNextBowler}
-          onQueueNextBowler={onQueueNextBowler}
-          onQueueNextBatter={onQueueNextBatter}
-          onTriggerLiveImpactSub={onTriggerLiveImpactSub}
-          onLockPostTossXI={onLockPostTossXI}
-          onCallStrategicTimeout={onCallStrategicTimeout}
-          onStrategicTimeoutReady={onStrategicTimeoutReady}
-          onSubmitDrsDecision={onSubmitDrsDecision}
-          onRematchWithVenue={onRematchWithVenue}
-          onSubmitTossCall={onSubmitTossCall}
-          onSubmitTossDecision={onSubmitTossDecision}
-          onRequestBallChange={onRequestBallChange}
-        />
+        <MatchErrorBoundary onRecover={() => window.location.reload()}>
+          <LiveMatchBroadcast
+            match={liveMatch}
+            myTeamId={myTeamId}
+            myTeam={room.teams.find((t) => t.id === myTeamId) || null}
+            isHost={isHost}
+            clockOffset={clockOffset}
+            liveReveal={liveReveal}
+            nailBiterAlert={nailBiterAlert}
+            signatureBanner={signatureBanner}
+            myQueuedNextBowlerId={myQueuedNextBowlerId}
+            myQueuedNextBatterId={myQueuedNextBatterId}
+            matchTactics={matchTactics}
+            latestDelivery={latestDelivery}
+            deliveryBatch={deliveryBatch}
+            plannedBowlerNotice={plannedBowlerNotice}
+            onSetMatchTactics={onSetMatchTactics}
+            onCycleSpeed={onCycleMatchSpeed}
+            onTogglePause={onToggleMatchPause}
+            onEndMatch={onEndMatch}
+            onCloseMatch={onCloseLiveMatch}
+            onSelectNextBowler={onSelectNextBowler}
+            onQueueNextBowler={onQueueNextBowler}
+            onQueueNextBatter={onQueueNextBatter}
+            onTriggerLiveImpactSub={onTriggerLiveImpactSub}
+            onLockPostTossXI={onLockPostTossXI}
+            onCallStrategicTimeout={onCallStrategicTimeout}
+            onStrategicTimeoutReady={onStrategicTimeoutReady}
+            onSubmitDrsDecision={onSubmitDrsDecision}
+            onRematchWithVenue={onRematchWithVenue}
+            onSubmitTossCall={onSubmitTossCall}
+            onSubmitTossDecision={onSubmitTossDecision}
+            onRequestBallChange={onRequestBallChange}
+          />
+        </MatchErrorBoundary>
       ) : (
         <>
           {/* Grand Final Champion Banner */}

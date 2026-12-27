@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Target } from 'lucide-react';
 
-export function WagonWheel({ shots = [], currentStrikerId = null, title = 'Wagon Wheel' }) {
+function WagonWheelInner({ shots = [], currentStrikerId = null, title = 'Wagon Wheel' }) {
   const [filter, setFilter] = useState('INNINGS'); // 'INNINGS' | 'STRIKER' | batterId
 
   const batters = useMemo(() => {
@@ -26,12 +26,14 @@ export function WagonWheel({ shots = [], currentStrikerId = null, title = 'Wagon
     let singles = 0;
     let fours = 0;
     let sixes = 0;
+    let wickets = 0;
     for (const s of activeShots) {
-      if (s.outcome === '6' || s.runs === 6) sixes += 1;
+      if (s.isWicket || s.outcome === 'W') wickets += 1;
+      else if (s.outcome === '6' || s.runs === 6) sixes += 1;
       else if (s.outcome === '4' || s.runs === 4) fours += 1;
       else singles += 1;
     }
-    return { singles, fours, sixes };
+    return { singles, fours, sixes, wickets };
   }, [activeShots]);
 
   const cx = 120;
@@ -76,18 +78,21 @@ export function WagonWheel({ shots = [], currentStrikerId = null, title = 'Wagon
           <text x="210" y={cy + 3} textAnchor="end" fill="rgba(255,255,255,0.45)" fontSize="8" fontWeight="bold">OFF</text>
           <text x="30" y={cy + 3} textAnchor="start" fill="rgba(255,255,255,0.45)" fontSize="8" fontWeight="bold">LEG</text>
 
-          {/* Animated Shot Lines */}
-          {activeShots.map((s) => {
-            const rad = (((Number(s.shotAngle) || 0) - 90) * Math.PI) / 180;
-            const dist = Math.min(1.04, Math.max(0.28, Number(s.shotDistance) || 0.5));
+          {/* Animated Shot Lines (supports both DeliveryEvent wagonWheelPoint & legacy shots) */}
+          {activeShots.map((s, idx) => {
+            const angle = Number(s.angleDeg ?? s.shotAngle) || 0;
+            const rawDist = Number(s.distanceNorm ?? s.shotDistance) || 0.5;
+            const rad = ((angle - 90) * Math.PI) / 180;
+            const dist = Math.min(1.06, Math.max(0.14, rawDist));
             const x2 = cx + Math.cos(rad) * maxR * dist;
             const y2 = cy + Math.sin(rad) * maxR * dist;
-            const isSix = s.outcome === '6' || s.runs === 6;
-            const isFour = s.outcome === '4' || s.runs === 4;
-            const color = isSix ? '#fbbf24' : isFour ? '#38bdf8' : '#34d399';
-            const strokeW = isSix ? 2.6 : isFour ? 2.0 : 1.3;
+            const isWicket = Boolean(s.isWicket) || s.outcome === 'W';
+            const isSix = !isWicket && (s.outcome === '6' || s.runs === 6);
+            const isFour = !isWicket && (s.outcome === '4' || s.runs === 4);
+            const color = isWicket ? '#ef4444' : isSix ? '#fbbf24' : isFour ? '#38bdf8' : '#e2e8f0';
+            const strokeW = isWicket ? 1.8 : isSix ? 2.6 : isFour ? 2.1 : 1.3;
             return (
-              <g key={s.id || `${s.overBall}-${s.shotAngle}`}>
+              <g key={s.id || s.deliveryId || `${s.overBall}-${angle}-${idx}`}>
                 <line
                   x1={cx}
                   y1={cy}
@@ -96,11 +101,17 @@ export function WagonWheel({ shots = [], currentStrikerId = null, title = 'Wagon
                   stroke={color}
                   strokeWidth={strokeW}
                   strokeLinecap="round"
-                  opacity={isSix ? 0.96 : isFour ? 0.88 : 0.65}
+                  strokeDasharray={isWicket ? '3 2' : undefined}
+                  opacity={isWicket ? 0.9 : isSix ? 0.96 : isFour ? 0.88 : 0.6}
                 />
-                {(isSix || isFour) && (
-                  <circle cx={x2} cy={y2} r={isSix ? 3.2 : 2.3} fill={isSix ? '#ef4444' : '#38bdf8'} />
-                )}
+                {isWicket ? (
+                  <g stroke="#ef4444" strokeWidth="2.2" strokeLinecap="round">
+                    <line x1={x2 - 4} y1={y2 - 4} x2={x2 + 4} y2={y2 + 4} />
+                    <line x1={x2 + 4} y1={y2 - 4} x2={x2 - 4} y2={y2 + 4} />
+                  </g>
+                ) : (isSix || isFour) ? (
+                  <circle cx={x2} cy={y2} r={isSix ? 3.2 : 2.3} fill={isSix ? '#e879f9' : '#38bdf8'} />
+                ) : null}
               </g>
             );
           })}
@@ -108,9 +119,9 @@ export function WagonWheel({ shots = [], currentStrikerId = null, title = 'Wagon
       </div>
 
       {/* Run Breakdown Legend */}
-      <div className="flex items-center justify-center gap-3 text-[11px] font-bold tabular-nums">
-        <span className="inline-flex items-center gap-1 text-emerald-300">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+      <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] font-bold tabular-nums">
+        <span className="inline-flex items-center gap-1 text-slate-200">
+          <span className="w-2.5 h-2.5 rounded-full bg-slate-200" />
           1s/2s/3s: {breakdown.singles}
         </span>
         <span className="inline-flex items-center gap-1 text-sky-300">
@@ -121,7 +132,14 @@ export function WagonWheel({ shots = [], currentStrikerId = null, title = 'Wagon
           <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
           6s: {breakdown.sixes}
         </span>
+        {breakdown.wickets > 0 && (
+          <span className="inline-flex items-center gap-1 text-rose-400">
+            ✕ W: {breakdown.wickets}
+          </span>
+        )}
       </div>
     </div>
   );
 }
+
+export const WagonWheel = React.memo(WagonWheelInner);

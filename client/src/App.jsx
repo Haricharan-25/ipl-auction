@@ -9,12 +9,36 @@ import { LeagueScreen } from './components/LeagueScreen';
 import { ReactionOverlay } from './components/ReactionOverlay';
 import { BroadcastStinger } from './components/BroadcastStinger';
 import { DrsBroadcastModal } from './components/drs/DrsBroadcastModal';
+import { AuthGate } from './components/AuthGate';
+import { FranchiseStudio } from './components/FranchiseStudio';
+import { TournamentHub } from './components/TournamentHub';
+import { TournamentLobby } from './components/TournamentLobby';
+import { useAuth } from './context/AuthContext';
+
+const PENDING_JOIN_KEY = 'ipl_pending_join_code';
+
+function parseAppRoute() {
+  if (typeof window === 'undefined') return { view: 'hub', tournamentId: null, joinCode: null };
+  const path = window.location.pathname || '/';
+  const joinMatch = path.match(/^\/join\/([A-Za-z0-9]{4,8})\/?$/);
+  if (joinMatch) {
+    return { view: 'hub', tournamentId: null, joinCode: joinMatch[1].toUpperCase() };
+  }
+  const tMatch = path.match(/^\/tournaments\/([0-9a-fA-F-]{8,64})\/?$/);
+  if (tMatch) {
+    return { view: 'tournament', tournamentId: tMatch[1], joinCode: null };
+  }
+  return { view: 'hub', tournamentId: null, joinCode: null };
+}
 import { soundEngine } from './utils/soundEngine';
 import { announcerVoice } from './utils/announcerVoice';
 
 const SESSION_KEY = 'ipl_auction_session';
 const ROOM_TOKENS_KEY = 'ipl_auction_room_tokens';
-const SERVER_URL = import.meta.env.VITE_SERVER_URL?.trim() || undefined;
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL?.trim() ||
+  import.meta.env.VITE_API_URL?.trim() ||
+  undefined;
 
 function readSavedSession() {
   try {
@@ -74,6 +98,55 @@ function clearTokenForRoom(roomCode) {
 }
 
 export default function App() {
+  const {
+    isConfigured: authConfigured,
+    session: authSession,
+    accessToken,
+    user: authProfile,
+    franchise,
+    loading: authLoading,
+    profileLoading,
+    profileError,
+    refreshProfile,
+    signOut
+  } = useAuth();
+  const accessTokenRef = useRef(accessToken);
+  const prevAccessTokenRef = useRef(null);
+  const roomRef = useRef(null);
+  const [showStudio, setShowStudio] = useState(false);
+  const [showQuickPlay, setShowQuickPlay] = useState(false);
+  const [route, setRoute] = useState(() => parseAppRoute());
+  const [pendingJoinCode, setPendingJoinCode] = useState(() => {
+    const parsed = parseAppRoute();
+    if (parsed.joinCode) {
+      try { sessionStorage.setItem(PENDING_JOIN_KEY, parsed.joinCode); } catch { /* ignore */ }
+      return parsed.joinCode;
+    }
+    try { return sessionStorage.getItem(PENDING_JOIN_KEY) || ''; } catch { return ''; }
+  });
+
+  const navigateTo = useCallback((nextPath) => {
+    try {
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState({}, '', nextPath);
+      }
+    } catch {
+      // ignore
+    }
+    setRoute(parseAppRoute());
+  }, []);
+
+  useEffect(() => {
+    const onPop = () => setRoute(parseAppRoute());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const clearPendingJoin = useCallback(() => {
+    setPendingJoinCode('');
+    try { sessionStorage.removeItem(PENDING_JOIN_KEY); } catch { /* ignore */ }
+  }, []);
+
   const socketRef = useRef(null);
   const lastTickSoundRef = useRef(null);
   const activeTokenRef = useRef(null);
@@ -91,6 +164,9 @@ export default function App() {
   const lastMatchOverKeyRef = useRef('');
   const lastFixtureIdRef = useRef('');
   const lastProcessedOverSeqRef = useRef(0);
+  const lastProcessedDeliveryIdRef = useRef('');
+  const lastQueuedSeqRef = useRef(0);
+  const deliveryQueueRef = useRef([]);
   const overQueueRef = useRef([]);
   const isAnimatingOverRef = useRef(false);
   const drsPausedRef = useRef(false);
@@ -108,6 +184,10 @@ export default function App() {
   const [liveReveal, setLiveReveal] = useState(null);
   const [myQueuedNextBowlerId, setMyQueuedNextBowlerId] = useState(null);
   const [myQueuedNextBatterId, setMyQueuedNextBatterId] = useState(null);
+  const [matchTactics, setMatchTactics] = useState(null);
+  const [latestDelivery, setLatestDelivery] = useState(null);
+  const [deliveryBatch, setDeliveryBatch] = useState([]);
+  const [plannedBowlerNotice, setPlannedBowlerNotice] = useState(null);
   const [error, setError] = useState('');
   const [room, setRoom] = useState(null);
   const [myTeamId, setMyTeamId] = useState(null);
@@ -124,6 +204,45 @@ export default function App() {
     clockOffsetRef.current = nextOffset;
     setClockOffset(nextOffset);
   }, []);
+
+  const handleEnterAuctionSeat = useCallback(
+    (seat) => {
+      if (!seat?.roomCode || !seat?.reconnectToken) return;
+      const nextSession = {
+        roomCode: seat.roomCode,
+        teamId: seat.teamId,
+        reconnectToken: seat.reconnectToken
+      };
+      activeTokenRef.current = nextSession.reconnectToken;
+      activeSessionRef.current = nextSession;
+      writeSavedSession(nextSession);
+      setSavedSession(nextSession);
+
+      const socket = socketRef.current;
+      if (socket?.connected) {
+        socket.emit(
+          'rejoin_room',
+          { roomCode: seat.roomCode, reconnectToken: seat.reconnectToken },
+          (res) => {
+            if (res?.ok && res.state) {
+              if (res.state.serverTime) syncClock(res.state.serverTime);
+              setRoom(res.state);
+              setMyTeamId(res.teamId);
+            } else if (seat.state) {
+              if (seat.state.serverTime) syncClock(seat.state.serverTime);
+              setRoom(seat.state);
+              setMyTeamId(seat.teamId);
+            }
+          }
+        );
+      } else if (seat.state) {
+        if (seat.state.serverTime) syncClock(seat.state.serverTime);
+        setRoom(seat.state);
+        setMyTeamId(seat.teamId);
+      }
+    },
+    [syncClock]
+  );
 
   const initialRoomCode = (() => {
     try {
@@ -162,8 +281,27 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    roomRef.current = room;
+  }, [room]);
+
+  useEffect(() => {
+    const prev = prevAccessTokenRef.current;
+    prevAccessTokenRef.current = accessToken;
+    accessTokenRef.current = accessToken;
+    const sock = socketRef.current;
+    if (sock) {
+      sock.auth = { token: accessToken || undefined };
+      // Re-handshake once when signing in while idle so server attaches socket.data.user/franchise
+      if (!prev && accessToken && !roomRef.current && sock.connected) {
+        sock.disconnect().connect();
+      }
+    }
+  }, [accessToken]);
+
+  useEffect(() => {
     const socket = io(SERVER_URL, {
       transports: ['websocket'],
+      auth: { token: accessTokenRef.current || undefined },
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1000
@@ -409,6 +547,15 @@ export default function App() {
       const safeBalls = Array.isArray(balls) && balls.length > 0 ? balls : match.lastOver.ballSnapshots || [];
 
       const triggerBallAudioAndStinger = (ball) => {
+        // Strict per-delivery deduplication so wicket banner & SFX fire ONCE per unique ball
+        const dKey =
+          ball.deliveryId ||
+          `${match.fixtureId}_${match.currentInnings}_${match.lastOver.overNo}_${ball.overBallLabel || ball.ballLabel}_${ball.teamRuns ?? ball.scoreAfterBall ?? 0}_${ball.teamWickets ?? ball.wicketsAfterBall ?? 0}`;
+        if (lastProcessedDeliveryIdRef.current === dKey) {
+          return;
+        }
+        lastProcessedDeliveryIdRef.current = dKey;
+
         const bev = ball.events || [];
         if (bev.includes('HAT_TRICK') || bev.includes('WICKET')) {
           soundEngine.playWicketHorn();
@@ -631,6 +778,37 @@ export default function App() {
       }
     });
 
+    socket.on('match:delivery', (ev) => {
+      if (!ev) return;
+      const seq = Number(ev.deliverySeq ?? ev.snapshot?.deliverySeq ?? 0) || 0;
+      if (seq > 0) {
+        if (seq <= lastQueuedSeqRef.current) return;
+        lastQueuedSeqRef.current = seq;
+      }
+      // Push directly into mutable FIFO ref queue (never overwritten by React batching!)
+      deliveryQueueRef.current.push(ev);
+      if (deliveryQueueRef.current.length > 60) {
+        deliveryQueueRef.current.splice(0, deliveryQueueRef.current.length - 60);
+      }
+      setLatestDelivery((cur) => (cur?.deliverySeq === seq && seq > 0 ? cur : ev));
+      if (ev.tactics) setMatchTactics(ev.tactics);
+    });
+
+    socket.on('match:planned_bowler', (payload) => {
+      if (!payload?.bowlerName) return;
+      setPlannedBowlerNotice(payload);
+      setTimeout(() => {
+        setPlannedBowlerNotice((cur) =>
+          cur?.overNumber === payload.overNumber ? null : cur
+        );
+      }, 4200);
+    });
+
+    socket.on('match:tactics_update', (payload) => {
+      if (!payload?.tactics) return;
+      setMatchTactics(payload.tactics);
+    });
+
     socket.on('IMPACT_SUB_ACTIVATED', (payload) => {
       if (payload?.match) {
         setRoom((prev) => {
@@ -772,6 +950,9 @@ export default function App() {
       }
 
       const freshBalls = payload.balls || payload.match.lastOver?.ballSnapshots || [];
+      if (Array.isArray(payload.deliveries) && payload.deliveries.length > 0) {
+        setDeliveryBatch(payload.deliveries);
+      }
       if (freshBalls.length > 0) {
         enqueueOverReveal(
           payload.match,
@@ -1280,6 +1461,24 @@ export default function App() {
     });
   };
 
+  if (authLoading) {
+    return (
+      <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 text-center">
+        <div className="bg-slate-900/85 border border-slate-700/80 rounded-3xl p-8 max-w-sm w-full space-y-3 shadow-2xl">
+          <div className="w-10 h-10 mx-auto rounded-full border-4 border-amber-400 border-t-transparent animate-spin" />
+          <h2 className="font-display text-2xl font-bold uppercase text-white">
+            Loading IPL Arena...
+          </h2>
+          <p className="text-xs text-slate-400">Checking your account and franchise profile.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (authConfigured && !authSession) {
+    return <AuthGate />;
+  }
+
   if (!room && reconnecting) {
     return (
       <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 text-center">
@@ -1296,11 +1495,99 @@ export default function App() {
     );
   }
 
+  if (!room && authConfigured && profileLoading && !franchise) {
+    return (
+      <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 text-center">
+        <div className="bg-slate-900/85 border border-slate-700/80 rounded-3xl p-8 max-w-sm w-full space-y-3 shadow-2xl">
+          <div className="w-10 h-10 mx-auto rounded-full border-4 border-amber-400 border-t-transparent animate-spin" />
+          <h2 className="font-display text-2xl font-bold uppercase text-white">
+            Loading Franchise...
+          </h2>
+          <p className="text-xs text-slate-400">Syncing your badge, colors, and trophy record.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!room && authConfigured && authSession && profileError && !franchise) {
+    return (
+      <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 text-center">
+        <div className="bg-slate-900/85 border border-rose-500/40 rounded-3xl p-7 max-w-md w-full space-y-4 shadow-2xl">
+          <div className="text-xs font-bold uppercase tracking-widest text-rose-300">
+            Session Active • Profile Sync Failed
+          </div>
+          <h2 className="font-display text-2xl font-bold uppercase text-white">
+            Could Not Load Your Franchise
+          </h2>
+          <p className="text-xs text-rose-200 bg-rose-950/60 border border-rose-500/30 rounded-xl p-3 text-left break-words">
+            {profileError}
+          </p>
+          <p className="text-[11px] text-slate-400">
+            Signed in as <span className="text-slate-200 font-semibold">{authSession.user?.email}</span>. Your Supabase session is still active.
+          </p>
+          <div className="flex items-center justify-center gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => refreshProfile(authSession.access_token)}
+              className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition active:scale-95"
+            >
+              Retry
+            </button>
+            <button
+              type="button"
+              onClick={signOut}
+              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm transition"
+            >
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!room && authConfigured && (showStudio || !franchise)) {
+    return (
+      <FranchiseStudio
+        onComplete={() => setShowStudio(false)}
+        onCancel={franchise ? () => setShowStudio(false) : undefined}
+      />
+    );
+  }
+
+  if (!room && authConfigured && route.view === 'tournament' && route.tournamentId) {
+    return (
+      <TournamentLobby
+        tournamentId={route.tournamentId}
+        socket={socketRef.current}
+        onBack={() => navigateTo('/')}
+        onEnterAuctionSeat={handleEnterAuctionSeat}
+      />
+    );
+  }
+
+  if (!room && authConfigured && !showQuickPlay) {
+    return (
+      <TournamentHub
+        pendingJoinCode={pendingJoinCode}
+        onClearPendingJoin={clearPendingJoin}
+        onOpenTournament={(tid) => navigateTo(`/tournaments/${tid}`)}
+        onOpenStudio={() => setShowStudio(true)}
+        onOpenQuickPlay={() => setShowQuickPlay(true)}
+      />
+    );
+  }
+
   if (!room) {
     return (
       <HomeScreen
         initialRoomCode={initialRoomCode}
         savedSession={savedSession}
+        franchise={franchise}
+        profile={authProfile}
+        onOpenStudio={() => setShowStudio(true)}
+        onBackToHub={authConfigured ? () => setShowQuickPlay(false) : undefined}
+        onSignOut={authConfigured ? signOut : undefined}
         onCreateRoom={handleCreateRoom}
         onJoinRoom={handleJoinRoom}
         onRejoinSaved={handleRejoinSaved}
@@ -1335,6 +1622,7 @@ export default function App() {
         <AuctionRoom
           room={room}
           myTeamId={myTeamId}
+          myFranchiseId={franchise?.id || null}
           muted={muted}
           voiceEnabled={voiceEnabled}
           isBidding={isBidding}
@@ -1343,6 +1631,7 @@ export default function App() {
           onToggleVoice={handleToggleVoice}
           onPlaceBid={handlePlaceBid}
           onPassPlayer={() => emitWithAck('player_pass')}
+          onRtmDecision={(action) => emitWithAck('auction:rtm_decision', { action })}
           onFastForward={() => emitWithAck('host_fast_forward')}
           onTogglePause={() => emitWithAck('host_pause_resume')}
           onSkipPlayer={() => emitWithAck('host_skip_player')}
@@ -1411,6 +1700,11 @@ export default function App() {
         signatureBanner={signatureBanner}
         myQueuedNextBowlerId={myQueuedNextBowlerId}
         myQueuedNextBatterId={myQueuedNextBatterId}
+        matchTactics={matchTactics}
+        latestDelivery={latestDelivery}
+        deliveryBatch={deliveryBatch}
+        plannedBowlerNotice={plannedBowlerNotice}
+        onSetMatchTactics={(patch) => emitWithAck('match:set_tactics', patch)}
         onWatchNextMatch={() => {
           resetOverPlaybackQueue();
           setLiveReveal(null);
@@ -1425,16 +1719,25 @@ export default function App() {
         }
         onEndMatch={() => {
           resetOverPlaybackQueue();
+          deliveryQueueRef.current = [];
+          setDeliveryBatch([]);
+          setLatestDelivery(null);
           setLiveReveal(null);
           emitWithAck('host_end_match');
         }}
         onCloseLiveMatch={() => {
           resetOverPlaybackQueue();
+          deliveryQueueRef.current = [];
+          setDeliveryBatch([]);
+          setLatestDelivery(null);
           setLiveReveal(null);
           emitWithAck('host_close_live_match');
         }}
         onSimRemainingLeague={() => {
           resetOverPlaybackQueue();
+          deliveryQueueRef.current = [];
+          setDeliveryBatch([]);
+          setLatestDelivery(null);
           setLiveReveal(null);
           emitWithAck('host_sim_remaining_league');
         }}

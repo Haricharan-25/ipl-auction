@@ -160,6 +160,21 @@ export function SquadDrawer({ isOpen, onClose, room, initialTeamId }) {
                                       title="Overseas Player"
                                     />
                                   )}
+                                  {p.acquiredVia === 'RTM' && (
+                                    <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-purple-500/25 border border-purple-400/50 text-purple-200 shrink-0">
+                                      RTM
+                                    </span>
+                                  )}
+                                  {p.acquiredVia === 'RETAINED' && (
+                                    <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 shrink-0">
+                                      RETAINED
+                                    </span>
+                                  )}
+                                  {p.acquiredVia === 'TRADE' && (
+                                    <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-sky-200 shrink-0">
+                                      TRADE
+                                    </span>
+                                  )}
                                 </div>
                                 <div className="text-[11px] text-slate-400 flex flex-wrap items-center gap-1.5">
                                   <span>{p.country}</span>

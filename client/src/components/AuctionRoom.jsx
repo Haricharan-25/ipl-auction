@@ -27,6 +27,7 @@ import { SquadDrawer } from './SquadDrawer';
 import { PlayerAvatar } from './PlayerAvatar';
 import { LiveBanter } from './LiveBanter';
 import { PersonalityBadge } from './PersonalityBadge';
+import { RtmOverlay } from './RtmOverlay';
 import { announcerVoice } from '../utils/announcerVoice';
 import {
   ROLE_META,
@@ -44,6 +45,7 @@ import {
 export function AuctionRoom({
   room,
   myTeamId,
+  myFranchiseId = null,
   muted,
   voiceEnabled = false,
   isBidding = false,
@@ -52,6 +54,7 @@ export function AuctionRoom({
   onToggleVoice,
   onPlaceBid,
   onPassPlayer,
+  onRtmDecision,
   onFastForward,
   onTogglePause,
   onSkipPlayer,
@@ -1110,6 +1113,13 @@ export function AuctionRoom({
                         {t.squad.length}/{room.settings.maxSquad} • OS {t.overseasCount}
                       </span>
                     </div>
+                    {typeof t.rtmRemaining === 'number' && (
+                      <div className="mt-1 flex items-center justify-between text-[10px]">
+                        <span className="font-mono font-bold px-1.5 py-0.5 rounded bg-purple-500/20 border border-purple-400/40 text-purple-200">
+                          RTM: {t.rtmRemaining}
+                        </span>
+                      </div>
+                    )}
 
                     {!t.connected && !t.isBot && (
                       <div className="mt-2 flex items-center justify-between gap-1 bg-rose-950/60 border border-rose-500/40 rounded-lg px-2 py-1">
@@ -1205,6 +1215,15 @@ export function AuctionRoom({
         onClose={() => setDrawerOpen(false)}
         room={room}
         initialTeamId={drawerTeamId}
+      />
+
+      {/* Right to Match (RTM) Broadcast Overlay */}
+      <RtmOverlay
+        rtmDecision={auction.rtmDecision}
+        myTeamId={myTeamId}
+        myFranchiseId={myFranchiseId}
+        clockOffset={clockOffset}
+        onDecision={onRtmDecision}
       />
     </div>
   );

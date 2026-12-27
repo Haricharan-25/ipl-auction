@@ -11,7 +11,9 @@
     "fetch-images": "node scripts/fetchPlayerImages.js"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
     "express": "^4.21.2",
     "socket.io": "^4.8.1"
   },

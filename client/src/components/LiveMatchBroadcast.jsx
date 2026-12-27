@@ -25,8 +25,15 @@ import { PreMatchSequence } from './PreMatchSequence';
 import { PersonalityBadge, PERSONALITY_META } from './PersonalityBadge';
 import { WagonWheel } from './WagonWheel';
 import { CaptainsCommandCenter } from './CaptainsCommandCenter';
+import { TacticalControlsBar } from './TacticalControlsBar';
+import { CricketGroundCanvas } from './CricketGroundCanvas';
 import { downloadScorecardPng } from '../utils/scorecardCanvas';
+import { normalizeMatchSnapshot, formatOversSafe } from '../utils/normalizeMatchSnapshot';
 import { PITCH_META, BOWLING_TYPE_META, VENUE_OPTIONS } from '../utils/formatters';
+
+function formatOversClean(raw) {
+  return formatOversSafe(raw);
+}
 
 function BallPill({ ball, animate = false }) {
   const animClass = animate ? 'animate-ball-pop' : '';
@@ -89,6 +96,11 @@ export function LiveMatchBroadcast({
   signatureBanner = null,
   myQueuedNextBowlerId = null,
   myQueuedNextBatterId = null,
+  matchTactics = null,
+  latestDelivery = null,
+  deliveryBatch = null,
+  plannedBowlerNotice = null,
+  onSetMatchTactics,
   onCycleSpeed,
   onTogglePause,
   onEndMatch,
@@ -109,10 +121,35 @@ export function LiveMatchBroadcast({
   const [showScorecard, setShowScorecard] = useState(true);
   const [activeCardInn, setActiveCardInn] = useState(match.currentInnings === 2 ? 2 : 1);
   const [mobileTab, setMobileTab] = useState('live'); // 'live' | 'scorecard'
+  const [bottomTab, setBottomTab] = useState('wagon'); // 'wagon' | 'scorecard' | 'matchups'
+  const [changeBowlerOpen, setChangeBowlerOpen] = useState(false);
   const [bowlerPickSec, setBowlerPickSec] = useState(8);
   const [timeoutSec, setTimeoutSec] = useState(15);
   const [drsPromptSec, setDrsPromptSec] = useState(5);
   const [rematchVenue, setRematchVenue] = useState('RANDOM');
+  const [displaySnapshot, setDisplaySnapshot] = useState(null);
+  const creaseSlotsRef = React.useRef({ key: '', slots: [null, null] });
+  const groundCanvasRef = React.useRef(null);
+
+  // Reset displaySnapshot cleanly when switching fixture or innings
+  useEffect(() => {
+    setDisplaySnapshot(null);
+  }, [match?.fixtureId, match?.currentInnings]);
+
+  // Flush queue silently & snap cleanly when Sim Over / End Match finishes the match
+  useEffect(() => {
+    if (match?.status === 'FINISHED' || match?.status === 'INNINGS_BREAK') {
+      groundCanvasRef.current?.flush?.({ silent: true });
+      setDisplaySnapshot(null);
+    }
+  }, [match?.status]);
+
+  const handleBallReveal = React.useCallback((delivery, meta) => {
+    if (meta?.fastForward) return;
+    if (delivery?.snapshot) {
+      setDisplaySnapshot(normalizeMatchSnapshot(delivery.snapshot));
+    }
+  }, []);
 
   useEffect(() => {
     if (match?.status !== 'DRS_PROMPT' || !match?.drsPromptEndsAt) return;
@@ -159,17 +196,60 @@ export function LiveMatchBroadcast({
   const isToss = match.status === 'TOSS';
   const isPaused = Boolean(match.isMatchPaused);
 
-  const displayRuns = snap ? (snap.scoreAfterBall ?? snap.teamRuns) : match.runs;
-  const displayWickets = snap ? (snap.wicketsAfterBall ?? snap.teamWickets) : match.wickets;
-  const displayOvers = snap ? (snap.overBallLabel ?? snap.oversDisplay) : match.overs;
-  const displayCrr = snap ? snap.crr : match.crr;
-  const displayRrr = snap ? snap.rrr : match.rrr;
+  const safeLiveSnap = normalizeMatchSnapshot(displaySnapshot || snap || match);
+  const displayRuns = safeLiveSnap.totalRuns;
+  const displayWickets = safeLiveSnap.wickets;
+  const displayOvers = safeLiveSnap.oversText;
+  const displayCrr = safeLiveSnap.crr;
+  const displayRrr = safeLiveSnap.rrr;
   const displayRunsNeeded = snap ? snap.runsNeeded : match.runsNeeded;
   const displayBallsRemaining = snap ? snap.ballsRemaining : match.ballsRemaining;
   const displayWinProb = snap?.winProb || match.winProb;
-  const displayStriker = snap?.strikerStats || match.striker;
-  const displayNonStriker = snap?.nonStrikerStats || match.nonStriker;
-  const displayBowler = snap?.bowlerStats || match.currentBowler;
+  const displayStriker = safeLiveSnap.striker;
+  const displayNonStriker = safeLiveSnap.nonStriker;
+  const displayBowler = safeLiveSnap.bowler;
+  const displayOverBalls =
+    safeLiveSnap.currentOverBalls && safeLiveSnap.currentOverBalls.length > 0
+      ? safeLiveSnap.currentOverBalls
+      : revealedBalls;
+
+  // Lock top/bottom batter rows across strike rotations — safely reset on innings change!
+  const creaseKey = `${match.fixtureId || ''}_${match.currentInnings || 1}`;
+  const liveBatterMap = new Map();
+  if (displayStriker?.id) liveBatterMap.set(displayStriker.id, displayStriker);
+  if (displayNonStriker?.id) liveBatterMap.set(displayNonStriker.id, displayNonStriker);
+
+  if (creaseSlotsRef.current.key !== creaseKey) {
+    const sId = displayStriker?.id || null;
+    const nsId = displayNonStriker?.id || null;
+    // Deterministic mid-innings refresh order if batting order present (null-safe!)
+    const rawOrder = match.currentInnings === 2 ? match.secondInnings?.batting : match.firstInnings?.batting;
+    const orderList = Array.isArray(rawOrder) ? rawOrder.filter(Boolean) : [];
+    const sIdx = orderList.findIndex((b) => b?.id === sId);
+    const nsIdx = orderList.findIndex((b) => b?.id === nsId);
+    const ordered =
+      sIdx >= 0 && nsIdx >= 0 && nsIdx < sIdx ? [nsId, sId] : [sId, nsId];
+    creaseSlotsRef.current = { key: creaseKey, slots: ordered };
+  } else {
+    const [slot0, slot1] = creaseSlotsRef.current.slots;
+    const activeIds = [displayStriker?.id, displayNonStriker?.id].filter(Boolean);
+    const slot0Alive = slot0 && liveBatterMap.has(slot0);
+    const slot1Alive = slot1 && liveBatterMap.has(slot1);
+    const newcomers = activeIds.filter((id) => id !== slot0 && id !== slot1);
+
+    let next0 = slot0Alive ? slot0 : null;
+    let next1 = slot1Alive ? slot1 : null;
+    for (const nid of newcomers) {
+      if (!next0) next0 = nid;
+      else if (!next1) next1 = nid;
+    }
+    creaseSlotsRef.current = { key: creaseKey, slots: [next0, next1] };
+  }
+
+  const stableCreaseRows = creaseSlotsRef.current.slots.map((id, slotIndex) => ({
+    slotIndex,
+    batter: id ? liveBatterMap.get(id) || null : null
+  }));
   const displayIsLhbRhb = snap ? snap.isLhbRhbActive : match.isLhbRhbActive;
   const displayTeamDrs = snap?.teamDrsLeft || match.teamDrsLeft;
 
@@ -340,8 +420,15 @@ export function LiveMatchBroadcast({
         />
       </div>
 
-      {/* Batters & Bowler Cards + Batting Aggression Controls */}
+      {/* Batters & Bowler Cards + Tactical Controls Bar */}
       <div className="lg:col-span-7 space-y-4">
+        <TacticalControlsBar
+          tactics={matchTactics || match?.tactics}
+          latestDelivery={latestDelivery || match?.latestDelivery}
+          isBattingCaptain={Boolean(myTeamId && myTeamId === match?.battingTeam?.id)}
+          isBowlingCaptain={Boolean(myTeamId && myTeamId === match?.bowlingTeam?.id)}
+          onSetTactics={onSetMatchTactics}
+        />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Crease Batters */}
           <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 space-y-2.5">
@@ -754,65 +841,6 @@ export function LiveMatchBroadcast({
 
   return (
     <div className="space-y-4">
-      {/* Pinned Mobile Mini Scorebug */}
-      <div className="md:hidden sticky top-2 z-30 bg-slate-950/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl p-3 shadow-xl space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <TeamLogo logo={match.battingTeam.logo} color={match.battingTeam.color} size={26} />
-            <div className="min-w-0">
-              <div className="text-xs font-bold text-white truncate">{match.battingTeam.name}</div>
-              <div className="font-mono tabular-nums text-base font-extrabold text-amber-300 leading-tight">
-                {displayRuns}/{displayWickets}{' '}
-                <span className="text-xs text-slate-300 font-normal">({displayOvers})</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="text-right text-[11px] text-slate-300 tabular-nums shrink-0">
-            <div>
-              CRR <strong className="font-mono text-white">{displayCrr}</strong>
-              {displayRrr !== null && (
-                <span className="ml-2">
-                  RRR <strong className="font-mono text-amber-300">{displayRrr}</strong>
-                </span>
-              )}
-            </div>
-            {match.target !== null && (
-              <div className="text-[10px] text-emerald-300 font-semibold">
-                Target {match.target} • {isFinished ? 'Done' : `${displayRunsNeeded} off ${displayBallsRemaining}b`}
-              </div>
-            )}
-          </div>
-        </div>
-        {isPaused && (
-          <div className="text-center text-[10px] font-extrabold uppercase tracking-widest py-1 rounded-lg bg-amber-500/20 border border-amber-400/60 text-amber-200">
-            ⏸️ Match Paused
-          </div>
-        )}
-
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-[10px] font-bold tabular-nums gap-1">
-            <span className="flex items-center min-w-0 truncate" style={{ color: match.teamA.color }}>
-              <span className="truncate">{match.teamA.name}</span>
-              <span className="ml-1 shrink-0">{probA}%</span>
-              <DrsDots count={drsA} />
-            </span>
-            <span className="flex items-center min-w-0 truncate" style={{ color: match.teamB.color }}>
-              <DrsDots count={drsB} />
-              <span className="mx-1 shrink-0">{probB}%</span>
-              <span className="truncate">{match.teamB.name}</span>
-            </span>
-          </div>
-          <div className="h-2 w-full rounded-full overflow-hidden bg-slate-800 flex">
-            <div className="h-full transition-all duration-500" style={{ width: `${probA}%`, backgroundColor: match.teamA.color }} />
-            <div className="h-full transition-all duration-500" style={{ width: `${probB}%`, backgroundColor: match.teamB.color }} />
-          </div>
-        </div>
-        {(showDewConditionBadge || match.ballChanged || showWetBallControl) && (
-          <div className="pt-0.5">{renderConditionPills()}</div>
-        )}
-      </div>
-
       {/* Broadcast Top Bar */}
       <div className="bg-slate-900/95 border border-slate-800 rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-2xl">
         <div className="flex flex-wrap items-center gap-2">
@@ -1132,14 +1160,14 @@ export function LiveMatchBroadcast({
         </div>
       )}
 
-      {/* Desktop Top Broadcast Scorebug */}
-      <div className="hidden md:block bg-slate-900/95 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-xl">
+      {/* Unified Compact Broadcast Score Header (visible on ALL screens: mobile + desktop) */}
+      <div className="block bg-slate-900/95 border border-slate-800 rounded-3xl p-3.5 sm:p-5 space-y-3 sm:space-y-4 shadow-xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <TeamLogo
               logo={match.battingTeam.logo}
               color={match.battingTeam.color}
-              size={54}
+              size="lg"
             />
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -1189,7 +1217,7 @@ export function LiveMatchBroadcast({
               </div>
             ) : (
               <div className="text-xs text-slate-400 flex items-center gap-2">
-                <TeamLogo logo={match.bowlingTeam.logo} color={match.bowlingTeam.color} size={18} />
+                <TeamLogo logo={match.bowlingTeam.logo} color={match.bowlingTeam.color} size="xs" />
                 <span>
                   Bowling: <strong className="text-slate-200">{match.bowlingTeam.name}</strong>
                 </span>
@@ -1222,24 +1250,55 @@ export function LiveMatchBroadcast({
               style={{ width: `${probB}%`, backgroundColor: match.teamB.color }}
             />
           </div>
-          {(auraA || auraB) && (
+          {(auraA?.label || auraB?.label) && (
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-[10px]">
-              {auraA && (
+              {auraA?.label && (
                 <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border font-bold ${PERSONALITY_META[match.teamA.captainPersonality]?.badgeClass || 'bg-slate-800 border-slate-700 text-slate-300'}`}>
                   <span>(C)</span>
                   <span>{PERSONALITY_META[match.teamA.captainPersonality]?.emoji}</span>
-                  <span>{auraA.label}: {auraA.effect}</span>
+                  <span>{auraA.effect ? `${auraA.label}: ${auraA.effect}` : auraA.label}</span>
                 </span>
               )}
-              {auraB && (
+              {auraB?.label && (
                 <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border font-bold ${PERSONALITY_META[match.teamB.captainPersonality]?.badgeClass || 'bg-slate-800 border-slate-700 text-slate-300'}`}>
                   <span>(C)</span>
                   <span>{PERSONALITY_META[match.teamB.captainPersonality]?.emoji}</span>
-                  <span>{auraB.label}: {auraB.effect}</span>
+                  <span>{auraB.effect ? `${auraB.label}: ${auraB.effect}` : auraB.label}</span>
                 </span>
               )}
             </div>
           )}
+
+          {/* SINGLE Current Over Balls Strip inside Top Broadcast Header */}
+          <div className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">
+                Over {match.lastOver?.overNo ?? Math.floor((match.balls || 0) / 6) + 1}:
+              </span>
+              {displayOverBalls.length === 0 ? (
+                <span className="text-[10px] text-slate-500 italic">Waiting for ball 1…</span>
+              ) : (
+                displayOverBalls.map((b, idx) => (
+                  <BallPill key={`${match.lastOver?.overNo || 0}-${idx}`} ball={typeof b === 'string' ? b : b.outcome} />
+                ))
+              )}
+            </div>
+
+            {plannedBowlerNotice && (
+              <div className="inline-flex items-center gap-2 text-[11px] font-semibold bg-cyan-950/70 border border-cyan-400/50 text-cyan-200 px-3 py-1 rounded-full">
+                <span>Next: <strong>{plannedBowlerNotice.bowlerName}</strong> (Planned)</span>
+                {myTeamId === match.bowlingTeam?.id && (
+                  <button
+                    type="button"
+                    onClick={() => setChangeBowlerOpen(true)}
+                    className="text-amber-300 hover:underline font-bold"
+                  >
+                    [Change]
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
           {(showDewConditionBadge || match.ballChanged || showWetBallControl) && (
             <div className="pt-1 flex items-center justify-between gap-2">
               {renderConditionPills()}
@@ -1361,76 +1420,192 @@ export function LiveMatchBroadcast({
         </div>
       )}
 
-      {/* Mobile 2-Tab Switcher: Live Over | Scorecard */}
-      <div className="md:hidden space-y-3">
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
-          <button
-            type="button"
-            onClick={() => setMobileTab('live')}
-            className={`min-h-[42px] py-2 px-3 rounded-xl text-xs font-extrabold uppercase tracking-wider active:scale-95 transition ${
-              mobileTab === 'live'
-                ? 'bg-amber-500 text-slate-950 shadow'
-                : 'text-slate-300 hover:bg-slate-800'
-            }`}
-          >
-            Live Over
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileTab('scorecard')}
-            className={`min-h-[42px] py-2 px-3 rounded-xl text-xs font-extrabold uppercase tracking-wider active:scale-95 transition ${
-              mobileTab === 'scorecard'
-                ? 'bg-amber-500 text-slate-950 shadow'
-                : 'text-slate-300 hover:bg-slate-800'
-            }`}
-          >
-            Scorecard
-          </button>
-        </div>
-
-        {mobileTab === 'live' ? (
-          renderLiveOverAndCrease()
-        ) : (
-          <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-3.5">
-            {renderScorecardTables(true)}
-          </div>
-        )}
-      </div>
-
-      {/* Desktop View: Live Over + Wagon Wheel + Expandable Full Scorecard */}
-      <div className="hidden md:block space-y-4">
-        {renderLiveOverAndCrease()}
-
+      {/* Unified Responsive 2-Column Broadcast Layout (Mobile stack: Header -> Ground -> Crease -> Tactics -> Tabs) */}
+      <div className="space-y-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div className="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4">
-            <button
-              type="button"
-              onClick={() => setShowScorecard((v) => !v)}
-              className="w-full flex items-center justify-between text-left"
-            >
-              <span className="font-display text-lg font-bold uppercase text-white">
-                Full Match Scorecard
-              </span>
-              <span className="flex items-center gap-1 text-xs text-slate-400">
-                {showScorecard ? 'Hide' : 'Expand'}
-                {showScorecard ? (
-                  <ChevronUp className="w-4 h-4" />
-                ) : (
-                  <ChevronDown className="w-4 h-4" />
-                )}
-              </span>
-            </button>
-
-            {showScorecard && renderScorecardTables(false)}
-          </div>
-          <div className="lg:col-span-4">
-            <WagonWheel
-              shots={match.wagonShots || []}
-              currentStrikerId={displayStriker?.id || null}
-              title={`Wagon Wheel • Inn ${match.currentInnings}`}
+          {/* LEFT (~65%): Hero 2D Animated Cricket Ground + 1-line delivery bar */}
+          <div className="lg:col-span-8">
+            <CricketGroundCanvas
+              ref={groundCanvasRef}
+              delivery={latestDelivery || match?.latestDelivery}
+              deliveryBatch={deliveryBatch}
+              fieldPreset={matchTactics?.fieldPreset || match?.tactics?.fieldPreset || 'BALANCED_RING'}
+              venueName={match.venueName || match.venueShortName || 'IPL Stadium'}
+              pitchType={match.pitchType || 'BALANCED'}
+              accentColor={match.battingTeam?.color || '#F59E0B'}
+              speedMultiplier={match?.speed || 1}
+              onBallReveal={handleBallReveal}
             />
           </div>
+
+          {/* RIGHT (~35%): Tight Combined Crease + Bowler Card + Role-Aware Tactics */}
+          <div className="lg:col-span-4 space-y-3">
+            {/* Compact Crease + Bowler Card */}
+            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span>At The Crease</span>
+                {displayIsLhbRhb && (
+                  <span className="text-amber-300 font-extrabold">⚡ LHB–RHB +5%</span>
+                )}
+              </div>
+              {stableCreaseRows
+                .filter((row) => row.batter)
+                .map(({ slotIndex, batter: bt }) => {
+                  const isStriker = Boolean(displayStriker?.id && bt.id === displayStriker.id);
+                  return (
+                    <div
+                      key={slotIndex}
+                      className={`flex items-center justify-between gap-2 text-xs rounded-xl px-2.5 py-2 border transition-colors ${
+                        isStriker
+                          ? 'bg-slate-950/85 border-amber-400/60 shadow-[0_0_12px_rgba(245,158,11,0.12)]'
+                          : 'bg-slate-950/50 border-slate-800/80'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="font-bold text-white truncate">
+                          {bt.name}
+                          {isStriker && (
+                            <span className="text-amber-300 font-extrabold ml-0.5">*</span>
+                          )}
+                        </div>
+                        <div className="text-[10px] text-slate-400">
+                          {bt.fours || 0}×4 • {bt.sixes || 0}×6 • SR{' '}
+                          {bt.balls > 0 ? ((bt.runs * 100) / bt.balls).toFixed(0) : 0}
+                        </div>
+                      </div>
+                      <div className="font-mono font-bold text-sm text-amber-300 shrink-0 tabular-nums">
+                        {bt.runs ?? 0}
+                        <span className="text-slate-400 text-xs font-normal">
+                          ({bt.balls ?? 0})
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+
+              {displayBowler && (
+                <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-bold uppercase text-sky-400">Bowler</div>
+                    <div className="font-bold text-white truncate">{displayBowler.name}</div>
+                  </div>
+                  <div className="font-mono font-bold text-xs text-slate-200 shrink-0 tabular-nums">
+                    {formatOversClean(displayBowler.oversDisplay || '0.0')} • {displayBowler.wickets || 0}/{displayBowler.runsConceded || 0}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <TacticalControlsBar
+              tactics={matchTactics || match?.tactics}
+              isBattingCaptain={Boolean(myTeamId && myTeamId === match?.battingTeam?.id)}
+              isBowlingCaptain={Boolean(myTeamId && myTeamId === match?.bowlingTeam?.id)}
+              onSetTactics={onSetMatchTactics}
+              onOpenChangeBowler={
+                myTeamId === match?.bowlingTeam?.id ? () => setChangeBowlerOpen(true) : undefined
+              }
+            />
+
+            {(myTeamId === match?.battingTeam?.id || myTeamId === match?.bowlingTeam?.id) && onCallStrategicTimeout && (
+              <button
+                type="button"
+                onClick={onCallStrategicTimeout}
+                className="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold uppercase text-amber-200 transition"
+              >
+                Strategic Timeout
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* Bottom Tabbed Drawer — ONLY ONE TAB RENDERS AT A TIME! */}
+        <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 space-y-4">
+          <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+            {[
+              { id: 'wagon', label: 'Wagon Wheel' },
+              { id: 'scorecard', label: 'Full Scorecard' },
+              { id: 'matchups', label: 'Matchups & Log' }
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setBottomTab(t.id)}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition ${
+                  bottomTab === t.id
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'bg-slate-950/70 border border-slate-800 text-slate-400 hover:text-white'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {bottomTab === 'wagon' && (
+            <div className="max-w-sm mx-auto">
+              <WagonWheel
+                shots={match.wagonShots || []}
+                currentStrikerId={displayStriker?.id || null}
+                title={`Wagon Wheel • Inn ${match.currentInnings}`}
+              />
+            </div>
+          )}
+
+          {bottomTab === 'scorecard' && renderScorecardTables(true)}
+
+          {bottomTab === 'matchups' && (
+            <CaptainsCommandCenter
+              match={match}
+              myTeamId={myTeamId}
+              clockOffset={clockOffset}
+              revealedBalls={revealedBalls}
+              myQueuedNextBowlerId={myQueuedNextBowlerId}
+              myQueuedNextBatterId={myQueuedNextBatterId}
+              onQueueNextBowler={onQueueNextBowler}
+              onSelectNextBowler={onSelectNextBowler}
+              onQueueNextBatter={onQueueNextBatter}
+              onCallStrategicTimeout={onCallStrategicTimeout}
+              onTriggerLiveImpactSub={onTriggerLiveImpactSub}
+            />
+          )}
+        </div>
+
+        {/* Lightweight Change Bowler Popover */}
+        {changeBowlerOpen && myTeamId === match?.bowlingTeam?.id && (
+          <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="w-full max-w-md bg-slate-900 border border-cyan-500/50 rounded-2xl p-4 space-y-3 shadow-2xl">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-cyan-200">
+                  Override Next Over Bowler
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setChangeBowlerOpen(false)}
+                  className="text-xs text-slate-400 hover:text-white font-bold"
+                >
+                  Close
+                </button>
+              </div>
+              <div className="space-y-1.5 max-h-64 overflow-y-auto">
+                {(match.bowlingAttackSummary || []).map((bw) => (
+                  <button
+                    key={bw.id}
+                    type="button"
+                    disabled={bw.overs >= 4}
+                    onClick={() => {
+                      onQueueNextBowler?.(bw.id);
+                      setChangeBowlerOpen(false);
+                    }}
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs disabled:opacity-40"
+                  >
+                    <span className="font-bold text-white">{bw.name}</span>
+                    <span className="font-mono text-slate-400">{bw.overs || 0}/4 ov</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -105,7 +105,7 @@ export function CaptainsCommandCenter({
         <div className="flex items-center gap-2">
           <Radar className="w-4 h-4 text-cyan-400 shrink-0" />
           <span className="text-xs font-black uppercase tracking-wider text-white">
-            Captain&apos;s Command Center
+            Captain&apos;s Actions
           </span>
         </div>
         <span
@@ -119,36 +119,6 @@ export function CaptainsCommandCenter({
         >
           {isBowlingCaptain ? 'Bowling Captain' : isBattingCaptain ? 'Batting Captain' : 'Tactical View'}
         </span>
-      </div>
-
-      {/* 1-Line Ball Outcome Strip */}
-      <div className="flex items-center gap-1.5 bg-slate-950/85 border border-slate-800 rounded-xl px-2.5 py-2 overflow-x-auto">
-        <span className="text-[10px] font-bold uppercase text-slate-400 shrink-0 mr-1">
-          Ov {match.lastOver?.overNo ?? nextOverNumber}:
-        </span>
-        {revealedBalls.length === 0 ? (
-          <span className="text-[10px] text-slate-500 italic">Waiting for next delivery…</span>
-        ) : (
-          revealedBalls.map((b, i) => {
-            const val = typeof b === 'string' ? b : b.outcome;
-            const cls =
-              val === 'W'
-                ? 'bg-rose-500/30 border-rose-400 text-rose-200'
-                : val === '6'
-                ? 'bg-amber-400/25 border-amber-400 text-amber-200'
-                : val === '4'
-                ? 'bg-sky-500/25 border-sky-400 text-sky-200'
-                : 'bg-slate-800 border-slate-700 text-slate-200';
-            return (
-              <span
-                key={i}
-                className={`w-6 h-6 rounded-md border font-mono text-[11px] font-extrabold flex items-center justify-center shrink-0 ${cls}`}
-              >
-                {val}
-              </span>
-            );
-          })
-        )}
       </div>
 
       {/* Ball-6 Wicket Override Warning Bar */}

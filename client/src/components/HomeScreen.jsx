@@ -1,13 +1,26 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Gavel, Users, PlusCircle, LogIn, RotateCcw, Trophy, ShieldCheck, Upload } from 'lucide-react';
+import { Gavel, Users, PlusCircle, LogIn, RotateCcw, Trophy, ShieldCheck, Upload, Palette, LogOut } from 'lucide-react';
 import { TeamCustomizer } from './TeamCustomizer';
+import { TeamLogo } from './TeamCrests';
 import { TEAM_COLORS, VENUE_OPTIONS } from '../utils/formatters';
+import { API_URL } from '../lib/api';
 
-const API_BASE = (import.meta.env.VITE_SERVER_URL?.trim() || '').replace(/\/+$/, '');
+const API_BASE = API_URL;
+
+function franchiseToLogo(franchise) {
+  if (franchise?.logo_url) return { type: 'upload', value: franchise.logo_url };
+  if (franchise?.preset_badge) return { type: 'emoji', value: franchise.preset_badge };
+  return { type: 'svg', value: 'crest-1' };
+}
 
 export function HomeScreen({
   initialRoomCode = '',
   savedSession,
+  franchise,
+  profile,
+  onOpenStudio,
+  onBackToHub,
+  onSignOut,
   onCreateRoom,
   onJoinRoom,
   onRejoinSaved,
@@ -58,14 +71,21 @@ export function HomeScreen({
   };
   const [mode, setMode] = useState(initialRoomCode ? 'join' : 'create');
   const [roomCode, setRoomCode] = useState(initialRoomCode.toUpperCase());
-  const [teamName, setTeamName] = useState('Mumbai Mavericks');
-  const [color, setColor] = useState(TEAM_COLORS[0]);
-  const [logo, setLogo] = useState({ type: 'svg', value: 'crest-1' });
+  const [teamName, setTeamName] = useState(franchise?.name || 'Mumbai Mavericks');
+  const [color, setColor] = useState(franchise?.primary_color || TEAM_COLORS[0]);
+  const [logo, setLogo] = useState(() => franchiseToLogo(franchise));
   const [purseLimit, setPurseLimit] = useState(10000);
   const [squadMode, setSquadMode] = useState('quick');
   const [playerOrder, setPlayerOrder] = useState('random');
   const [enableTrading, setEnableTrading] = useState(true);
   const [pitchType, setPitchType] = useState('RANDOM');
+
+  useEffect(() => {
+    if (!franchise) return;
+    if (franchise.name) setTeamName(franchise.name);
+    if (franchise.primary_color) setColor(franchise.primary_color);
+    setLogo(franchiseToLogo(franchise));
+  }, [franchise?.id, franchise?.name, franchise?.primary_color, franchise?.logo_url, franchise?.preset_badge]);
 
   const handleSquadModeChange = (nextMode) => {
     setSquadMode(nextMode);
@@ -84,6 +104,68 @@ export function HomeScreen({
   return (
     <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 py-8">
       <div className="w-full max-w-4xl">
+        {/* Profile / Franchise Studio Bar */}
+        {(franchise || profile) && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 bg-slate-900/75 backdrop-blur-xl border border-slate-700/70 rounded-2xl px-4 py-2.5">
+            <div className="flex items-center gap-3 min-w-0">
+              <TeamLogo logo={franchiseToLogo(franchise)} color={franchise?.primary_color || color} size="sm" />
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-bold text-white truncate">
+                    {franchise?.name || profile?.display_name || 'Franchise Owner'}
+                  </span>
+                  {franchise?.short_code && (
+                    <span
+                      className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded"
+                      style={{
+                        backgroundColor: `${franchise.primary_color || '#F59E0B'}28`,
+                        color: franchise.primary_color || '#F59E0B'
+                      }}
+                    >
+                      {franchise.short_code}
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-slate-400 truncate">
+                  {profile?.display_name || profile?.email || 'Signed in'}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              {onBackToHub && (
+                <button
+                  type="button"
+                  onClick={onBackToHub}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-sky-300 transition"
+                >
+                  ← Tournaments
+                </button>
+              )}
+              {onOpenStudio && (
+                <button
+                  type="button"
+                  onClick={onOpenStudio}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-amber-300 transition"
+                >
+                  <Palette className="w-3.5 h-3.5" />
+                  Franchise Studio
+                </button>
+              )}
+              {onSignOut && (
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-rose-300 transition"
+                  title="Sign out"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Sign Out</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Broadcast Hero Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-bold tracking-widest uppercase mb-3">
