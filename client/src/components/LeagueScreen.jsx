@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Trophy,
   RefreshCw,
@@ -21,11 +21,13 @@ import {
   MicOff,
   Download
 } from 'lucide-react';
-import { TeamLogo } from './TeamCrests';
+import { TeamLogo, ChampionBadge } from './TeamCrests';
 import { SquadDrawer } from './SquadDrawer';
 import { PlayerAvatar } from './PlayerAvatar';
 import { LiveMatchBroadcast } from './LiveMatchBroadcast';
 import { MatchErrorBoundary } from './MatchErrorBoundary';
+import { ChampionshipCeremony } from './ChampionshipCeremony';
+import { downloadChampionPoster } from '../utils/generateChampionPoster';
 import { announcerVoice } from '../utils/announcerVoice';
 import { formatLakhs, PITCH_META } from '../utils/formatters';
 
@@ -68,15 +70,42 @@ export function LeagueScreen({
   onRequestBallChange,
   onRematch,
   onPlayAgain,
-  onLeaveRoom
+  onLeaveRoom,
+  onSendReaction,
+  championSummary = null
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTeamId, setDrawerTeamId] = useState(myTeamId);
   const [expandedMatchNo, setExpandedMatchNo] = useState(null);
+  const [ceremonyOpen, setCeremonyOpen] = useState(false);
+  const ceremonyShownForRef = useRef('');
 
   const isHost = room.hostId === myTeamId;
   const tournament = room.tournament;
   const league = room.leagueResult;
+  const activeSummary = championSummary || tournament?.seasonSummary || null;
+  const liveMatchForGate = tournament?.liveMatch || null;
+  const activeRevealForGate =
+    liveReveal && liveMatchForGate && liveReveal.fixtureId === liveMatchForGate.fixtureId
+      ? liveReveal
+      : null;
+  const finalBallSettled =
+    !liveMatchForGate ||
+    (liveMatchForGate.status === 'FINISHED' &&
+      (!activeRevealForGate || activeRevealForGate.overDone));
+
+  // Synced trigger: wait until Final's winning ball finishes animating before launching ceremony!
+  useEffect(() => {
+    if (tournament?.stage !== 'COMPLETED' || !activeSummary?.completedAt) return undefined;
+    if (!finalBallSettled) return undefined;
+    if (ceremonyShownForRef.current === activeSummary.completedAt) return undefined;
+    const tid = setTimeout(() => {
+      ceremonyShownForRef.current = activeSummary.completedAt;
+      setCeremonyOpen(true);
+    }, 650);
+    return () => clearTimeout(tid);
+  }, [tournament?.stage, activeSummary?.completedAt, finalBallSettled]);
+
   if (!tournament && !league) return null;
 
   const standings = tournament?.standings || league?.standings || [];
@@ -262,19 +291,41 @@ export function LeagueScreen({
               </div>
 
               {champion.ratings && (
-                <div className="grid grid-cols-3 gap-3 text-center">
-                  <div className="bg-slate-950/80 border border-slate-800 rounded-2xl px-4 py-3">
-                    <div className="text-[10px] font-bold uppercase text-sky-400">BAT</div>
-                    <div className="font-mono text-2xl font-bold text-white">{champion.ratings.batting}</div>
+                <div className="space-y-2.5">
+                  <div className="grid grid-cols-3 gap-3 text-center">
+                    <div className="bg-slate-950/80 border border-slate-800 rounded-2xl px-4 py-3">
+                      <div className="text-[10px] font-bold uppercase text-sky-400">BAT</div>
+                      <div className="font-mono text-2xl font-bold text-white">{champion.ratings.batting}</div>
+                    </div>
+                    <div className="bg-slate-950/80 border border-slate-800 rounded-2xl px-4 py-3">
+                      <div className="text-[10px] font-bold uppercase text-emerald-400">BOWL</div>
+                      <div className="font-mono text-2xl font-bold text-white">{champion.ratings.bowling}</div>
+                    </div>
+                    <div className="bg-slate-950/80 border border-amber-500/40 rounded-2xl px-4 py-3">
+                      <div className="text-[10px] font-bold uppercase text-amber-400">OVR</div>
+                      <div className="font-mono text-2xl font-bold text-amber-300">{champion.ratings.overall}</div>
+                    </div>
                   </div>
-                  <div className="bg-slate-950/80 border border-slate-800 rounded-2xl px-4 py-3">
-                    <div className="text-[10px] font-bold uppercase text-emerald-400">BOWL</div>
-                    <div className="font-mono text-2xl font-bold text-white">{champion.ratings.bowling}</div>
-                  </div>
-                  <div className="bg-slate-950/80 border border-amber-500/40 rounded-2xl px-4 py-3">
-                    <div className="text-[10px] font-bold uppercase text-amber-400">OVR</div>
-                    <div className="font-mono text-2xl font-bold text-amber-300">{champion.ratings.overall}</div>
-                  </div>
+                  {activeSummary && (
+                    <div className="flex flex-wrap gap-2 justify-center sm:justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setCeremonyOpen(true)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs uppercase active:scale-95 transition"
+                      >
+                        <Trophy className="w-3.5 h-3.5" />
+                        Replay Ceremony
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => downloadChampionPoster(activeSummary)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-amber-200 font-bold text-xs uppercase active:scale-95 transition"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Champion Poster
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -564,10 +615,20 @@ export function LeagueScreen({
                       <td className="py-3 px-2">
                         <div className="flex items-center gap-2.5">
                           <TeamLogo logo={row.logo} color={row.color} size="xs" />
-                          <span className="font-bold text-white">
-                            {row.teamName}
+                          <span className="font-bold text-white flex items-center gap-1.5 flex-wrap">
+                            <span>{row.teamName}</span>
+                            {(() => {
+                              const roomTeam = room.teams.find((tm) => tm.id === row.teamId);
+                              return (
+                                <ChampionBadge
+                                  titlesWon={roomTeam?.titlesWon}
+                                  isDefendingChamp={roomTeam?.isDefendingChamp}
+                                  compact
+                                />
+                              );
+                            })()}
                             {row.teamId === myTeamId && (
-                              <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-200">
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-200">
                                 You
                               </span>
                             )}
@@ -703,6 +764,23 @@ export function LeagueScreen({
         onClose={() => setDrawerOpen(false)}
         room={room}
         initialTeamId={drawerTeamId}
+      />
+
+      <ChampionshipCeremony
+        isOpen={ceremonyOpen}
+        summary={activeSummary}
+        onClose={() => setCeremonyOpen(false)}
+        onViewTrophyCabinet={() => {
+          setCeremonyOpen(false);
+          inspectTeam(activeSummary?.champion?.teamId || myTeamId);
+        }}
+        onContinueOffSeason={() => {
+          setCeremonyOpen(false);
+          if (isHost && onCloseLiveMatch && tournament?.liveMatch) {
+            onCloseLiveMatch();
+          }
+        }}
+        onSendReaction={onSendReaction}
       />
     </div>
   );

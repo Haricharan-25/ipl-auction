@@ -465,12 +465,14 @@ export function createSeasonRouter(io, roomManager) {
       }
 
       const prevNum = Math.max(1, (Number(season.season_number) || 1) - 1);
-      const { data: prevSeason } = await supabaseAdmin
-        .from('seasons')
-        .select('id')
-        .eq('tournament_id', season.tournament_id)
-        .eq('season_number', prevNum)
-        .maybeSingle();
+      const { data: prevSeason } = prevNum
+        ? await supabaseAdmin
+            .from('seasons')
+            .select('id, champion_franchise_id')
+            .eq('tournament_id', season.tournament_id)
+            .eq('season_number', prevNum)
+            .maybeSingle()
+        : { data: null };
 
       if (!prevSeason) {
         return res.status(400).json({ ok: false, error: 'Previous season rosters not found.' });
@@ -614,12 +616,14 @@ export function createSeasonRouter(io, roomManager) {
       }
 
       const prevNum = Math.max(1, (Number(season.season_number) || 1) - 1);
-      const { data: prevSeason } = await supabaseAdmin
-        .from('seasons')
-        .select('id')
-        .eq('tournament_id', season.tournament_id)
-        .eq('season_number', prevNum)
-        .maybeSingle();
+      const { data: prevSeason } = prevNum
+        ? await supabaseAdmin
+            .from('seasons')
+            .select('id, champion_franchise_id')
+            .eq('tournament_id', season.tournament_id)
+            .eq('season_number', prevNum)
+            .maybeSingle()
+        : { data: null };
       if (!prevSeason) {
         return res.status(400).json({ ok: false, error: 'Previous season rosters not found.' });
       }
@@ -843,12 +847,14 @@ export function createSeasonRouter(io, roomManager) {
       }
 
       const prevNum = Math.max(1, (Number(season.season_number) || 1) - 1);
-      const { data: prevSeason } = await supabaseAdmin
-        .from('seasons')
-        .select('id')
-        .eq('tournament_id', season.tournament_id)
-        .eq('season_number', prevNum)
-        .maybeSingle();
+      const { data: prevSeason } = prevNum
+        ? await supabaseAdmin
+            .from('seasons')
+            .select('id, champion_franchise_id')
+            .eq('tournament_id', season.tournament_id)
+            .eq('season_number', prevNum)
+            .maybeSingle()
+        : { data: null };
 
       const { data: prevRows } = prevSeason
         ? await supabaseAdmin.from('season_rosters').select('*').eq('season_id', prevSeason.id)
@@ -881,7 +887,10 @@ export function createSeasonRouter(io, roomManager) {
           .eq('id', ctx.tournament.id);
 
         const room = roomManager.createCarryForwardLeagueRoom({
-          tournament: ctx.tournament,
+          tournament: {
+            ...ctx.tournament,
+            defending_champion_franchise_id: prevSeason?.champion_franchise_id || null
+          },
           season: { ...season, mode: 'CARRY_FORWARD' },
           franchises: ctx.franchises,
           clonedRosters: cloneRows,
@@ -960,7 +969,10 @@ export function createSeasonRouter(io, roomManager) {
         .eq('id', ctx.tournament.id);
 
       const room = roomManager.createTournamentAuctionRoom({
-        tournament: ctx.tournament,
+        tournament: {
+          ...ctx.tournament,
+          defending_champion_franchise_id: prevSeason?.champion_franchise_id || null
+        },
         season: { ...season, mode: 'FRESH_AUCTION' },
         franchises: ctx.franchises,
         hostUserId: req.user.id,

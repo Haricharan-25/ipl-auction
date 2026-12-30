@@ -19,7 +19,7 @@ import {
   RefreshCw,
   ShieldAlert
 } from 'lucide-react';
-import { TeamLogo } from './TeamCrests';
+import { TeamLogo, ChampionBadge } from './TeamCrests';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PreMatchSequence } from './PreMatchSequence';
 import { PersonalityBadge, PERSONALITY_META } from './PersonalityBadge';
@@ -1163,8 +1163,13 @@ export function LiveMatchBroadcast({
               <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 {match.currentInnings === 1 ? '1st Innings Batting' : '2nd Innings Chasing'}
               </div>
-              <div className="font-display text-2xl font-extrabold text-white">
-                {match.battingTeam.name}
+              <div className="font-display text-2xl font-extrabold text-white flex items-center gap-2 flex-wrap">
+                <span>{match.battingTeam.name}</span>
+                <ChampionBadge
+                  titlesWon={myTeam?.id === match.battingTeam.id ? myTeam?.titlesWon : 0}
+                  isDefendingChamp={myTeam?.id === match.battingTeam.id && Boolean(myTeam?.isDefendingChamp)}
+                  compact
+                />
               </div>
               <div className="flex items-baseline gap-3 mt-0.5 tabular-nums">
                 <span className="font-mono text-4xl font-extrabold text-amber-300">

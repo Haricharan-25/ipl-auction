@@ -12,7 +12,7 @@ import {
   LogOut,
   Share2
 } from 'lucide-react';
-import { TeamLogo } from './TeamCrests';
+import { TeamLogo, ChampionBadge } from './TeamCrests';
 import { TeamCustomizer } from './TeamCustomizer';
 import { formatLakhs, VENUE_OPTIONS } from '../utils/formatters';
 
@@ -160,14 +160,23 @@ export function LobbyScreen({
                   key={t.id}
                   className="relative rounded-2xl p-3.5 border bg-slate-950/70 flex items-center gap-3.5 transition"
                   style={{
-                    borderColor: isMe ? t.color : 'rgba(51, 65, 85, 0.7)',
-                    boxShadow: isMe ? `0 0 22px ${t.color}22` : undefined
+                    borderColor: t.isDefendingChamp
+                      ? '#fbbf24'
+                      : isMe
+                      ? t.color
+                      : 'rgba(51, 65, 85, 0.7)',
+                    boxShadow: t.isDefendingChamp
+                      ? '0 0 22px rgba(251, 191, 36, 0.25)'
+                      : isMe
+                      ? `0 0 22px ${t.color}22`
+                      : undefined
                   }}
                 >
                   <TeamLogo logo={t.logo} color={t.color} size="md" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="font-bold text-white truncate">{t.teamName}</span>
+                      <ChampionBadge titlesWon={t.titlesWon} isDefendingChamp={t.isDefendingChamp} compact />
                       {teamIsHost && (
                         <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold uppercase">
                           <Crown className="w-2.5 h-2.5" /> Host

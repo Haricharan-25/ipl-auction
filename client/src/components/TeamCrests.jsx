@@ -160,3 +160,38 @@ export function TeamLogo({ logo, color = '#F59E0B', size = 'md', shortCode = '',
     </div>
   );
 }
+
+/**
+ * Compact permanent Championship Flex badge:
+ * - Gold `★` stars matching `titlesWon` (e.g., `★★` for 2-time winners)
+ * - Optional subtle gold `DEFENDING CHAMP` pill for the reigning champion
+ */
+export function ChampionBadge({ titlesWon = 0, isDefendingChamp = false, compact = false }) {
+  const count = Math.max(0, Number(titlesWon) || 0);
+  if (count <= 0 && !isDefendingChamp) return null;
+
+  const starsText = count > 5 ? `★×${count}` : '★'.repeat(count);
+
+  return (
+    <span className="inline-flex items-center gap-1 shrink-0 align-middle">
+      {count > 0 && (
+        <span
+          className="text-amber-400 font-bold leading-none drop-shadow-[0_0_6px_rgba(251,191,36,0.55)]"
+          style={{ fontSize: compact ? '10px' : '11px' }}
+          title={`${count} Title${count === 1 ? '' : 's'} Won`}
+        >
+          {starsText}
+        </span>
+      )}
+      {isDefendingChamp && (
+        <span
+          className={`uppercase font-extrabold tracking-wider rounded border border-amber-400/70 bg-gradient-to-r from-amber-500/25 via-yellow-400/20 to-amber-500/25 text-amber-200 leading-none ${
+            compact ? 'text-[8px] px-1 py-0.5' : 'text-[9px] px-1.5 py-0.5'
+          }`}
+        >
+          {compact ? 'CHAMP' : 'DEFENDING CHAMP'}
+        </span>
+      )}
+    </span>
+  );
+}

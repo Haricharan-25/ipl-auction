@@ -131,9 +131,12 @@ export function createTournamentState(teams, pitchType = 'RANDOM') {
     orangeCap: null,
     purpleCap: null,
     mvpAward: null,
+    maxSixes: null,
     orangeLeaderboard: [],
     purpleLeaderboard: [],
     mvpLeaderboard: [],
+    maxSixesLeaderboard: [],
+    seasonSummary: null,
     champion: null,
     championMargin: '',
     awards: computeAuctionAwards(teams, prepared)
@@ -235,9 +238,135 @@ function accumulatePlayerStats(tournament, matchResult) {
     .sort((a, b) => b.impactPoints - a.impactPoints)
     .slice(0, 5);
 
+  tournament.maxSixesLeaderboard = [...allStats]
+    .filter((s) => s.sixes > 0)
+    .sort((a, b) => b.sixes - a.sixes || b.runs - a.runs)
+    .slice(0, 5);
+
   tournament.orangeCap = tournament.orangeLeaderboard[0] || null;
   tournament.purpleCap = tournament.purpleLeaderboard[0] || null;
   tournament.mvpAward = tournament.mvpLeaderboard[0] || null;
+  tournament.maxSixes = tournament.maxSixesLeaderboard[0] || null;
+}
+
+/**
+ * Builds the canonical `seasonSummary` payload for the Championship Ceremony,
+ * Champion Poster, and Supabase persistence (additive inside `seasons.awards_json`).
+ */
+export function buildSeasonSummary(tournament, teamsById = new Map(), finalResult = null, seasonNumber = 1) {
+  if (!tournament?.champion) return null;
+  const champTeam = teamsById.get(tournament.champion.teamId) || null;
+  const fin =
+    finalResult ||
+    (tournament.playoffFixtures || []).find((f) => f.stage === 'FINAL' && f.result)?.result ||
+    tournament.completedMatches?.[tournament.completedMatches.length - 1] ||
+    null;
+
+  const runnerId = fin
+    ? fin.loserId ||
+      (fin.teamA?.id === tournament.champion.teamId ? fin.teamB?.id : fin.teamA?.id)
+    : tournament.standings?.find((s) => s.teamId !== tournament.champion.teamId)?.teamId || null;
+  const runnerRow = tournament.standings?.find((s) => s.teamId === runnerId) || null;
+  const runnerTeam = runnerId ? teamsById.get(runnerId) || null : null;
+
+  const xiIds =
+    champTeam?.battingOrder?.length > 0
+      ? champTeam.battingOrder
+      : champTeam?.playingXI?.length > 0
+      ? champTeam.playingXI
+      : [];
+  const squadMap = new Map((champTeam?.squad || []).map((p) => [p.id, p]));
+  const winningXI = xiIds.map((id) => squadMap.get(id)).filter(Boolean);
+  const captainPlayer =
+    winningXI.find((p) => p.id === champTeam?.captainId) || winningXI[0] || null;
+
+  const orange = tournament.orangeCap
+    ? {
+        ...tournament.orangeCap,
+        avg:
+          tournament.orangeCap.dismissals > 0
+            ? Number((tournament.orangeCap.runs / tournament.orangeCap.dismissals).toFixed(1))
+            : tournament.orangeCap.runs
+      }
+    : null;
+
+  const potf = fin?.mvpPlayer
+    ? {
+        ...fin.mvpPlayer,
+        teamName: fin.mvpPlayer.teamName || tournament.champion.teamName,
+        teamColor: fin.mvpPlayer.teamColor || tournament.champion.color,
+        statsText: fin.mvp || ''
+      }
+    : fin?.mvp
+    ? {
+        id: null,
+        name: String(fin.mvp).split('(')[0].trim(),
+        role: 'AR',
+        imageUrl: null,
+        teamName: tournament.champion.teamName,
+        teamColor: tournament.champion.color,
+        statsText: String(fin.mvp)
+      }
+    : null;
+
+  const scoreline =
+    fin?.firstInnings && fin?.secondInnings
+      ? `${fin.teamA?.name || 'Team A'} ${fin.firstInnings.runs}/${fin.firstInnings.wickets} (${fin.firstInnings.overs}) vs ${fin.teamB?.name || 'Team B'} ${fin.secondInnings.runs}/${fin.secondInnings.wickets} (${fin.secondInnings.overs})`
+      : '';
+
+  return {
+    seasonNumber: Number(seasonNumber) || 1,
+    champion: {
+      teamId: tournament.champion.teamId,
+      franchiseId: champTeam?.franchiseId || null,
+      name: tournament.champion.teamName,
+      shortCode:
+        champTeam?.shortCode ||
+        String(tournament.champion.teamName || 'CHM')
+          .split(/\s+/)
+          .map((w) => w[0])
+          .join('')
+          .slice(0, 3)
+          .toUpperCase(),
+      primaryColor: champTeam?.color || tournament.champion.color || '#F59E0B',
+      secondaryColor: champTeam?.secondaryColor || '#1E293B',
+      logo: champTeam?.logo || tournament.champion.logo || null,
+      logoUrl: champTeam?.logo?.type === 'upload' ? champTeam.logo.value : null,
+      motto: champTeam?.motto || 'Built at the Auction. Crowned on the Field.',
+      captainName: captainPlayer?.name || 'Skipper',
+      finalMargin: tournament.championMargin || fin?.resultText || 'Champions',
+      finalScoreline: scoreline,
+      playingXI: winningXI.map((p) => ({
+        id: p.id,
+        name: p.name,
+        role: p.role,
+        isCaptain: p.id === champTeam?.captainId
+      }))
+    },
+    runnerUp: runnerRow || runnerTeam
+      ? {
+          teamId: runnerId,
+          franchiseId: runnerTeam?.franchiseId || null,
+          name: runnerTeam?.teamName || runnerRow?.teamName || 'Runner-Up',
+          shortCode:
+            runnerTeam?.shortCode ||
+            String(runnerTeam?.teamName || runnerRow?.teamName || 'RNR')
+              .slice(0, 3)
+              .toUpperCase(),
+          primaryColor: runnerTeam?.color || runnerRow?.color || '#64748B',
+          logo: runnerTeam?.logo || runnerRow?.logo || null,
+          logoUrl: runnerTeam?.logo?.type === 'upload' ? runnerTeam.logo.value : null
+        }
+      : null,
+    awards: {
+      playerOfFinal: potf,
+      orangeCap: orange,
+      purpleCap: tournament.purpleCap || null,
+      mvp: tournament.mvpAward || null,
+      maxSixes: tournament.maxSixes || null
+    },
+    completedAt: new Date().toISOString()
+  };
 }
 
 function fillFixtureTeams(fixture, standingsMap) {
@@ -527,9 +656,12 @@ export function serializeTournament(tournament, liveMatch = null) {
     orangeCap: tournament.orangeCap,
     purpleCap: tournament.purpleCap,
     mvpAward: tournament.mvpAward,
+    maxSixes: tournament.maxSixes || null,
     orangeLeaderboard: tournament.orangeLeaderboard,
     purpleLeaderboard: tournament.purpleLeaderboard,
     mvpLeaderboard: tournament.mvpLeaderboard,
+    maxSixesLeaderboard: tournament.maxSixesLeaderboard || [],
+    seasonSummary: tournament.seasonSummary || null,
     champion: tournament.champion,
     championMargin: tournament.championMargin,
     awards: tournament.awards

@@ -429,20 +429,36 @@ export async function persistSeasonCompletion({
   seasonNumber,
   tournamentName,
   championFranchiseId,
-  runnerUpFranchiseId
+  runnerUpFranchiseId,
+  seasonSummary = null
 }) {
   if (!supabaseAdmin || !tournamentId || !seasonId || !championFranchiseId) {
     return { ok: false, skipped: true };
   }
   try {
+    const seasonPatch = {
+      phase: 'COMPLETED',
+      champion_franchise_id: championFranchiseId,
+      runner_up_franchise_id: runnerUpFranchiseId || null,
+      completed_at: new Date().toISOString()
+    };
+
+    // Safely merge seasonSummary into existing JSONB `awards_json` (no DB migration required)
+    if (seasonSummary) {
+      const { data: existingSeason } = await supabaseAdmin
+        .from('seasons')
+        .select('awards_json')
+        .eq('id', seasonId)
+        .maybeSingle();
+      seasonPatch.awards_json = {
+        ...(existingSeason?.awards_json || {}),
+        seasonSummary
+      };
+    }
+
     await supabaseAdmin
       .from('seasons')
-      .update({
-        phase: 'COMPLETED',
-        champion_franchise_id: championFranchiseId,
-        runner_up_franchise_id: runnerUpFranchiseId || null,
-        completed_at: new Date().toISOString()
-      })
+      .update(seasonPatch)
       .eq('id', seasonId);
 
     await supabaseAdmin

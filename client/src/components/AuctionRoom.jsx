@@ -22,7 +22,7 @@ import {
   Mic,
   MicOff
 } from 'lucide-react';
-import { TeamLogo } from './TeamCrests';
+import { TeamLogo, ChampionBadge } from './TeamCrests';
 import { SquadDrawer } from './SquadDrawer';
 import { PlayerAvatar } from './PlayerAvatar';
 import { LiveBanter } from './LiveBanter';
@@ -899,18 +899,33 @@ export function AuctionRoom({
 
                     {auction.highestBidderId ? (
                       <div
-                        className="md:mt-2.5 inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950 border shrink-0 max-w-[175px] md:max-w-none"
-                        style={{ borderColor: `${auction.highestBidderColor}88` }}
+                        className={`md:mt-2.5 inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950 border shrink-0 max-w-[195px] md:max-w-none ${
+                          highestTeam?.isDefendingChamp
+                            ? 'ring-2 ring-amber-400/70 shadow-[0_0_24px_rgba(251,191,36,0.35)] animate-pulse'
+                            : ''
+                        }`}
+                        style={{
+                          borderColor: highestTeam?.isDefendingChamp
+                            ? '#fbbf24'
+                            : `${auction.highestBidderColor}88`
+                        }}
                       >
                         <TeamLogo
                           logo={highestTeam?.logo}
                           color={auction.highestBidderColor}
                           size="xs"
                         />
-                        <span className="text-xs font-bold text-white truncate">
-                          {auction.highestBidderName}
-                          {auction.highestBidderId === myTeamId ? ' (You)' : ''}
-                        </span>
+                        <div className="min-w-0 flex flex-col">
+                          <span className="text-xs font-bold text-white truncate">
+                            {auction.highestBidderName}
+                            {auction.highestBidderId === myTeamId ? ' (You)' : ''}
+                          </span>
+                          <ChampionBadge
+                            titlesWon={highestTeam?.titlesWon}
+                            isDefendingChamp={highestTeam?.isDefendingChamp}
+                            compact
+                          />
+                        </div>
                       </div>
                     ) : (
                       <div className="md:mt-2 text-xs text-slate-500 font-medium">
@@ -1084,7 +1099,11 @@ export function AuctionRoom({
                     onKeyDown={(e) => e.key === 'Enter' && openSquadFor(t.id)}
                     className={`min-w-[168px] snap-start md:min-w-0 rounded-xl p-2.5 border cursor-pointer transition shrink-0 ${
                       isLeader
-                        ? 'bg-slate-800/90 border-white shadow-lg'
+                        ? t.isDefendingChamp
+                          ? 'bg-amber-950/35 border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.3)]'
+                          : 'bg-slate-800/90 border-white shadow-lg'
+                        : t.isDefendingChamp
+                        ? 'bg-slate-950/70 border-amber-400/50 hover:border-amber-300'
                         : 'bg-slate-950/60 border-slate-800 hover:border-slate-600'
                     }`}
                     style={
@@ -1095,9 +1114,12 @@ export function AuctionRoom({
                   >
                     <div className="flex items-center gap-2 mb-1.5">
                       <TeamLogo logo={t.logo} color={t.color} size="xs" />
-                      <span className="text-xs font-bold text-white truncate flex-1">
-                        {t.teamName}
-                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-bold text-white truncate">
+                          {t.teamName}
+                        </div>
+                        <ChampionBadge titlesWon={t.titlesWon} isDefendingChamp={t.isDefendingChamp} compact />
+                      </div>
                       {teamPassed && (
                         <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-rose-950/80 border border-rose-500/50 text-rose-300 shrink-0">
                           PASSED

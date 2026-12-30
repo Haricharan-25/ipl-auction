@@ -67,7 +67,8 @@ import {
   getNextPlayableFixture,
   simulateAllRemainingLeagueFixtures,
   serializeTournament,
-  buildLeagueResultCompatibility
+  buildLeagueResultCompatibility,
+  buildSeasonSummary
 } from './engine/tournamentEngine.js';
 import {
   persistAuctionRosters,
@@ -3942,6 +3943,14 @@ export class RoomManager {
         franchiseId: fid,
         ownerUserId: f.owner_user_id,
         shortCode: f.short_code || '',
+        secondaryColor: f.secondary_color || '#1E293B',
+        motto: f.motto || '',
+        titlesWon: Number(f.total_titles) || 0,
+        isDefendingChamp: Boolean(
+          tournament.defending_champion_franchise_id
+            ? tournament.defending_champion_franchise_id === fid
+            : false
+        ),
         teamName: this.sanitizeTeamName(f.name, `Franchise ${idx + 1}`),
         color: this.sanitizeColor(f.primary_color, TEAM_COLORS[idx % TEAM_COLORS.length]),
         logo: this.sanitizeLogo(logo, `crest-${(idx % 8) + 1}`),
@@ -4110,6 +4119,14 @@ export class RoomManager {
         franchiseId: fid,
         ownerUserId: f.owner_user_id,
         shortCode: f.short_code || '',
+        secondaryColor: f.secondary_color || '#1E293B',
+        motto: f.motto || '',
+        titlesWon: Number(f.total_titles) || 0,
+        isDefendingChamp: Boolean(
+          tournament.defending_champion_franchise_id
+            ? tournament.defending_champion_franchise_id === fid
+            : false
+        ),
         teamName: this.sanitizeTeamName(f.name, `Franchise ${idx + 1}`),
         color: this.sanitizeColor(f.primary_color, TEAM_COLORS[idx % TEAM_COLORS.length]),
         logo: this.sanitizeLogo(logo, `crest-${(idx % 8) + 1}`),
@@ -4195,12 +4212,40 @@ export class RoomManager {
   _persistMatchIfLinked(room, result) {
     try {
       const meta = room?.tournamentMeta;
+      const teamsById = new Map((room.teams || []).map((t) => [t.id, t]));
+
+      // Always build seasonSummary + crown defending champ for ANY Final (standalone OR Supabase tournament)
+      if (room.tournament?.stage === 'COMPLETED' && !room.tournament.seasonSummary) {
+        const champId = room.tournament.champion?.teamId || room.tournament.champion?.id;
+        const champTeam = teamsById.get(champId);
+        const summary = buildSeasonSummary(
+          room.tournament,
+          teamsById,
+          result,
+          meta?.seasonNumber || 1
+        );
+        room.tournament.seasonSummary = summary;
+        for (const t of room.teams || []) {
+          t.isDefendingChamp = t.id === champId;
+        }
+        if (champTeam) {
+          champTeam.titlesWon = (Number(champTeam.titlesWon) || 0) + 1;
+        }
+        if (summary) {
+          this.io.to(room.code).emit('tournament:champion_crowned', {
+            tournamentId: meta?.tournamentId || null,
+            seasonId: meta?.seasonId || null,
+            seasonNumber: meta?.seasonNumber || 1,
+            seasonSummary: summary
+          });
+        }
+      }
+
       if (!meta?.seasonId || !result) return;
       const matchKey = String(result.fixtureId || result.matchNo || `${result.teamA?.id}-${result.teamB?.id}-${result.stage}`);
       if (meta.persistedMatchKeys.has(matchKey)) return;
       meta.persistedMatchKeys.add(matchKey);
 
-      const teamsById = new Map((room.teams || []).map((t) => [t.id, t]));
       Promise.resolve(
         persistMatchResult({
           seasonId: meta.seasonId,
@@ -4220,7 +4265,12 @@ export class RoomManager {
       if (room.tournament?.stage === 'COMPLETED' && !meta.completionPersisted) {
         meta.completionPersisted = true;
         const champTeam = teamsById.get(room.tournament.champion?.id || room.tournament.champion?.teamId);
-        const runnerTeam = teamsById.get(room.tournament.runnerUp?.id || room.tournament.runnerUp?.teamId);
+        const runnerId =
+          result?.loserId ||
+          room.tournament.runnerUp?.id ||
+          room.tournament.runnerUp?.teamId ||
+          room.tournament.standings?.find((s) => s.teamId !== champTeam?.id)?.teamId;
+        const runnerTeam = runnerId ? teamsById.get(runnerId) : null;
         if (champTeam?.franchiseId) {
           Promise.resolve(
             persistSeasonCompletion({
@@ -4229,7 +4279,8 @@ export class RoomManager {
               seasonNumber: meta.seasonNumber,
               tournamentName: meta.tournamentName,
               championFranchiseId: champTeam.franchiseId,
-              runnerUpFranchiseId: runnerTeam?.franchiseId || null
+              runnerUpFranchiseId: runnerTeam?.franchiseId || null,
+              seasonSummary: room.tournament.seasonSummary || null
             })
           ).catch((err) => console.warn('[TOURNAMENT DB] completion hook error:', err?.message));
         }

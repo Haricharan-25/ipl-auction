@@ -195,6 +195,7 @@ export default function App() {
   const [phaseBanner, setPhaseBanner] = useState(null);
   const [toast, setToast] = useState('');
   const [reactions, setReactions] = useState([]);
+  const [championSummary, setChampionSummary] = useState(null);
 
   const syncClock = useCallback((serverTime) => {
     if (typeof serverTime !== 'number' || !Number.isFinite(serverTime)) return;
@@ -1192,6 +1193,12 @@ export default function App() {
       showError(payload?.error || payload?.message || 'Server error while updating match.');
     });
 
+    socket.on('tournament:champion_crowned', (payload) => {
+      if (payload?.seasonSummary) {
+        setChampionSummary(payload.seasonSummary);
+      }
+    });
+
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
         requestSync();
@@ -1824,10 +1831,24 @@ export default function App() {
             reconnectToken: activeSessionRef.current?.reconnectToken
           })
         }
-        onRematch={() => emitWithAck('rematch_league')}
-        onPlayAgain={() => emitWithAck('play_again')}
+        onSendReaction={(emoji) => {
+          const socket = socketRef.current;
+          if (socket?.connected) {
+            socket.emit('send_reaction', { roomCode: room.code, emoji });
+          }
+        }}
+        championSummary={championSummary || room.tournament?.seasonSummary || null}
+        onRematch={() => {
+          setChampionSummary(null);
+          emitWithAck('rematch_league');
+        }}
+        onPlayAgain={() => {
+          setChampionSummary(null);
+          emitWithAck('play_again');
+        }}
         onLeaveRoom={handleLeaveRoom}
       />
+      <ReactionOverlay reactions={reactions} />
       <BroadcastStinger stinger={stinger} />
       <DrsBroadcastModal
         drsData={drsOverlay}

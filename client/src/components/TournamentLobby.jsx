@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
-import { TeamLogo } from './TeamCrests';
+import { TeamLogo, ChampionBadge } from './TeamCrests';
 import { OffSeasonWarRoom } from './OffSeasonWarRoom';
 import { SeasonFinaleModal } from './SeasonFinaleModal';
 import { formatLakhs } from '../utils/formatters';
@@ -570,11 +570,18 @@ export function TournamentLobby({
 
                 {/* Participating Franchises Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                  {franchises.map((f) => (
+                  {franchises.map((f) => {
+                    const lastCompleted = (seasons || []).find((s) => s.phase === 'COMPLETED' && s.champion_franchise_id);
+                    const isDefending = Boolean(
+                      lastCompleted && lastCompleted.champion_franchise_id === (f.id || f.franchise_id)
+                    );
+                    return (
                     <div
                       key={f.id || f.franchise_id}
-                      className="bg-slate-900/80 border rounded-2xl p-4 space-y-3 shadow-lg"
-                      style={{ borderColor: `${f.primary_color || '#F59E0B'}66` }}
+                      className={`bg-slate-900/80 border rounded-2xl p-4 space-y-3 shadow-lg ${
+                        isDefending ? 'ring-1 ring-amber-400/60 shadow-[0_0_24px_rgba(251,191,36,0.2)]' : ''
+                      }`}
+                      style={{ borderColor: isDefending ? '#fbbf24' : `${f.primary_color || '#F59E0B'}66` }}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <TeamLogo logo={franchiseToLogo(f)} color={f.primary_color || '#F59E0B'} size="md" />
@@ -589,8 +596,11 @@ export function TournamentLobby({
                         </span>
                       </div>
                       <div>
-                        <div className="font-display text-lg font-bold uppercase text-white truncate">
-                          {f.name}
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <div className="font-display text-lg font-bold uppercase text-white truncate">
+                            {f.name}
+                          </div>
+                          <ChampionBadge titlesWon={f.total_titles} isDefendingChamp={isDefending} compact />
                         </div>
                         <p className="text-[11px] text-slate-400 italic truncate">
                           “{f.motto || 'Ready for auction night'}”
@@ -603,7 +613,8 @@ export function TournamentLobby({
                         </span>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {/* Friendly Lobby Reaction + Banter Bar */}

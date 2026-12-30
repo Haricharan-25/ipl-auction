@@ -511,6 +511,61 @@ class SoundEngine {
       osc.stop(t + 0.36);
     });
   }
+
+  /**
+   * Triumphant Championship fanfare + stadium crowd cheer swell (zero external audio files).
+   */
+  playChampionshipFanfare() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // 1. Stadium crowd cheer (bandpass-filtered noise swell)
+    const cheerLen = Math.floor(ctx.sampleRate * 2.6);
+    const buf = ctx.createBuffer(1, cheerLen, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < cheerLen; i++) {
+      data[i] = (Math.random() * 2 - 1) * 0.45;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(950, now);
+    bp.Q.setValueAtTime(0.75, now);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.001, now);
+    ng.gain.linearRampToValueAtTime(0.11, now + 0.35);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 2.55);
+    noise.connect(bp);
+    bp.connect(ng);
+    ng.connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + 2.6);
+
+    // 2. Heroic brass-like triad fanfare (C5 - E5 - G5 - C6)
+    const notes = [
+      { f: 523.25, t: 0.0, d: 0.24 },
+      { f: 659.25, t: 0.16, d: 0.24 },
+      { f: 783.99, t: 0.32, d: 0.26 },
+      { f: 1046.5, t: 0.50, d: 1.05 },
+      { f: 783.99, t: 0.50, d: 1.05 },
+      { f: 659.25, t: 0.50, d: 1.05 }
+    ];
+    notes.forEach(({ f, t, d }) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, now + t);
+      gain.gain.setValueAtTime(0.001, now + t);
+      gain.gain.linearRampToValueAtTime(0.095, now + t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + t + d);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + t);
+      osc.stop(now + t + d + 0.03);
+    });
+  }
 }
 
 export const soundEngine = new SoundEngine();
