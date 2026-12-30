@@ -42,6 +42,46 @@ const MATCHUP_BEATS = {
   COOL: 'AGGRESSIVE'
 };
 
+export function isNonBowlerPlayer(player) {
+  const role = String(player?.role || 'BAT').toUpperCase();
+  return role === 'BAT' || role === 'WK';
+}
+
+/**
+ * Strict role-based effective bowling skill computation.
+ * - BOWL: uses bowling rating (or overall if single rating exists) + phase/captain scaling.
+ * - AR: uses bowling rating (or max(62, overall - 5) if single rating exists) + phase/captain scaling.
+ * - BAT / WK (non-bowlers): NEVER inherits batting OVR; hard-capped at 32–38 (or max 52 for genuine part-timers).
+ *   Strips all specialist phase and captain bowling bonuses.
+ */
+export function computeEffectiveBowlingSkill(player, overIdx = 0, options = {}) {
+  const { isCaptain = false } = options || {};
+  const role = String(player?.role || 'BAT').toUpperCase();
+  const rawBowl = Number(player?.ratings?.bowling);
+  const hasBowlRating = Number.isFinite(rawBowl) && rawBowl > 0;
+  const ovr = Number(player?.ratings?.overall) || 65;
+
+  if (role === 'BOWL') {
+    const base = hasBowlRating ? rawBowl : ovr;
+    const phaseScale = getBowlingPhaseScaling(player?.bowlingPhase, overIdx);
+    return Math.round(base * phaseScale.multiplier * (isCaptain ? 1.04 : 1));
+  }
+
+  if (role === 'AR') {
+    const base = hasBowlRating ? rawBowl : Math.max(62, ovr - 5);
+    const phaseScale = getBowlingPhaseScaling(player?.bowlingPhase, overIdx);
+    return Math.round(base * phaseScale.multiplier * (isCaptain ? 1.04 : 1));
+  }
+
+  // BAT / WK — pure emergency part-timer: NEVER use batting OVR, strip phase & captain bonuses
+  const isGenuinePartTimer =
+    Boolean(player?.isPartTimer) || (hasBowlRating && rawBowl >= 40);
+  if (isGenuinePartTimer) {
+    return Math.min(52, Math.max(32, Math.round(hasBowlRating ? rawBowl : 42)));
+  }
+  return Math.min(38, Math.max(32, Math.round(hasBowlRating ? rawBowl : 34)));
+}
+
 export function getMatchupResult(batterPers, bowlerPers) {
   const b = PERSONALITY_TYPES.includes(batterPers) ? batterPers : 'COOL';
   const bw = PERSONALITY_TYPES.includes(bowlerPers) ? bowlerPers : 'COOL';
@@ -223,8 +263,8 @@ export function triggerLiveImpactSub(matchState, teamId, subInPlayerId, subOutPl
         phase: phaseScale.overPhase,
         bowlerId: imp.id,
         bowler: { ...imp, isCaptain: false, isImpactPlayer: true },
-        phaseMatch: phaseScale.match,
-        effectiveBowling: Math.round((imp.ratings?.bowling || 50) * phaseScale.multiplier)
+        phaseMatch: isNonBowlerPlayer(imp) ? false : phaseScale.match,
+        effectiveBowling: computeEffectiveBowlingSkill(imp, nextIdx, { isCaptain: false })
       };
     }
   } else {
@@ -327,10 +367,8 @@ export function setNextOverBowler(matchState, bowlerId) {
     phase: phaseScale.overPhase,
     bowlerId: playerObj.id,
     bowler: { ...playerObj, isCaptain, isImpactPlayer: false },
-    phaseMatch: phaseScale.match,
-    effectiveBowling: Math.round(
-      (playerObj.ratings?.bowling || 50) * phaseScale.multiplier * (isCaptain ? 1.04 : 1)
-    )
+    phaseMatch: isNonBowlerPlayer(playerObj) ? false : phaseScale.match,
+    effectiveBowling: computeEffectiveBowlingSkill(playerObj, overIdx, { isCaptain })
   };
   return { ok: true, bowlerName: playerObj.name, overNumber: overIdx + 1 };
 }
@@ -420,27 +458,46 @@ export function resolveMatchPitch(roomPitchType = 'RANDOM') {
 }
 
 export function prepareTeamForMatch(team) {
-  const squadMap = new Map((team.squad || []).map((p) => [p.id, p]));
-  const xiIds =
-    Array.isArray(team.battingOrder) && team.battingOrder.length > 0
+  const safeSquad = Array.isArray(team?.squad) ? team.squad.filter(Boolean) : [];
+  const normalizedSquad = safeSquad.map((p, idx) => ({
+    ...p,
+    id: p.id || `fallback-${team?.id || 't'}-${idx}`,
+    name: p.name || `Player ${idx + 1}`,
+    role: p.role || 'BAT',
+    ratings: {
+      batting: Number(p.ratings?.batting) || 65,
+      bowling: Number(p.ratings?.bowling) || 40,
+      overall: Number(p.ratings?.overall) || 65
+    }
+  }));
+  const squadMap = new Map(normalizedSquad.map((p) => [p.id, p]));
+  const rawXiIds =
+    Array.isArray(team?.battingOrder) && team.battingOrder.length > 0
       ? team.battingOrder
-      : Array.isArray(team.playingXI) && team.playingXI.length > 0
+      : Array.isArray(team?.playingXI) && team.playingXI.length > 0
       ? team.playingXI
-      : pickOptimalPlayingXI(team.squad || []);
+      : pickOptimalPlayingXI(normalizedSquad);
 
-  const xi = xiIds.map((id) => squadMap.get(id)).filter(Boolean);
+  let xi = rawXiIds.map((id) => squadMap.get(id)).filter(Boolean);
+  if (xi.length === 0 && normalizedSquad.length > 0) {
+    xi = normalizedSquad.slice(0, 11);
+  }
   const xiSet = new Set(xi.map((p) => p.id));
-  const plan =
-    Array.isArray(team.bowlingPlan) && team.bowlingPlan.length === 20
+  const rawPlan =
+    Array.isArray(team?.bowlingPlan) && team.bowlingPlan.length === 20
       ? team.bowlingPlan
       : pickOptimalBowlingPlan(xi);
+  const plan =
+    Array.isArray(rawPlan) && rawPlan.length === 20
+      ? rawPlan
+      : Array.from({ length: 20 }, (_, i) => xi[i % Math.max(1, xi.length)]?.id).filter(Boolean);
 
   const captainId =
-    team.captainId && xiSet.has(team.captainId)
+    team?.captainId && xiSet.has(team.captainId)
       ? team.captainId
       : pickDefaultCaptainId(xi);
 
-  const impactCandidate = team.impactPlayerId ? squadMap.get(team.impactPlayerId) : null;
+  const impactCandidate = team?.impactPlayerId ? squadMap.get(team.impactPlayerId) : null;
   const xiOverseas = xi.filter((p) => p.isOverseas).length;
   const impactPlayer =
     impactCandidate &&
@@ -448,7 +505,7 @@ export function prepareTeamForMatch(team) {
     xiOverseas + (impactCandidate.isOverseas ? 1 : 0) <= 4
       ? impactCandidate
       : (() => {
-          const fallbackId = pickDefaultImpactPlayerId(team.squad || [], xi.map((p) => p.id));
+          const fallbackId = pickDefaultImpactPlayerId(normalizedSquad, xi.map((p) => p.id));
           return fallbackId ? squadMap.get(fallbackId) || null : null;
         })();
 
@@ -475,16 +532,15 @@ export function prepareTeamForMatch(team) {
   const bowlingOverDetails = plan.map((bowlerId, overIdx) => {
     const p = xiMap.get(bowlerId) || xi[0];
     const phaseScale = getBowlingPhaseScaling(p?.bowlingPhase, overIdx);
-    const baseBowl = p?.ratings?.bowling || 50;
     const isCaptain = p?.id === captainId;
-    // Captain gets +4% Effective Bowling OVR boost
+    const nonBowler = isNonBowlerPlayer(p);
     return {
       overIdx,
       phase: phaseScale.overPhase,
       bowlerId: p?.id || bowlerId,
       bowler: p ? { ...p, isCaptain, isImpactPlayer: false } : p,
-      phaseMatch: phaseScale.match,
-      effectiveBowling: Math.round(baseBowl * phaseScale.multiplier * (isCaptain ? 1.04 : 1))
+      phaseMatch: nonBowler ? false : phaseScale.match,
+      effectiveBowling: computeEffectiveBowlingSkill(p, overIdx, { isCaptain })
     };
   });
 
@@ -492,11 +548,11 @@ export function prepareTeamForMatch(team) {
   const captainPersonality = captainObj?.personality || 'COOL';
 
   return {
-    teamId: team.id,
-    teamName: team.teamName,
-    color: team.color,
-    logo: team.logo,
-    isBot: Boolean(team.isBot),
+    teamId: team?.id,
+    teamName: team?.teamName || 'Team',
+    color: team?.color || '#F59E0B',
+    logo: team?.logo || null,
+    isBot: Boolean(team?.isBot),
     captainId,
     captainPersonality,
     captainAura: CAPTAIN_AURA_META[captainPersonality] || CAPTAIN_AURA_META.COOL,
@@ -1108,6 +1164,10 @@ function simulateDelivery(batter, bowler, effectiveBowling, context) {
     bowlingCaptainPersonality = 'COOL'
   } = context;
   const overPhase = getOverPhase(overIdx);
+  const nonBowler = isNonBowlerPlayer(bowler);
+  const tactics = context.tactics || {};
+  const battingAggression = String(tactics.battingAggression || 'BALANCED').toUpperCase();
+  const bowlingIntent = String(tactics.bowlingIntent || 'CONTAIN').toUpperCase();
   const batterPers = batter?.personality || 'COOL';
   const bowlerPers = bowler?.personality || 'COOL';
   const rrrNow = target !== null && ballsLeft > 0 ? ((target - currentRuns) * 6) / ballsLeft : null;
@@ -1118,7 +1178,13 @@ function simulateDelivery(batter, bowler, effectiveBowling, context) {
   const isDeath = overIdx >= 15;
   const isPowerplay = overIdx < 6;
   const isPreferredSlot = Boolean(batter?.positionPct === 100);
-  const isMatchingPhaseOrPitch = Boolean(
+  const isFinisherBatter = Boolean(
+    batter?.preferredPosition === 'MIDDLE' ||
+      String(batter?.battingStyle || '').toUpperCase() === 'FINISHER' ||
+      (batter?.baseBatting ?? batter?.ratings?.batting ?? 0) >= 85
+  );
+  // Non-bowlers NEVER receive phase or pitch specialist bonuses
+  const isMatchingPhaseOrPitch = !nonBowler && Boolean(
     (bowler?.bowlingPhase && bowler.bowlingPhase === overPhase) ||
       (pitchType === 'SPIN' && isSpinner(bowler)) ||
       (pitchType === 'PACE' && isPacer(bowler))
@@ -1134,13 +1200,15 @@ function simulateDelivery(batter, bowler, effectiveBowling, context) {
     weights = { '0': 0.25, '1': 0.27, '2': 0.1, '3': 0.01, '4': 0.16, '6': 0.13, W: 0.08 };
   }
 
-  let adjustedBowl = effectiveBowling;
+  let adjustedBowl = nonBowler
+    ? computeEffectiveBowlingSkill(bowler, overIdx, { isCaptain: false })
+    : effectiveBowling;
 
-  // Venue-specific modifiers (wired directly to explicit PACE / SPIN bowlingType)
+  // Venue-specific modifiers (wired directly to explicit PACE / SPIN bowlingType; strip bowler perks for non-bowlers)
   if (venueId === 'WANKHEDE') {
     weights['4'] *= 1.06;
     weights['6'] *= 1.06;
-    if (overPhase === 'POWERPLAY' && isPacer(bowler)) {
+    if (!nonBowler && overPhase === 'POWERPLAY' && isPacer(bowler)) {
       adjustedBowl += 4;
       weights.W *= 1.08;
       weights['0'] *= 1.06;
@@ -1148,7 +1216,7 @@ function simulateDelivery(batter, bowler, effectiveBowling, context) {
   } else if (venueId === 'CHEPAUK') {
     weights['4'] *= 0.94;
     weights['6'] *= 0.94;
-    if (isSpinner(bowler)) {
+    if (!nonBowler && isSpinner(bowler)) {
       adjustedBowl += 5;
       weights.W *= 1.12;
       weights['0'] *= 1.12;
@@ -1160,11 +1228,11 @@ function simulateDelivery(batter, bowler, effectiveBowling, context) {
     weights.W *= 0.9;
   } else if (venueId === 'EKANA') {
     weights['6'] *= 0.92;
-    if (isSpinner(bowler)) {
+    if (!nonBowler && isSpinner(bowler)) {
       adjustedBowl += 4;
       weights.W *= 1.09;
       weights['0'] *= 1.09;
-    } else {
+    } else if (!nonBowler) {
       weights['0'] *= 1.05;
     }
   } else if (venueId === 'EDEN_GARDENS') {
@@ -1180,23 +1248,23 @@ function simulateDelivery(batter, bowler, effectiveBowling, context) {
     weights['0'] *= 0.84;
     weights.W *= 0.78;
   } else if (pitchType === 'PACE') {
-    if ((overPhase === 'POWERPLAY' || overPhase === 'DEATH') && isPacer(bowler)) {
+    if (!nonBowler && (overPhase === 'POWERPLAY' || overPhase === 'DEATH') && isPacer(bowler)) {
       adjustedBowl += 6;
       weights.W *= 1.25;
       weights['4'] *= 0.9;
       weights['6'] *= 0.88;
       weights['0'] *= 1.08;
-    } else {
+    } else if (!nonBowler) {
       weights.W *= 1.08;
     }
   } else if (pitchType === 'SPIN') {
-    if (overPhase === 'MIDDLE' && isSpinner(bowler)) {
+    if (!nonBowler && overPhase === 'MIDDLE' && isSpinner(bowler)) {
       adjustedBowl += 7;
       weights.W *= 1.24;
       weights['4'] *= 0.74;
       weights['6'] *= 0.72;
       weights['0'] *= 1.18;
-    } else {
+    } else if (!nonBowler) {
       weights['4'] *= 0.84;
       weights['6'] *= 0.8;
       weights['0'] *= 1.12;
@@ -1211,47 +1279,87 @@ function simulateDelivery(batter, bowler, effectiveBowling, context) {
   // 2nd-Innings Dew Factor & Spin Deterioration (halved after 10-over ball change)
   if (inningsNo === 2) {
     if (innings2Condition === 'SPIN_DETERIORATION') {
-      if (isSpinner(bowler)) {
+      if (!nonBowler && isSpinner(bowler)) {
         adjustedBowl *= 1.08;
         weights['4'] *= 0.9;
         weights['6'] *= 0.88;
         weights['0'] *= 1.1;
-      } else {
+      } else if (!nonBowler) {
         weights['4'] *= 0.96;
         weights['6'] *= 0.95;
       }
     } else if (innings2Condition === 'MODERATE_DEW') {
       effBat *= 1.03;
-      if (isSpinner(bowler)) adjustedBowl *= 0.96;
+      if (!nonBowler && isSpinner(bowler)) adjustedBowl *= 0.96;
     } else if (innings2Condition === 'HEAVY_DEW') {
       if (!ballChanged) {
         effBat *= 1.05;
-        adjustedBowl *= isSpinner(bowler) ? 0.92 : 0.96;
+        if (!nonBowler) adjustedBowl *= isSpinner(bowler) ? 0.92 : 0.96;
         weights['0'] *= 0.9;
         weights['4'] *= 1.06;
         weights['6'] *= 1.06;
       } else {
         effBat *= 1.02;
-        adjustedBowl *= isSpinner(bowler) ? 0.97 : 0.99;
+        if (!nonBowler) adjustedBowl *= isSpinner(bowler) ? 0.97 : 0.99;
       }
     }
   }
 
-  const skillDiff = Math.max(-1.4, Math.min(1.4, (effBat - adjustedBowl) / 26));
-  weights['4'] *= 1 + skillDiff * 0.22;
-  weights['6'] *= 1 + skillDiff * 0.26;
-  weights['1'] *= 1 + skillDiff * 0.06;
-  weights['0'] *= 1 - skillDiff * 0.12;
-  weights.W *= 1 - skillDiff * 0.19;
+  // Smooth OVR skill-gap curve (no low clamp erasing non-bowler disparity!)
+  const rawSkillDiff = (effBat - adjustedBowl) / 22;
+  const skillDiff = nonBowler
+    ? Math.max(-0.5, Math.min(2.6, rawSkillDiff))
+    : Math.max(-1.6, Math.min(1.6, rawSkillDiff));
+  weights['4'] *= 1 + skillDiff * 0.24;
+  weights['6'] *= 1 + skillDiff * 0.28;
+  weights['1'] *= Math.max(0.5, 1 + skillDiff * 0.06);
+  weights['0'] *= Math.max(0.32, 1 - skillDiff * 0.14);
+  weights.W *= Math.max(0.28, 1 - skillDiff * 0.24);
+
+  // Live Batting Aggression & Bowling Intent (with 60% reduced wicket-risk penalty vs non-bowlers)
+  const aggWicketScale = (rawMult) => (nonBowler ? 1 + (rawMult - 1) * 0.4 : rawMult);
+  if (battingAggression === 'CONSERVATIVE') {
+    weights.W *= 0.72;
+    weights['4'] *= 0.75;
+    weights['6'] *= 0.65;
+    weights['0'] *= 1.18;
+  } else if (battingAggression === 'ATTACKING') {
+    weights.W *= aggWicketScale(1.25);
+    weights['4'] *= 1.2;
+    weights['6'] *= 1.28;
+    weights['0'] *= 0.8;
+  } else if (battingAggression === 'ALL_OUT') {
+    weights.W *= aggWicketScale(1.48);
+    weights['4'] *= 1.32;
+    weights['6'] *= 1.5;
+    weights['0'] *= 0.65;
+  }
+
+  if (bowlingIntent === 'DEATH_YORKERS') {
+    if (nonBowler) {
+      // Non-bowlers trying yorkers bowl failed full-tosses!
+      weights['6'] *= 1.22;
+      weights['4'] *= 1.12;
+      weights['0'] *= 0.8;
+    } else if (isDeath) {
+      weights['6'] *= 0.78;
+      weights.W *= 1.14;
+      weights['0'] *= 1.14;
+    }
+  } else if (bowlingIntent === 'ATTACKING' && !nonBowler) {
+    weights.W *= 1.12;
+    weights['4'] *= 1.08;
+    weights['6'] *= 1.08;
+  }
 
   // === 3-PERSONALITY SYSTEM (Base Traits, Matchup Triangle, Signature Triggers, Captain Aura) ===
   const triggeredEffects = [];
 
-  // A. Base Personality Traits (Always Active)
+  // A. Base Personality Traits (Strip all bowler perks for non-bowlers!)
   if (batterPers === 'AGGRESSIVE') {
     weights['4'] *= 1.14;
     weights['6'] *= 1.14;
-    weights.W *= 1.1;
+    weights.W *= aggWicketScale(1.1);
   } else if (batterPers === 'COOL') {
     weights.W *= 0.88;
     if (isDeath || isTightChase) {
@@ -1269,32 +1377,34 @@ function simulateDelivery(batter, bowler, effectiveBowling, context) {
     }
   }
 
-  if (bowlerPers === 'AGGRESSIVE') {
-    weights.W *= 1.14;
-    weights['4'] *= 1.1;
-    weights['6'] *= 1.1;
-  } else if (bowlerPers === 'COOL') {
-    weights['4'] *= 0.9;
-    weights['6'] *= 0.9;
-    weights['0'] *= 1.08;
-    if (isDeath) {
+  if (!nonBowler) {
+    if (bowlerPers === 'AGGRESSIVE') {
+      weights.W *= 1.14;
+      weights['4'] *= 1.1;
+      weights['6'] *= 1.1;
+    } else if (bowlerPers === 'COOL') {
+      weights['4'] *= 0.9;
+      weights['6'] *= 0.9;
       weights['0'] *= 1.08;
-      weights['4'] *= 0.94;
-      weights['6'] *= 0.94;
-    }
-  } else if (bowlerPers === 'CALCULATED') {
-    weights['0'] *= 1.1;
-    if (isMatchingPhaseOrPitch) {
-      weights.W *= 1.08;
-      weights['4'] *= 0.94;
-      weights['6'] *= 0.94;
+      if (isDeath) {
+        weights['0'] *= 1.08;
+        weights['4'] *= 0.94;
+        weights['6'] *= 0.94;
+      }
+    } else if (bowlerPers === 'CALCULATED') {
+      weights['0'] *= 1.1;
+      if (isMatchingPhaseOrPitch) {
+        weights.W *= 1.08;
+        weights['4'] *= 0.94;
+        weights['6'] *= 0.94;
+      }
     }
   }
 
   // B. Rock–Paper–Scissors Matchup Triangle + D. CALCULATED Captain Aura (+7% -> +10%)
   const matchup = getMatchupResult(batterPers, bowlerPers);
   const batGameRead = batterPers === 'CALCULATED' && strikerBallsFaced >= 6;
-  const bowlGameRead = bowlerPers === 'CALCULATED' && bowlerOversCompleted >= 1;
+  const bowlGameRead = !nonBowler && bowlerPers === 'CALCULATED' && bowlerOversCompleted >= 1;
 
   if (matchup.winner === 'BATTER') {
     let adv = battingCaptainPersonality === 'CALCULATED' ? 0.1 : 0.07;
@@ -1302,7 +1412,8 @@ function simulateDelivery(batter, bowler, effectiveBowling, context) {
     weights['4'] *= 1 + adv;
     weights['6'] *= 1 + adv;
     weights['1'] *= 1 + adv * 0.5;
-  } else if (matchup.winner === 'BOWLER') {
+  } else if (matchup.winner === 'BOWLER' && !nonBowler) {
+    // Non-bowlers NEVER receive Matchup Triangle wicket/control boosts
     let adv = bowlingCaptainPersonality === 'CALCULATED' ? 0.1 : 0.07;
     if (batGameRead) adv *= 0.5;
     weights['0'] *= 1 + adv;
@@ -1323,7 +1434,7 @@ function simulateDelivery(batter, bowler, effectiveBowling, context) {
       label: 'ON FIRE'
     });
   }
-  if (batterPers === 'AGGRESSIVE' && strikerConsecutiveDots >= 3) {
+  if (batterPers === 'AGGRESSIVE' && strikerConsecutiveDots >= 3 && !nonBowler) {
     weights.W *= 1.1;
     triggeredEffects.push({
       type: 'FRUSTRATED',
@@ -1332,7 +1443,7 @@ function simulateDelivery(batter, bowler, effectiveBowling, context) {
       label: 'FRUSTRATED'
     });
   }
-  if (bowlerPers === 'AGGRESSIVE' && bowlerHotStreakBalls > 0) {
+  if (!nonBowler && bowlerPers === 'AGGRESSIVE' && bowlerHotStreakBalls > 0) {
     weights.W *= 1.12;
     weights['0'] *= 1.08;
     triggeredEffects.push({
@@ -1353,7 +1464,7 @@ function simulateDelivery(batter, bowler, effectiveBowling, context) {
       label: 'ICE IN VEINS'
     });
   }
-  if (bowlerPers === 'COOL' && (isCollapse || isTightDefense)) {
+  if (!nonBowler && bowlerPers === 'COOL' && (isCollapse || isTightDefense)) {
     weights['0'] *= 1.1;
     weights.W *= 1.1;
     weights['4'] *= 0.92;
@@ -1395,11 +1506,11 @@ function simulateDelivery(batter, bowler, effectiveBowling, context) {
     weights['4'] *= 1.04;
     weights['6'] *= 1.04;
   }
-  if (isPowerplay && bowlingCaptainPersonality === 'AGGRESSIVE') {
+  if (!nonBowler && isPowerplay && bowlingCaptainPersonality === 'AGGRESSIVE') {
     weights.W *= 1.04;
     weights['0'] *= 1.04;
   }
-  if (isCollapse && batterPers !== 'COOL') {
+  if (!nonBowler && isCollapse && batterPers !== 'COOL') {
     const collapsePenalty = battingCaptainPersonality === 'COOL' ? 1.04 : 1.08;
     weights.W *= collapsePenalty;
   }
@@ -1410,13 +1521,13 @@ function simulateDelivery(batter, bowler, effectiveBowling, context) {
     context.outMeta.triggeredEffects = triggeredEffects;
   }
 
-  // Death-Over Clutch Surge / Spell modifiers
+  // Death-Over Clutch Surge / Spell modifiers (never give BOWLING clutch to non-bowlers)
   if (clutchMode === 'BATTING') {
     weights['6'] *= 1.55;
     weights['4'] *= 1.38;
     weights['0'] *= 0.6;
     weights.W *= 0.85;
-  } else if (clutchMode === 'BOWLING') {
+  } else if (clutchMode === 'BOWLING' && !nonBowler) {
     weights.W *= 1.75;
     weights['0'] *= 1.45;
     weights['4'] *= 0.55;
@@ -1438,12 +1549,20 @@ function simulateDelivery(batter, bowler, effectiveBowling, context) {
     if (rrr > 11.5) {
       weights['6'] *= 1.25;
       weights['4'] *= 1.14;
-      weights.W *= 1.22;
+      weights.W *= aggWicketScale(1.22);
       weights['0'] *= 0.88;
     } else if (rrr < 6.5 && wickets >= 4) {
       weights['1'] *= 1.22;
       weights.W *= 0.76;
     }
+  }
+
+  // Explicit Non-Bowler Punishment Multipliers (applied BEFORE final normalization!)
+  if (nonBowler) {
+    weights['4'] *= 1.55;
+    weights['6'] *= isDeath || isFinisherBatter ? 2.1 : 1.85;
+    weights['0'] *= 0.45;
+    weights.W *= 0.35;
   }
 
   // Clamp and normalize
@@ -1559,8 +1678,15 @@ export function applyBallChange(matchState, triggeredBy = 'MANAGER') {
 }
 
 function pickDismissalType(bowler) {
-  const spin = isSpinner(bowler);
   const r = Math.random();
+  if (isNonBowlerPlayer(bowler)) {
+    // Non-bowlers rarely get clean bowled/LBW breakthroughs
+    if (r < 0.78) return 'CAUGHT';
+    if (r < 0.9) return 'CAUGHT_BEHIND';
+    if (r < 0.98) return 'RUNOUT';
+    return 'BOWLED';
+  }
+  const spin = isSpinner(bowler);
   if (spin) {
     if (r < 0.34) return 'CAUGHT';
     if (r < 0.52) return 'CAUGHT_BEHIND';
@@ -1929,6 +2055,52 @@ function finalizeMatchResult(matchState) {
 }
 
 
+/**
+ * Event-aware per-delivery delay for relaxed TV broadcast pacing (recursive setTimeout scheduler).
+ * - Normal ball (0, 1, 2, 3, Wide, No-Ball): 4500ms @ 1x (2400ms @ 2x)
+ * - Boundary (4 or 6):                       5500ms @ 1x (2900ms @ 2x)
+ * - Wicket (W):                              6500ms @ 1x (3400ms @ 2x)
+ * - End of Over (after Ball 6):              6000ms @ 1x (3200ms @ 2x)
+ */
+export function getNextDeliveryDelayMs(delivery, speed = 1, isEndOfOver = false) {
+  const s = Number(speed) || 1;
+  const o = delivery?.outcome || delivery || {};
+  const isWicket = Boolean(o.isWicket || o === 'W' || delivery?.outcome === 'W');
+  const isBoundary =
+    !isWicket &&
+    Boolean(
+      o.isBoundaryFour ||
+        o.isBoundarySix ||
+        o.runs === 4 ||
+        o.runs === 6 ||
+        o === '4' ||
+        o === '6' ||
+        delivery?.outcome === '4' ||
+        delivery?.outcome === '6'
+    );
+
+  if (s >= 4) {
+    if (isWicket) return 650;
+    if (isEndOfOver) return 600;
+    if (isBoundary) return 500;
+    return 350;
+  }
+
+  const is2x = s === 2;
+  let ballDelay = is2x ? 2400 : 4500;
+  if (isWicket) {
+    ballDelay = is2x ? 3400 : 6500;
+  } else if (isBoundary) {
+    ballDelay = is2x ? 2900 : 5500;
+  }
+
+  if (isEndOfOver) {
+    const overEndDelay = is2x ? 3200 : 6000;
+    return Math.max(ballDelay, overEndDelay);
+  }
+  return ballDelay;
+}
+
 export function computeOverPacing(matchState, overRecord) {
   const speed = Number(matchState?.speed) || 1;
   const rawBalls = overRecord?.balls || [];
@@ -2012,16 +2184,21 @@ function cloneBowlerSnap(bw) {
  * Advances matchState by ONE over (or initializes Innings 2 if Innings 1 just finished).
  */
 export function simulateNextOver(matchState, options = {}) {
-  const { interactiveDrs = false, resumeChunk = false } = options || {};
+  const { interactiveDrs = false, resumeChunk = false, enforceLive = false } = options || {};
   if (matchState.status === 'FINISHED') return matchState;
-  if (
+  const isPreMatchStatus =
     matchState.status === 'TOSS' ||
     matchState.status === 'PITCH_REPORT' ||
     matchState.status === 'VENUE_PITCH_REPORT' ||
     matchState.status === 'TOSS_CALL' ||
     matchState.status === 'TOSS_FLIP' ||
     matchState.status === 'TOSS_DECISION' ||
-    matchState.status === 'POST_TOSS_XI_LOCK' ||
+    matchState.status === 'POST_TOSS_XI_LOCK';
+  if (enforceLive && isPreMatchStatus) {
+    return matchState;
+  }
+  if (
+    isPreMatchStatus ||
     matchState.status === 'BOWLER_PICK' ||
     matchState.status === 'STRATEGIC_TIMEOUT' ||
     matchState.status === 'DRS_PROMPT' ||
@@ -2055,9 +2232,19 @@ export function simulateNextOver(matchState, options = {}) {
   }
 
   const overSpec = chunk
-    ? bowlingTeam.bowlingOverDetails[overIdx] || bowlingTeam.bowlingOverDetails[0]
-    : bowlingTeam.bowlingOverDetails[overIdx] || bowlingTeam.bowlingOverDetails[0];
-  const bowler = overSpec.bowler;
+    ? bowlingTeam.bowlingOverDetails?.[overIdx] || bowlingTeam.bowlingOverDetails?.[0]
+    : bowlingTeam.bowlingOverDetails?.[overIdx] || bowlingTeam.bowlingOverDetails?.[0];
+  const bowler = overSpec?.bowler || bowlingTeam.xi?.[0];
+  if (!bowler) {
+    finalizeInnings(inn, false);
+    if (innIdx === 0) {
+      matchState.currentInnings = 2;
+      matchState.status = 'LIVE';
+      return matchState;
+    }
+    finalizeMatchResult(matchState);
+    return matchState;
+  }
   const bowlerStat = getOrCreateBowlerStat(inn, bowler);
 
   const target = innIdx === 1 ? matchState.innings[0].runs + 1 : null;
@@ -2157,6 +2344,7 @@ export function simulateNextOver(matchState, options = {}) {
           leadStriker.preferredPosition === 'MIDDLE');
       const isQualifiedDeathBowler =
         bowler &&
+        !isNonBowlerPlayer(bowler) &&
         (bowler.bowlingPhase === 'DEATH' || (bowler.ratings?.bowling ?? 0) >= 84);
 
       const batClutchChance = leadStriker?.isCaptain ? 0.27 : 0.22;
@@ -2243,19 +2431,25 @@ export function simulateNextOver(matchState, options = {}) {
       bowlerOversCompleted: bowlerStat.oversCompleted || 0,
       battingCaptainPersonality: battingTeam.captainPersonality || 'COOL',
       bowlingCaptainPersonality: bowlingTeam.captainPersonality || 'COOL',
+      tactics: matchState.tactics || null,
       outMeta: deliveryMeta
     });
 
-    // Small extra/wide chance under HEAVY dew (+2%)
+    // Extra / Wide / No-Ball control (Non-bowlers suffer 2.5x poor-control extras, higher on DEATH_YORKERS)
     let isExtra = false;
     let extraType = null;
-    if (
-      outcome !== 'W' &&
-      innIdx === 1 &&
-      matchState.innings2Condition === 'HEAVY_DEW' &&
-      !matchState.ballChanged &&
-      Math.random() < 0.02
-    ) {
+    const isBowlerNonBowler = isNonBowlerPlayer(bowler);
+    const isDeathYorkers = String(matchState.tactics?.bowlingIntent || '').toUpperCase() === 'DEATH_YORKERS';
+    const heavyDewActive =
+      innIdx === 1 && matchState.innings2Condition === 'HEAVY_DEW' && !matchState.ballChanged;
+    const nonBowlerExtraChance = isDeathYorkers ? 0.1 : 0.0625;
+    if (outcome !== 'W' && isBowlerNonBowler && Math.random() < nonBowlerExtraChance) {
+      inn.runs += 1;
+      overRuns += 1;
+      bowlerStat.runsConceded += 1;
+      isExtra = true;
+      extraType = Math.random() < 0.4 ? 'NB' : 'WD';
+    } else if (outcome !== 'W' && heavyDewActive && Math.random() < 0.02) {
       inn.runs += 1;
       overRuns += 1;
       bowlerStat.runsConceded += 1;
@@ -3253,6 +3447,15 @@ export function serializeLiveMatch(matchState) {
     pitchPar: matchState.venuePar || PITCH_META[matchState.pitchType]?.par || '175 Par',
     toss: matchState.toss,
     status: matchState.status,
+    phase: (() => {
+      const s = matchState.status;
+      if (s === 'VENUE_PITCH_REPORT' || s === 'PITCH_REPORT') return 'PRE_MATCH_XI';
+      if (s === 'TOSS' || s === 'TOSS_CALL' || s === 'TOSS_FLIP' || s === 'TOSS_DECISION') return 'TOSS';
+      if (s === 'POST_TOSS_XI_LOCK') return 'POST_TOSS_LOCK';
+      if (s === 'INNINGS_BREAK') return 'INNINGS_BREAK';
+      if (s === 'FINISHED') return 'COMPLETED';
+      return matchState.currentInnings === 2 ? 'LIVE_INNINGS_2' : 'LIVE_INNINGS_1';
+    })(),
     phaseEndsAt: matchState.phaseEndsAt ?? null,
     xiLockEndsAt: matchState.xiLockEndsAt ?? null,
     xiLockedTeamIds: matchState.xiLockedTeamIds || [],
@@ -3365,7 +3568,8 @@ export function serializeLiveMatch(matchState) {
         bowlingPhase: p.bowlingPhase || null,
         bowlingType: p.bowlingType || null,
         personality: p.personality || 'COOL',
-        bowlingRating: p.ratings?.bowling || 50,
+        bowlingRating: computeEffectiveBowlingSkill(p, activeInn.oversCompleted, { isCaptain: false }),
+        isNonBowler: isNonBowlerPlayer(p),
         oversBowled,
         oversLeft: Math.max(0, 4 - oversBowled),
         wickets: stat?.wickets || 0,

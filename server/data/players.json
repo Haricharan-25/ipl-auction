@@ -1054,68 +1054,6 @@
     "bowlingType": null
   },
   {
-    "id": "p035",
-    "name": "Kane Williamson",
-    "country": "New Zealand",
-    "isOverseas": true,
-    "role": "BAT",
-    "set": "Batters",
-    "basePrice": 150,
-    "ratings": {
-      "batting": 86,
-      "bowling": 20,
-      "overall": 84
-    },
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Kane_Williamson_in_2019.jpg/330px-Kane_Williamson_in_2019.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "stats": {
-      "matches": 94,
-      "runs": 2307,
-      "battingAvg": 32.07,
-      "strikeRate": 147.73,
-      "hundreds": 0,
-      "fifties": 16,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "TOP",
-    "bowlingPhase": null,
-    "battingHand": "RHB",
-    "personality": "COOL",
-    "bowlingType": null
-  },
-  {
-    "id": "p036",
-    "name": "Harry Brook",
-    "country": "England",
-    "isOverseas": true,
-    "role": "BAT",
-    "set": "Batters",
-    "basePrice": 150,
-    "ratings": {
-      "batting": 86,
-      "bowling": 18,
-      "overall": 84
-    },
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Harry_Brook_County_cricket_cropped.jpg/330px-Harry_Brook_County_cricket_cropped.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "stats": {
-      "matches": 78,
-      "runs": 1747,
-      "battingAvg": 32.97,
-      "strikeRate": 144.73,
-      "hundreds": 0,
-      "fifties": 12,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "TOP",
-    "bowlingPhase": null,
-    "battingHand": "RHB",
-    "personality": "AGGRESSIVE",
-    "bowlingType": null
-  },
-  {
     "id": "p037",
     "name": "Venkatesh Iyer",
     "country": "India",
@@ -1271,99 +1209,6 @@
     "bowlingType": null
   },
   {
-    "id": "p042",
-    "name": "Rahul Tripathi",
-    "country": "India",
-    "isOverseas": false,
-    "role": "BAT",
-    "set": "Batters",
-    "basePrice": 100,
-    "ratings": {
-      "batting": 82,
-      "bowling": 12,
-      "overall": 80
-    },
-    "imageUrl": null,
-    "stats": {
-      "matches": 66,
-      "runs": 1279,
-      "battingAvg": 28.89,
-      "strikeRate": 142.31,
-      "hundreds": 0,
-      "fifties": 9,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "TOP",
-    "bowlingPhase": null,
-    "battingHand": "RHB",
-    "personality": "AGGRESSIVE",
-    "bowlingType": null
-  },
-  {
-    "id": "p043",
-    "name": "Devdutt Padikkal",
-    "country": "India",
-    "isOverseas": false,
-    "role": "BAT",
-    "set": "Batters",
-    "basePrice": 100,
-    "ratings": {
-      "batting": 81,
-      "bowling": 12,
-      "overall": 79
-    },
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Devdutt_Padikkal.jpg/330px-Devdutt_Padikkal.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "stats": {
-      "matches": 74,
-      "runs": 1604,
-      "battingAvg": 28.32,
-      "strikeRate": 140.58,
-      "hundreds": 0,
-      "fifties": 11,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "TOP",
-    "bowlingPhase": null,
-    "battingHand": "LHB",
-    "personality": "CALCULATED",
-    "bowlingType": null
-  },
-  {
-    "id": "p044",
-    "name": "Mayank Agarwal",
-    "country": "India",
-    "isOverseas": false,
-    "role": "BAT",
-    "set": "Batters",
-    "basePrice": 75,
-    "ratings": {
-      "batting": 79,
-      "bowling": 10,
-      "overall": 78
-    },
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/2_38_Agarwal_mugshot.jpg/330px-2_38_Agarwal_mugshot.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "stats": {
-      "matches": 49,
-      "runs": 995,
-      "battingAvg": 27.78,
-      "strikeRate": 140.12,
-      "hundreds": 0,
-      "fifties": 7,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "TOP",
-    "bowlingPhase": null,
-    "battingHand": "RHB",
-    "personality": "CALCULATED",
-    "bowlingType": null
-  },
-  {
     "id": "p045",
     "name": "Ajinkya Rahane",
     "country": "India",
@@ -1392,37 +1237,6 @@
     "bowlingPhase": null,
     "battingHand": "RHB",
     "personality": "COOL",
-    "bowlingType": null
-  },
-  {
-    "id": "p046",
-    "name": "Rilee Rossouw",
-    "country": "South Africa",
-    "isOverseas": true,
-    "role": "BAT",
-    "set": "Batters",
-    "basePrice": 100,
-    "ratings": {
-      "batting": 81,
-      "bowling": 14,
-      "overall": 80
-    },
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/RILEE_ROSSOUW_%2815706681502%29.jpg/330px-RILEE_ROSSOUW_%2815706681502%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "stats": {
-      "matches": 56,
-      "runs": 1178,
-      "battingAvg": 29.12,
-      "strikeRate": 137.08,
-      "hundreds": 0,
-      "fifties": 8,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "TOP",
-    "bowlingPhase": null,
-    "battingHand": "LHB",
-    "personality": "AGGRESSIVE",
     "bowlingType": null
   },
   {
@@ -1488,37 +1302,6 @@
     "bowlingType": null
   },
   {
-    "id": "p049",
-    "name": "Shahrukh Khan",
-    "country": "India",
-    "isOverseas": false,
-    "role": "BAT",
-    "set": "Batters",
-    "basePrice": 50,
-    "ratings": {
-      "batting": 81,
-      "bowling": 28,
-      "overall": 80
-    },
-    "stats": {
-      "matches": 51,
-      "runs": 725,
-      "battingAvg": 23.39,
-      "strikeRate": 144.71,
-      "hundreds": 0,
-      "fifties": 1,
-      "wickets": 2,
-      "economy": 8.9,
-      "bestBowling": "1/14"
-    },
-    "preferredPosition": "MIDDLE",
-    "bowlingPhase": null,
-    "battingHand": "RHB",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Shahrukh_Khan.jpg/330px-Shahrukh_Khan.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "personality": "AGGRESSIVE",
-    "bowlingType": null
-  },
-  {
     "id": "p050",
     "name": "Priyansh Arya",
     "country": "India",
@@ -1555,21 +1338,21 @@
     "country": "India",
     "isOverseas": false,
     "role": "BAT",
-    "set": "Batters",
-    "basePrice": 100,
+    "set": "Marquee",
+    "basePrice": 200,
     "ratings": {
-      "batting": 87,
-      "bowling": 12,
-      "overall": 85
+      "batting": 95,
+      "bowling": 14,
+      "overall": 93
     },
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Vaibhav_Suryavanshi_meets_PM_Modi.jpg/330px-Vaibhav_Suryavanshi_meets_PM_Modi.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "stats": {
-      "matches": 32,
-      "runs": 723,
-      "battingAvg": 28.55,
-      "strikeRate": 136.85,
-      "hundreds": 0,
-      "fifties": 5,
+      "matches": 23,
+      "runs": 1028,
+      "battingAvg": 44.7,
+      "strikeRate": 228.95,
+      "hundreds": 2,
+      "fifties": 6,
       "wickets": 0,
       "economy": 0,
       "bestBowling": "-"
@@ -2883,37 +2666,6 @@
     "bowlingType": "SPIN"
   },
   {
-    "id": "p094",
-    "name": "Ravichandran Ashwin",
-    "country": "India",
-    "isOverseas": false,
-    "role": "AR",
-    "set": "All-Rounders",
-    "basePrice": 150,
-    "ratings": {
-      "batting": 66,
-      "bowling": 87,
-      "overall": 85
-    },
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/The_Minister_of_State_for_Youth_Affairs_and_Sports_%28Independent_Charge%29%2C_Shri_Sarbananda_Sonowal_conferring_the_Arjuna_Award_on_cricketer_Ravichandran_Ashwin%2C_in_New_Delhi_on_July_31%2C_2015_cropped.jpg/330px-thumbnail.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "stats": {
-      "matches": 211,
-      "runs": 800,
-      "battingAvg": 13.56,
-      "strikeRate": 118.69,
-      "hundreds": 0,
-      "fifties": 1,
-      "wickets": 180,
-      "economy": 7.12,
-      "bestBowling": "4/34"
-    },
-    "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE",
-    "battingHand": "RHB",
-    "personality": "CALCULATED",
-    "bowlingType": "SPIN"
-  },
-  {
     "id": "p095",
     "name": "Krunal Pandya",
     "country": "India",
@@ -3097,37 +2849,6 @@
     "bowlingPhase": "MIDDLE",
     "battingHand": "RHB",
     "personality": "AGGRESSIVE",
-    "bowlingType": "SPIN"
-  },
-  {
-    "id": "p101",
-    "name": "Moeen Ali",
-    "country": "England",
-    "isOverseas": true,
-    "role": "AR",
-    "set": "All-Rounders",
-    "basePrice": 150,
-    "ratings": {
-      "batting": 79,
-      "bowling": 78,
-      "overall": 83
-    },
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/2018.01.06.17.47.32-Moeen_Ali_%2838876905344%29_%28cropped%29.jpg/330px-2018.01.06.17.47.32-Moeen_Ali_%2838876905344%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "stats": {
-      "matches": 69,
-      "runs": 1447,
-      "battingAvg": 29.13,
-      "strikeRate": 149.53,
-      "hundreds": 0,
-      "fifties": 8,
-      "wickets": 55,
-      "economy": 8.09,
-      "bestBowling": "3/17"
-    },
-    "preferredPosition": "MIDDLE",
-    "bowlingPhase": "MIDDLE",
-    "battingHand": "LHB",
-    "personality": "COOL",
     "bowlingType": "SPIN"
   },
   {
@@ -3844,37 +3565,6 @@
     "bowlingType": null
   },
   {
-    "id": "p125",
-    "name": "Jonny Bairstow",
-    "country": "England",
-    "isOverseas": true,
-    "role": "WK",
-    "set": "Wicketkeepers",
-    "basePrice": 150,
-    "ratings": {
-      "batting": 85,
-      "bowling": 10,
-      "overall": 84
-    },
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/2_05_Bairstow_out.jpg/330px-2_05_Bairstow_out.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "stats": {
-      "matches": 86,
-      "runs": 2083,
-      "battingAvg": 32,
-      "strikeRate": 147,
-      "hundreds": 1,
-      "fifties": 14,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "OPENER",
-    "bowlingPhase": null,
-    "battingHand": "RHB",
-    "personality": "AGGRESSIVE",
-    "bowlingType": null
-  },
-  {
     "id": "p126",
     "name": "Josh Inglis",
     "country": "Australia",
@@ -4030,37 +3720,6 @@
     "bowlingType": "SPIN"
   },
   {
-    "id": "p131",
-    "name": "Angkrish Raghuvanshi",
-    "country": "India",
-    "isOverseas": false,
-    "role": "BAT",
-    "set": "Uncapped / Budget",
-    "basePrice": 30,
-    "ratings": {
-      "batting": 80,
-      "bowling": 15,
-      "overall": 78
-    },
-    "imageUrl": null,
-    "stats": {
-      "matches": 11,
-      "runs": 251,
-      "battingAvg": 28.55,
-      "strikeRate": 141.35,
-      "hundreds": 0,
-      "fifties": 2,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "TOP",
-    "bowlingPhase": null,
-    "battingHand": "RHB",
-    "personality": "CALCULATED",
-    "bowlingType": null
-  },
-  {
     "id": "p132",
     "name": "Sameer Rizvi",
     "country": "India",
@@ -4152,37 +3811,6 @@
     "battingHand": "RHB",
     "personality": "AGGRESSIVE",
     "bowlingType": "PACE"
-  },
-  {
-    "id": "p135",
-    "name": "Abdul Samad",
-    "country": "India",
-    "isOverseas": false,
-    "role": "BAT",
-    "set": "Uncapped / Budget",
-    "basePrice": 30,
-    "ratings": {
-      "batting": 79,
-      "bowling": 25,
-      "overall": 78
-    },
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Abdul_Samad.png/330px-Abdul_Samad.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "stats": {
-      "matches": 21,
-      "runs": 423,
-      "battingAvg": 27.58,
-      "strikeRate": 139.12,
-      "hundreds": 0,
-      "fifties": 3,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "MIDDLE",
-    "bowlingPhase": null,
-    "battingHand": "RHB",
-    "personality": "AGGRESSIVE",
-    "bowlingType": null
   },
   {
     "id": "p136",
@@ -4371,37 +3999,6 @@
     "bowlingType": "SPIN"
   },
   {
-    "id": "p142",
-    "name": "Manav Suthar",
-    "country": "India",
-    "isOverseas": false,
-    "role": "BOWL",
-    "set": "Uncapped / Budget",
-    "basePrice": 20,
-    "ratings": {
-      "batting": 30,
-      "bowling": 78,
-      "overall": 76
-    },
-    "imageUrl": null,
-    "stats": {
-      "matches": 24,
-      "runs": 61,
-      "battingAvg": 10.2,
-      "strikeRate": 95.5,
-      "hundreds": 0,
-      "fifties": 0,
-      "wickets": 22,
-      "economy": 8.84,
-      "bestBowling": "4/30"
-    },
-    "preferredPosition": "LOWER",
-    "bowlingPhase": "MIDDLE",
-    "battingHand": "LHB",
-    "personality": "CALCULATED",
-    "bowlingType": "SPIN"
-  },
-  {
     "id": "p143",
     "name": "Sai Kishore",
     "country": "India",
@@ -4464,68 +4061,6 @@
     "bowlingType": "SPIN"
   },
   {
-    "id": "p145",
-    "name": "Kumar Kushagra",
-    "country": "India",
-    "isOverseas": false,
-    "role": "WK",
-    "set": "Uncapped / Budget",
-    "basePrice": 20,
-    "ratings": {
-      "batting": 75,
-      "bowling": 10,
-      "overall": 75
-    },
-    "imageUrl": null,
-    "stats": {
-      "matches": 27,
-      "runs": 442,
-      "battingAvg": 23.51,
-      "strikeRate": 138.19,
-      "hundreds": 0,
-      "fifties": 3,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "MIDDLE",
-    "bowlingPhase": null,
-    "battingHand": "RHB",
-    "personality": "COOL",
-    "bowlingType": null
-  },
-  {
-    "id": "p146",
-    "name": "Robin Minz",
-    "country": "India",
-    "isOverseas": false,
-    "role": "WK",
-    "set": "Uncapped / Budget",
-    "basePrice": 20,
-    "ratings": {
-      "batting": 76,
-      "bowling": 10,
-      "overall": 75
-    },
-    "imageUrl": null,
-    "stats": {
-      "matches": 24,
-      "runs": 472,
-      "battingAvg": 24.88,
-      "strikeRate": 131.92,
-      "hundreds": 0,
-      "fifties": 3,
-      "wickets": 0,
-      "economy": 0,
-      "bestBowling": "-"
-    },
-    "preferredPosition": "MIDDLE",
-    "bowlingPhase": null,
-    "battingHand": "LHB",
-    "personality": "AGGRESSIVE",
-    "bowlingType": null
-  },
-  {
     "id": "p147",
     "name": "Urvil Patel",
     "country": "India",
@@ -4557,130 +4092,6 @@
     "bowlingType": null
   },
   {
-    "id": "p148",
-    "name": "Simarjeet Singh",
-    "country": "India",
-    "isOverseas": false,
-    "role": "BOWL",
-    "set": "Uncapped / Budget",
-    "basePrice": 20,
-    "ratings": {
-      "batting": 18,
-      "bowling": 78,
-      "overall": 76
-    },
-    "imageUrl": null,
-    "stats": {
-      "matches": 32,
-      "runs": 68,
-      "battingAvg": 8.52,
-      "strikeRate": 90.1,
-      "hundreds": 0,
-      "fifties": 0,
-      "wickets": 29,
-      "economy": 8.64,
-      "bestBowling": "4/12"
-    },
-    "preferredPosition": "LOWER",
-    "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB",
-    "personality": "AGGRESSIVE",
-    "bowlingType": "PACE"
-  },
-  {
-    "id": "p149",
-    "name": "Yash Thakur",
-    "country": "India",
-    "isOverseas": false,
-    "role": "BOWL",
-    "set": "Uncapped / Budget",
-    "basePrice": 20,
-    "ratings": {
-      "batting": 14,
-      "bowling": 79,
-      "overall": 77
-    },
-    "imageUrl": null,
-    "stats": {
-      "matches": 37,
-      "runs": 74,
-      "battingAvg": 7.96,
-      "strikeRate": 88.3,
-      "hundreds": 0,
-      "fifties": 0,
-      "wickets": 35,
-      "economy": 8.96,
-      "bestBowling": "3/19"
-    },
-    "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH",
-    "battingHand": "RHB",
-    "personality": "COOL",
-    "bowlingType": "PACE"
-  },
-  {
-    "id": "p150",
-    "name": "Swapnil Singh",
-    "country": "India",
-    "isOverseas": false,
-    "role": "AR",
-    "set": "Uncapped / Budget",
-    "basePrice": 20,
-    "ratings": {
-      "batting": 65,
-      "bowling": 76,
-      "overall": 76
-    },
-    "imageUrl": null,
-    "stats": {
-      "matches": 31,
-      "runs": 484,
-      "battingAvg": 21.67,
-      "strikeRate": 133.67,
-      "hundreds": 0,
-      "fifties": 3,
-      "wickets": 24,
-      "economy": 8.19,
-      "bestBowling": "3/22"
-    },
-    "preferredPosition": "MIDDLE",
-    "bowlingPhase": "POWERPLAY",
-    "battingHand": "RHB",
-    "personality": "CALCULATED",
-    "bowlingType": "SPIN"
-  },
-  {
-    "id": "p151",
-    "name": "Vyshak Vijaykumar",
-    "country": "India",
-    "isOverseas": false,
-    "role": "BOWL",
-    "set": "Uncapped / Budget",
-    "basePrice": 20,
-    "ratings": {
-      "batting": 16,
-      "bowling": 79,
-      "overall": 77
-    },
-    "imageUrl": null,
-    "stats": {
-      "matches": 14,
-      "runs": 29,
-      "battingAvg": 8.24,
-      "strikeRate": 89.2,
-      "hundreds": 0,
-      "fifties": 0,
-      "wickets": 13,
-      "economy": 8.76,
-      "bestBowling": "4/20"
-    },
-    "preferredPosition": "LOWER",
-    "bowlingPhase": "DEATH",
-    "battingHand": "RHB",
-    "personality": "CALCULATED",
-    "bowlingType": "PACE"
-  },
-  {
     "id": "p152",
     "name": "Digvesh Rathi",
     "country": "India",
@@ -4710,5 +4121,563 @@
     "imageUrl": null,
     "personality": "AGGRESSIVE",
     "bowlingType": "SPIN"
+  },
+  {
+    "id": "p153",
+    "name": "Cooper Connolly",
+    "country": "Australia",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 88,
+      "bowling": 72,
+      "overall": 87
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/RSA_vs_AUS_Day_-Cooper_Connolly-1.jpg/330px-RSA_vs_AUS_Day_-Cooper_Connolly-1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 14,
+      "runs": 491,
+      "battingAvg": 44.64,
+      "strikeRate": 163.12,
+      "hundreds": 1,
+      "fifties": 3,
+      "wickets": 6,
+      "economy": 8.4,
+      "bestBowling": "2/24"
+    },
+    "preferredPosition": "MIDDLE",
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "SPIN"
+  },
+  {
+    "id": "p154",
+    "name": "Finn Allen",
+    "country": "New Zealand",
+    "isOverseas": true,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 88,
+      "bowling": 10,
+      "overall": 87
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 11,
+      "runs": 349,
+      "battingAvg": 34.9,
+      "strikeRate": 214.11,
+      "hundreds": 1,
+      "fifties": 2,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    },
+    "preferredPosition": "OPENER",
+    "bowlingPhase": null,
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
+  },
+  {
+    "id": "p155",
+    "name": "Eshan Malinga",
+    "country": "Sri Lanka",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 14,
+      "bowling": 89,
+      "overall": 87
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 14,
+      "runs": 18,
+      "battingAvg": 6,
+      "strikeRate": 85.7,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 20,
+      "economy": 9.02,
+      "bestBowling": "4/32"
+    },
+    "preferredPosition": "LOWER",
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
+  },
+  {
+    "id": "p156",
+    "name": "Kartik Tyagi",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 16,
+      "bowling": 87,
+      "overall": 85
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 34,
+      "runs": 42,
+      "battingAvg": 7,
+      "strikeRate": 88.5,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 33,
+      "economy": 8.85,
+      "bestBowling": "3/24"
+    },
+    "preferredPosition": "LOWER",
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
+  },
+  {
+    "id": "p157",
+    "name": "Jason Holder",
+    "country": "West Indies",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 72,
+      "bowling": 88,
+      "overall": 87
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Jason_Holder.jpg/330px-Jason_Holder.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 60,
+      "runs": 412,
+      "battingAvg": 16.48,
+      "strikeRate": 128.4,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 70,
+      "economy": 7.98,
+      "bestBowling": "4/24"
+    },
+    "preferredPosition": "LOWER",
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": "PACE"
+  },
+  {
+    "id": "p158",
+    "name": "Prince Yadav",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 75,
+    "ratings": {
+      "batting": 14,
+      "bowling": 85,
+      "overall": 83
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 16,
+      "runs": 20,
+      "battingAvg": 6.67,
+      "strikeRate": 84,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 18,
+      "economy": 8.42,
+      "bestBowling": "3/21"
+    },
+    "preferredPosition": "LOWER",
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "PACE"
+  },
+  {
+    "id": "p159",
+    "name": "Allah Ghazanfar",
+    "country": "Afghanistan",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 20,
+      "bowling": 87,
+      "overall": 85
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 14,
+      "runs": 26,
+      "battingAvg": 8.67,
+      "strikeRate": 96.3,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 15,
+      "economy": 7.65,
+      "bestBowling": "3/19"
+    },
+    "preferredPosition": "LOWER",
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
+  },
+  {
+    "id": "p160",
+    "name": "Akeal Hosein",
+    "country": "West Indies",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 48,
+      "bowling": 86,
+      "overall": 84
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 15,
+      "runs": 88,
+      "battingAvg": 14.67,
+      "strikeRate": 122.2,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 15,
+      "economy": 8.03,
+      "bestBowling": "4/17"
+    },
+    "preferredPosition": "LOWER",
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "LHB",
+    "personality": "COOL",
+    "bowlingType": "SPIN"
+  },
+  {
+    "id": "p161",
+    "name": "Corbin Bosch",
+    "country": "South Africa",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 78,
+      "bowling": 85,
+      "overall": 84
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 10,
+      "runs": 185,
+      "battingAvg": 37,
+      "strikeRate": 146.8,
+      "hundreds": 0,
+      "fifties": 1,
+      "wickets": 12,
+      "economy": 9.67,
+      "bestBowling": "4/26"
+    },
+    "preferredPosition": "MIDDLE",
+    "bowlingPhase": "DEATH",
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
+  },
+  {
+    "id": "p162",
+    "name": "Jamie Overton",
+    "country": "England",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 79,
+      "bowling": 84,
+      "overall": 84
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Jamie_Overton.jpg/330px-Jamie_Overton.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 12,
+      "runs": 168,
+      "battingAvg": 28,
+      "strikeRate": 158.14,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 14,
+      "economy": 8.95,
+      "bestBowling": "4/18"
+    },
+    "preferredPosition": "MIDDLE",
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
+  },
+  {
+    "id": "p163",
+    "name": "Ashwani Kumar",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Uncapped / Budget",
+    "basePrice": 50,
+    "ratings": {
+      "batting": 16,
+      "bowling": 83,
+      "overall": 81
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 10,
+      "runs": 14,
+      "battingAvg": 7,
+      "strikeRate": 82,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 14,
+      "economy": 9.4,
+      "bestBowling": "4/24"
+    },
+    "preferredPosition": "LOWER",
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
+  },
+  {
+    "id": "p164",
+    "name": "Donovan Ferreira",
+    "country": "South Africa",
+    "isOverseas": true,
+    "role": "WK",
+    "set": "Wicketkeepers",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 84,
+      "bowling": 35,
+      "overall": 83
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 14,
+      "runs": 284,
+      "battingAvg": 31.56,
+      "strikeRate": 162.4,
+      "hundreds": 0,
+      "fifties": 2,
+      "wickets": 1,
+      "economy": 8.8,
+      "bestBowling": "1/18"
+    },
+    "preferredPosition": "MIDDLE",
+    "bowlingPhase": null,
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
+  },
+  {
+    "id": "p165",
+    "name": "Sonny Baker",
+    "country": "England",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 18,
+      "bowling": 88,
+      "overall": 86
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/3_34_Sonny_Baker_mugshot.jpg/330px-3_34_Sonny_Baker_mugshot.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 24,
+      "runs": 36,
+      "battingAvg": 9,
+      "strikeRate": 92,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 32,
+      "economy": 8.15,
+      "bestBowling": "4/22"
+    },
+    "preferredPosition": "LOWER",
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
+  },
+  {
+    "id": "p166",
+    "name": "Siddharth Joon",
+    "country": "India",
+    "isOverseas": false,
+    "role": "WK",
+    "set": "Uncapped / Budget",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 85,
+      "bowling": 10,
+      "overall": 84
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 18,
+      "runs": 545,
+      "battingAvg": 38.9,
+      "strikeRate": 195.4,
+      "hundreds": 0,
+      "fifties": 5,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    },
+    "preferredPosition": "OPENER",
+    "bowlingPhase": null,
+    "battingHand": "LHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": null
+  },
+  {
+    "id": "p167",
+    "name": "Bailapudi Yeswanth",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BOWL",
+    "set": "Uncapped / Budget",
+    "basePrice": 75,
+    "ratings": {
+      "batting": 18,
+      "bowling": 84,
+      "overall": 82
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 20,
+      "runs": 28,
+      "battingAvg": 7,
+      "strikeRate": 86,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 19,
+      "economy": 6.72,
+      "bestBowling": "3/16"
+    },
+    "preferredPosition": "LOWER",
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
+  },
+  {
+    "id": "p168",
+    "name": "Nahid Rana",
+    "country": "Bangladesh",
+    "isOverseas": true,
+    "role": "BOWL",
+    "set": "Bowlers",
+    "basePrice": 150,
+    "ratings": {
+      "batting": 15,
+      "bowling": 86,
+      "overall": 84
+    },
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Nahid_Rana_2024_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "stats": {
+      "matches": 22,
+      "runs": 19,
+      "battingAvg": 6.3,
+      "strikeRate": 80.5,
+      "hundreds": 0,
+      "fifties": 0,
+      "wickets": 29,
+      "economy": 8.35,
+      "bestBowling": "4/27"
+    },
+    "preferredPosition": "LOWER",
+    "bowlingPhase": "POWERPLAY",
+    "battingHand": "RHB",
+    "personality": "AGGRESSIVE",
+    "bowlingType": "PACE"
+  },
+  {
+    "id": "p169",
+    "name": "Dan Lawrence",
+    "country": "England",
+    "isOverseas": true,
+    "role": "AR",
+    "set": "All-Rounders",
+    "basePrice": 100,
+    "ratings": {
+      "batting": 83,
+      "bowling": 74,
+      "overall": 82
+    },
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Dan_Lawrence_May_2026.jpg/330px-Dan_Lawrence_May_2026.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "stats": {
+      "matches": 48,
+      "runs": 1120,
+      "battingAvg": 29.47,
+      "strikeRate": 144.2,
+      "hundreds": 0,
+      "fifties": 7,
+      "wickets": 24,
+      "economy": 7.95,
+      "bestBowling": "3/20"
+    },
+    "preferredPosition": "MIDDLE",
+    "bowlingPhase": "MIDDLE",
+    "battingHand": "RHB",
+    "personality": "CALCULATED",
+    "bowlingType": "SPIN"
+  },
+  {
+    "id": "p170",
+    "name": "Uday Saharan",
+    "country": "India",
+    "isOverseas": false,
+    "role": "BAT",
+    "set": "Uncapped / Budget",
+    "basePrice": 50,
+    "ratings": {
+      "batting": 82,
+      "bowling": 15,
+      "overall": 80
+    },
+    "imageUrl": null,
+    "stats": {
+      "matches": 20,
+      "runs": 580,
+      "battingAvg": 36.25,
+      "strikeRate": 136.8,
+      "hundreds": 0,
+      "fifties": 5,
+      "wickets": 0,
+      "economy": 0,
+      "bestBowling": "-"
+    },
+    "preferredPosition": "TOP",
+    "bowlingPhase": null,
+    "battingHand": "RHB",
+    "personality": "COOL",
+    "bowlingType": null
   }
 ]

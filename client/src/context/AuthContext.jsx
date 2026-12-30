@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { API_URL } from '../lib/api';
+import { API_BASE_URL } from '../lib/api';
 
 const AuthContext = createContext(null);
 
@@ -87,7 +87,7 @@ export function AuthProvider({ children }) {
     setProfileError('');
     setProfileErrorStatus(null);
 
-    const requestUrl = `${API_URL}/api/me`;
+    const requestUrl = `${API_BASE_URL}/api/me`;
     const promise = (async () => {
       try {
         const res = await fetch(requestUrl, {

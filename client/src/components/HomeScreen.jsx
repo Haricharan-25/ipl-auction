@@ -3,9 +3,7 @@ import { Gavel, Users, PlusCircle, LogIn, RotateCcw, Trophy, ShieldCheck, Upload
 import { TeamCustomizer } from './TeamCustomizer';
 import { TeamLogo } from './TeamCrests';
 import { TEAM_COLORS, VENUE_OPTIONS } from '../utils/formatters';
-import { API_URL } from '../lib/api';
-
-const API_BASE = API_URL;
+import { API_BASE_URL } from '../lib/api';
 
 function franchiseToLogo(franchise) {
   if (franchise?.logo_url) return { type: 'upload', value: franchise.logo_url };
@@ -38,7 +36,13 @@ export function HomeScreen({
     const warmTimer = setTimeout(() => {
       if (active) setHealthState((cur) => (cur === 'ready' ? 'ready' : 'warming'));
     }, 1500);
-    fetch(`${API_BASE}/health`)
+    if (!API_BASE_URL) {
+      return () => {
+        active = false;
+        clearTimeout(warmTimer);
+      };
+    }
+    fetch(`${API_BASE_URL}/health`)
       .then((res) => {
         if (active && res.ok) setHealthState('ready');
       })

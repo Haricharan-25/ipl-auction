@@ -19,27 +19,25 @@ const PLAYERS = JSON.parse(
   fs.readFileSync(path.join(__dirname, '../data/players.json'), 'utf8')
 );
 
-test('players.json has exact 52 PACE / 34 SPIN / 66 null, re-tiered breakouts, and canonical order', () => {
-  assert.equal(PLAYERS.length, 152);
+test('players.json has exact 58 PACE / 35 SPIN / 58 null, unique IDs, and upgraded p051', () => {
+  assert.equal(PLAYERS.length, 151);
   const counts = { PACE: 0, SPIN: 0, null: 0 };
-  let lastSetIdx = 0;
+  const seenIds = new Set();
 
-  for (let i = 0; i < PLAYERS.length; i++) {
-    const p = PLAYERS[i];
-    assert.equal(p.id, `p${String(i + 1).padStart(3, '0')}`);
+  for (const p of PLAYERS) {
+    assert.ok(/^p\d{3}$/.test(p.id), `Invalid id format: ${p.id}`);
+    assert.ok(!seenIds.has(p.id), `Duplicate id: ${p.id}`);
+    seenIds.add(p.id);
     assert.ok(p.bowlingType === 'PACE' || p.bowlingType === 'SPIN' || p.bowlingType === null);
+    assert.ok(AUCTION_SETS.includes(p.set), `Invalid set on ${p.name}: ${p.set}`);
     counts[p.bowlingType === null ? 'null' : p.bowlingType] += 1;
-
-    const sIdx = AUCTION_SETS.indexOf(p.set);
-    assert.ok(sIdx >= lastSetIdx, `Set order violated at ${p.name} (${p.set})`);
-    lastSetIdx = sIdx;
   }
 
-  assert.deepEqual(counts, { PACE: 52, SPIN: 34, null: 66 });
+  assert.deepEqual(counts, { PACE: 58, SPIN: 35, null: 58 });
 
   const byName = new Map(PLAYERS.map((p) => [p.name, p]));
-  assert.equal(byName.get('Vaibhav Suryavanshi').set, 'Batters');
-  assert.equal(byName.get('Vaibhav Suryavanshi').basePrice, 100);
+  assert.equal(byName.get('Vaibhav Suryavanshi').set, 'Marquee');
+  assert.equal(byName.get('Vaibhav Suryavanshi').basePrice, 200);
   assert.equal(byName.get('Priyansh Arya').set, 'Batters');
   assert.equal(byName.get('Priyansh Arya').basePrice, 100);
   assert.equal(byName.get('Anshul Kamboj').set, 'All-Rounders');

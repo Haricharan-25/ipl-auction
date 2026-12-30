@@ -170,6 +170,11 @@ export function CaptainsCommandCenter({
                           {BOWLING_TYPE_META[b.bowlingType].label}
                         </span>
                       )}
+                      {(b.role === 'BAT' || b.role === 'WK') && (
+                        <span className="text-[9px] font-extrabold uppercase tracking-wide px-1.5 py-0.2 rounded border bg-rose-500/20 border-rose-400/60 text-rose-200">
+                          PART-TIMER • HIGH RISK
+                        </span>
+                      )}
                     </div>
                     <div className="flex flex-wrap items-center gap-1 mt-1">
                       <span className="text-[10px] font-mono text-slate-400 tabular-nums">

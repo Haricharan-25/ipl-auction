@@ -192,9 +192,26 @@ export function LiveMatchBroadcast({
   const activeReveal =
     liveReveal && liveReveal.fixtureId === match.fixtureId ? liveReveal : null;
   const snap = activeReveal?.latestSnap || null;
-  const isFinished = match.status === 'FINISHED' && (!activeReveal || activeReveal.overDone);
-  const isToss = match.status === 'TOSS';
+  const isFinished =
+    (match.status === 'FINISHED' || match.phase === 'COMPLETED') &&
+    (!activeReveal || activeReveal.overDone);
+  const isToss =
+    match.phase === 'TOSS' ||
+    match.status === 'TOSS' ||
+    match.status === 'TOSS_CALL' ||
+    match.status === 'TOSS_FLIP' ||
+    match.status === 'TOSS_DECISION';
   const isPaused = Boolean(match.isMatchPaused);
+
+  const revealedBalls = activeReveal
+    ? activeReveal.revealedBalls || []
+    : (match.lastOver?.balls || []).map((o, i) => ({ outcome: o, ballLabel: String(i + 1) }));
+  const overRunsSoFar = activeReveal
+    ? revealedBalls.reduce((sum, b) => sum + (b.runsAdded || 0), 0)
+    : match.lastOver?.runs || 0;
+  const overWktsSoFar = activeReveal
+    ? revealedBalls.filter((b) => b.isWicket).length
+    : match.lastOver?.wickets || 0;
 
   const safeLiveSnap = normalizeMatchSnapshot(displaySnapshot || snap || match);
   const displayRuns = safeLiveSnap.totalRuns;
@@ -280,23 +297,18 @@ export function LiveMatchBroadcast({
   const auraA = match.teamA?.captainAura || null;
   const auraB = match.teamB?.captainAura || null;
   const isPreMatchStage =
+    match.phase === 'PRE_MATCH_XI' ||
+    match.phase === 'TOSS' ||
+    match.phase === 'POST_TOSS_LOCK' ||
     match.status === 'VENUE_PITCH_REPORT' ||
     match.status === 'PITCH_REPORT' ||
+    match.status === 'TOSS' ||
     match.status === 'TOSS_CALL' ||
     match.status === 'TOSS_FLIP' ||
     match.status === 'TOSS_DECISION' ||
     match.status === 'POST_TOSS_XI_LOCK';
-  const drsA = displayTeamDrs?.[match.teamA.id] ?? 2;
-  const drsB = displayTeamDrs?.[match.teamB.id] ?? 2;
-  const revealedBalls = activeReveal
-    ? activeReveal.revealedBalls || []
-    : (match.lastOver?.balls || []).map((o, i) => ({ outcome: o, ballLabel: String(i + 1) }));
-  const overRunsSoFar = activeReveal
-    ? revealedBalls.reduce((sum, b) => sum + (b.runsAdded || 0), 0)
-    : match.lastOver?.runs || 0;
-  const overWktsSoFar = activeReveal
-    ? revealedBalls.filter((b) => b.isWicket).length
-    : match.lastOver?.wickets || 0;
+  const drsA = displayTeamDrs?.[match.teamA?.id] ?? 2;
+  const drsB = displayTeamDrs?.[match.teamB?.id] ?? 2;
   const showDewConditionBadge = match.currentInnings === 2 && match.innings2Condition !== 'CLEAR';
   const showWetBallControl =
     isBowlingManager &&
@@ -851,7 +863,15 @@ export function LiveMatchBroadcast({
                 : 'bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse'
             }`}
           >
-            {isFinished ? 'Match Complete' : isToss ? 'Live Toss' : 'Live T20'}
+            {isFinished
+              ? 'Match Complete'
+              : match.phase === 'PRE_MATCH_XI'
+              ? 'Venue & Pitch'
+              : isToss
+              ? 'Live Toss'
+              : match.phase === 'POST_TOSS_LOCK'
+              ? 'Post-Toss XI Lock'
+              : 'Live T20'}
           </span>
           <h2 className="font-display text-lg sm:text-2xl font-extrabold uppercase text-white">
             {match.title}
@@ -883,7 +903,7 @@ export function LiveMatchBroadcast({
                 {myTimeoutQueued ? 'Timeout Queued' : 'Call Strategic Timeout'}
               </button>
             )}
-          {!isFinished && isHost && (
+          {!isFinished && !isPreMatchStage && isHost && (
             <>
               <button
                 type="button"
@@ -919,7 +939,7 @@ export function LiveMatchBroadcast({
               </button>
             </>
           )}
-          {!isFinished && !isHost && (
+          {!isFinished && !isPreMatchStage && !isHost && (
             <div className="flex flex-wrap items-center gap-2">
               {isPaused && (
                 <span className="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-200 uppercase tracking-wider">
@@ -1073,37 +1093,6 @@ export function LiveMatchBroadcast({
         </div>
       )}
 
-      {/* Pre-Match Toss Banner */}
-      {isToss && match.toss && (
-        <div className="bg-gradient-to-r from-amber-500/20 via-indigo-500/20 to-emerald-500/20 border border-amber-400/50 rounded-3xl p-5 sm:p-6 text-center space-y-2 shadow-xl animate-pulse">
-          <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-amber-300">
-            <Coins className="w-4 h-4" /> Pre-Match Toss Call
-          </div>
-          <div className="font-display text-xl sm:text-3xl font-extrabold text-white">
-            {match.toss.bannerText}
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-            <span
-              className={`text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full border ${
-                match.innings2Condition === 'HEAVY_DEW'
-                  ? 'bg-sky-500/20 border-sky-400/60 text-sky-200'
-                  : match.innings2Condition === 'SPIN_DETERIORATION'
-                  ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
-                  : 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
-              }`}
-            >
-              Innings 2 Forecast:{' '}
-              {match.innings2Condition === 'HEAVY_DEW'
-                ? '💧 Heavy Dew Expected'
-                : match.innings2Condition === 'SPIN_DETERIORATION'
-                ? '🏜️ Spin Deterioration'
-                : '☀️ Clear Conditions'}
-            </span>
-          </div>
-          <div className="text-xs text-slate-300">First ball coming up shortly…</div>
-        </div>
-      )}
-
       {/* Super Over Intro Banner */}
       {match.status === 'SUPER_OVER_INTRO' && (
         <div className="bg-gradient-to-r from-purple-600/35 via-amber-500/30 to-rose-600/35 border-2 border-amber-300 rounded-3xl p-6 text-center space-y-2 shadow-[0_0_40px_rgba(245,158,11,0.35)] animate-pulse">
@@ -1160,7 +1149,8 @@ export function LiveMatchBroadcast({
         </div>
       )}
 
-      {/* Unified Compact Broadcast Score Header (visible on ALL screens: mobile + desktop) */}
+      {/* Unified Compact Broadcast Score Header (visible once match goes LIVE; hidden during Pre-Match / Toss / Post-Toss Lock) */}
+      {!isPreMatchStage && (
       <div className="block bg-slate-900/95 border border-slate-800 rounded-3xl p-3.5 sm:p-5 space-y-3 sm:space-y-4 shadow-xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -1306,6 +1296,7 @@ export function LiveMatchBroadcast({
           )}
         </div>
       </div>
+      )}
 
       {/* Finished Result + POTM Banner */}
       {match.impactSubs?.length > 0 && (
@@ -1420,7 +1411,8 @@ export function LiveMatchBroadcast({
         </div>
       )}
 
-      {/* Unified Responsive 2-Column Broadcast Layout (Mobile stack: Header -> Ground -> Crease -> Tactics -> Tabs) */}
+      {/* Unified Responsive 2-Column Broadcast Layout (hidden during Pre-Match / Toss / Post-Toss Lock) */}
+      {!isPreMatchStage && (
       <div className="space-y-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           {/* LEFT (~65%): Hero 2D Animated Cricket Ground + 1-line delivery bar */}
@@ -1598,8 +1590,15 @@ export function LiveMatchBroadcast({
                     }}
                     className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs disabled:opacity-40"
                   >
-                    <span className="font-bold text-white">{bw.name}</span>
-                    <span className="font-mono text-slate-400">{bw.overs || 0}/4 ov</span>
+                    <span className="flex items-center gap-1.5 min-w-0">
+                      <span className="font-bold text-white truncate">{bw.name}</span>
+                      {(bw.isNonBowler || bw.role === 'BAT' || bw.role === 'WK') && (
+                        <span className="text-[9px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded border bg-rose-500/20 border-rose-400/60 text-rose-200 shrink-0">
+                          PART-TIMER • HIGH RISK
+                        </span>
+                      )}
+                    </span>
+                    <span className="font-mono text-slate-400 shrink-0">{bw.oversBowled ?? bw.overs ?? 0}/4 ov</span>
                   </button>
                 ))}
               </div>
@@ -1607,6 +1606,7 @@ export function LiveMatchBroadcast({
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

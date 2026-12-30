@@ -1003,6 +1003,11 @@ export function PlayingXIScreen({
                                     (C)
                                   </span>
                                 )}
+                                {bowler && (bowler.role === 'BAT' || bowler.role === 'WK') && (
+                                  <span className="text-[9px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded border bg-rose-500/20 border-rose-400/60 text-rose-200 shrink-0">
+                                    PART-TIMER • HIGH RISK
+                                  </span>
+                                )}
                                 {bowler && (
                                   <span
                                     className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded tabular-nums shrink-0 ${
@@ -1035,6 +1040,9 @@ export function PlayingXIScreen({
                                       disabled={!isCurr && !check.ok}
                                     >
                                       {cand.name} ({candUsed}/4){isSpec ? ' ★' : ''}
+                                      {cand.role === 'BAT' || cand.role === 'WK'
+                                        ? ' — PART-TIMER • HIGH RISK'
+                                        : ''}
                                       {!isCurr && !check.ok ? ` — ${check.reason}` : ''}
                                     </option>
                                   );

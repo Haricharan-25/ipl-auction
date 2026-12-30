@@ -48,6 +48,7 @@ import {
   simulateSuperOverInnings,
   finishMatchInstantly,
   buildFinalMatchResult,
+  getNextDeliveryDelayMs,
   serializeLiveMatch,
   getEligibleBowlersForNextOver,
   setNextOverBowler,
@@ -1393,13 +1394,21 @@ export class RoomManager {
   }
 
   runMiniLeague(room) {
-    this.clearRoomTimers(room.code);
-    room.liveMatch = null;
-    room.tournament = createTournamentState(room.teams, room.settings.pitchType || 'RANDOM');
-    room.leagueResult = buildLeagueResultCompatibility(room.tournament);
-    room.phase = ROOM_PHASES.SIMULATION;
-    room.lastActivityAt = Date.now();
-    this.broadcastRoomState(room);
+    try {
+      this.clearRoomTimers(room.code);
+      room.liveMatch = null;
+      room.tournament = createTournamentState(room.teams || [], room.settings?.pitchType || 'RANDOM');
+      room.leagueResult = buildLeagueResultCompatibility(room.tournament);
+      room.phase = ROOM_PHASES.SIMULATION;
+      room.lastActivityAt = Date.now();
+      this.broadcastRoomState(room);
+    } catch (err) {
+      console.error('[ROOM] runMiniLeague failed:', err?.stack || err?.message);
+      this.io.to(room.code).emit('server_error', {
+        event: 'run_mini_league',
+        error: err?.message || 'Failed to initialize tournament fixtures.'
+      });
+    }
   }
 
   watchNextMatch(socket) {
@@ -1420,24 +1429,35 @@ export class RoomManager {
       return { ok: false, error: 'All tournament fixtures are already completed.' };
     }
 
-    const teamsById = new Map(room.teams.map((t) => [t.id, t]));
-    room.liveMatch = createLiveMatchState(nextFixture, teamsById, room.tournament.pitchType);
-    // 5-stage pre-match flow: VENUE_PITCH_REPORT (10s) -> TOSS_CALL (10s) -> TOSS_FLIP (2.5s) -> TOSS_DECISION (10s) -> POST_TOSS_XI_LOCK (45s)
-    room.liveMatch.status = 'VENUE_PITCH_REPORT';
-    room.liveMatch.phaseEndsAt = Date.now() + 10000;
-    room.liveMatch.tossCallerId =
-      Math.random() < 0.5
-        ? room.liveMatch.battingFirstTeam.teamId
-        : room.liveMatch.bowlingFirstTeam.teamId;
-    room.liveMatch.tossCall = null;
-    room.liveMatch.tossOutcome = null;
-    room.lastActivityAt = Date.now();
+    try {
+      const teamsById = new Map(room.teams.map((t) => [t.id, t]));
+      room.liveMatch = createLiveMatchState(nextFixture, teamsById, room.tournament.pitchType);
+      // Strict pre-match lifecycle: VENUE_PITCH_REPORT (10s) -> TOSS_CALL (10s) -> TOSS_FLIP (2.5s) -> TOSS_DECISION (10s) -> POST_TOSS_XI_LOCK (40s) -> LIVE
+      room.liveMatch.status = 'VENUE_PITCH_REPORT';
+      room.liveMatch.phaseEndsAt = Date.now() + 10000;
+      room.liveMatch.tossCallerId =
+        Math.random() < 0.5
+          ? room.liveMatch.battingFirstTeam.teamId
+          : room.liveMatch.bowlingFirstTeam.teamId;
+      room.liveMatch.tossCall = null;
+      room.liveMatch.tossOutcome = null;
+      room.lastActivityAt = Date.now();
 
-    const snap = serializeLiveMatch(room.liveMatch);
-    this.broadcastRoomState(room);
-    this.io.to(room.code).emit('match_over_update', { match: snap, metaOnly: true });
-    this.scheduleLiveMatchTicker(room);
-    return { ok: true, match: snap };
+      const snap = serializeLiveMatch(room.liveMatch);
+      this.broadcastRoomState(room);
+      this.io.to(room.code).emit('match_over_update', { match: snap, metaOnly: true });
+      this.scheduleLiveMatchTicker(room);
+      return { ok: true, match: snap };
+    } catch (err) {
+      console.error('[ROOM] watchNextMatch failed:', err?.stack || err?.message);
+      room.liveMatch = null;
+      this.broadcastRoomState(room);
+      this.io.to(room.code).emit('server_error', {
+        event: 'host_watch_next_match',
+        error: err?.message || 'Failed to launch next match.'
+      });
+      return { ok: false, error: err?.message || 'Failed to launch next match.' };
+    }
   }
 
   enterTossCallStage(room) {
@@ -1670,10 +1690,12 @@ export class RoomManager {
 
     if (incomingOrder) {
       const xiCheck = validatePlayingXI(team.squad, incomingOrder);
-      if (!xiCheck.ok) return xiCheck;
+      if (!xiCheck.valid) {
+        return { ok: false, error: xiCheck.reason || 'Invalid Playing XI selection.' };
+      }
 
-      const squadMap = new Map(team.squad.map((p) => [p.id, p]));
-      const xiPlayers = incomingOrder.map((id) => squadMap.get(id)).filter(Boolean);
+      const squadMap = new Map((team.squad || []).map((p) => [p.id, p]));
+      const xiPlayers = xiCheck.selected || incomingOrder.map((id) => squadMap.get(id)).filter(Boolean);
 
       const nextPlan =
         Array.isArray(payload.bowlingPlan) && payload.bowlingPlan.length === 20
@@ -1682,7 +1704,7 @@ export class RoomManager {
           ? team.bowlingPlan
           : pickOptimalBowlingPlan(xiPlayers);
       const bowlCheck = validateBowlingPlan(xiPlayers, nextPlan);
-      const safePlan = bowlCheck.ok ? nextPlan : pickOptimalBowlingPlan(xiPlayers);
+      const safePlan = bowlCheck.valid ? nextPlan : pickOptimalBowlingPlan(xiPlayers);
 
       const nextCap = payload.captainId || pickDefaultCaptainId(xiPlayers);
       const nextImp =
@@ -1691,14 +1713,16 @@ export class RoomManager {
           : payload.impactSubs !== undefined
           ? payload.impactSubs
           : pickDefaultImpactPlayerId(team.squad, incomingOrder);
-      const roleCheck = validateCaptainAndImpact(team.squad, incomingOrder, nextCap, nextImp);
-      if (!roleCheck.ok) return roleCheck;
+      const roleCheck = validateCaptainAndImpact(team.squad, xiPlayers, nextCap, nextImp);
+      if (!roleCheck.valid) {
+        return { ok: false, error: roleCheck.reason || 'Invalid Captain or Impact Sub selection.' };
+      }
 
       team.playingXI = [...incomingOrder];
       team.battingOrder = [...incomingOrder];
       team.bowlingPlan = [...safePlan];
-      team.captainId = roleCheck.captainId;
-      team.impactPlayerId = roleCheck.impactPlayerId;
+      team.captainId = nextCap;
+      team.impactPlayerId = nextImp || null;
       applyMatchTeamTactics(match, team.id, team);
     }
 
@@ -1772,19 +1796,43 @@ export class RoomManager {
     return { ok: true, decision: room.liveMatch.toss?.decision };
   }
 
+  clearNextBallTimer(room) {
+    if (!room) return;
+    const entry = this.timers.get(room.code) || {};
+    if (entry.nextBallTimeout) {
+      clearTimeout(entry.nextBallTimeout);
+      entry.nextBallTimeout = null;
+    }
+    if (entry.nextOverTimeout) {
+      clearTimeout(entry.nextOverTimeout);
+      entry.nextOverTimeout = null;
+    }
+    if (room.liveMatch?.nextBallTimer) {
+      clearTimeout(room.liveMatch.nextBallTimer);
+      room.liveMatch.nextBallTimer = null;
+    }
+    this.timers.set(room.code, entry);
+  }
+
   scheduleLiveMatchTicker(room, initialDelayMs = null) {
     const entry = this.timers.get(room.code) || {};
     if (entry.tossTimeout) clearTimeout(entry.tossTimeout);
     if (entry.matchInterval) clearInterval(entry.matchInterval);
     if (entry.nextOverTimeout) clearTimeout(entry.nextOverTimeout);
+    if (entry.nextBallTimeout) clearTimeout(entry.nextBallTimeout);
     if (entry.superOverTimeout) clearTimeout(entry.superOverTimeout);
     if (entry.drsTimeout) clearTimeout(entry.drsTimeout);
     if (entry.bowlerPickTimeout) clearTimeout(entry.bowlerPickTimeout);
     if (entry.xiLockTimeout) clearTimeout(entry.xiLockTimeout);
     if (entry.timeoutTimeout) clearTimeout(entry.timeoutTimeout);
+    if (room.liveMatch?.nextBallTimer) {
+      clearTimeout(room.liveMatch.nextBallTimer);
+      room.liveMatch.nextBallTimer = null;
+    }
     entry.tossTimeout = null;
     entry.matchInterval = null;
     entry.nextOverTimeout = null;
+    entry.nextBallTimeout = null;
     entry.superOverTimeout = null;
     entry.drsTimeout = null;
     entry.bowlerPickTimeout = null;
@@ -1796,7 +1844,7 @@ export class RoomManager {
       return;
     }
 
-    const emitOverPayload = () => {
+    const prepareOverDeliveries = () => {
       const snap = serializeLiveMatch(room.liveMatch);
       const lastOver = snap.lastOver;
       const activeTactics = normalizeTactics(
@@ -1833,11 +1881,12 @@ export class RoomManager {
         room.liveMatch.latestDelivery = deliveries[deliveries.length - 1];
         snap.deliverySeq = room.liveMatch.deliverySeq;
         snap.latestDelivery = room.liveMatch.latestDelivery;
-        for (const ev of deliveries) {
-          this.io.to(room.code).emit('match:delivery', ev);
-        }
       }
+      return { snap, lastOver, ballSnaps, deliveries };
+    };
 
+    const emitOverSummaryAndAlerts = (prepared) => {
+      const { snap, lastOver, ballSnaps, deliveries } = prepared;
       this.io.to(room.code).emit('match_over_update', {
         overSeqId: lastOver?.overSeqId || snap.overSeqId || 0,
         overNumber: lastOver?.overNumber || lastOver?.overNo || 0,
@@ -1853,6 +1902,67 @@ export class RoomManager {
           matchSpeed: '1x'
         });
       }
+    };
+
+    // Chained recursive setTimeout scheduler — emits ONE `match:delivery` at a time
+    // with outcome-aware delays (normal 4.5s, boundary 5.5s, wicket 6.5s, end-of-over 6.0s @ 1x).
+    const scheduleNextDelivery = (prepared, idx, onAllDelivered) => {
+      this.clearNextBallTimer(room);
+      const { deliveries } = prepared;
+      if (
+        !this.rooms.has(room.code) ||
+        room.phase !== ROOM_PHASES.SIMULATION ||
+        !room.liveMatch ||
+        room.liveMatch.isMatchPaused
+      ) {
+        return;
+      }
+
+      if (!deliveries || deliveries.length === 0 || idx >= deliveries.length) {
+        emitOverSummaryAndAlerts(prepared);
+        if (typeof onAllDelivered === 'function') onAllDelivered();
+        return;
+      }
+
+      const ev = deliveries[idx];
+      room.liveMatch.latestDelivery = ev;
+      this.io.to(room.code).emit('match:delivery', ev);
+
+      const isEndOfOver = idx === deliveries.length - 1;
+      const delayMs = getNextDeliveryDelayMs(ev, room.liveMatch.speed || 1, isEndOfOver);
+
+      const eBall = this.timers.get(room.code) || {};
+      const timer = setTimeout(() => {
+        eBall.nextBallTimeout = null;
+        if (room.liveMatch) room.liveMatch.nextBallTimer = null;
+        if (
+          !this.rooms.has(room.code) ||
+          room.phase !== ROOM_PHASES.SIMULATION ||
+          !room.liveMatch ||
+          room.liveMatch.isMatchPaused
+        ) {
+          return;
+        }
+        if (isEndOfOver) {
+          emitOverSummaryAndAlerts(prepared);
+          if (typeof onAllDelivered === 'function') onAllDelivered();
+        } else {
+          scheduleNextDelivery(prepared, idx + 1, onAllDelivered);
+        }
+      }, delayMs);
+      if (timer.unref) timer.unref();
+      eBall.nextBallTimeout = timer;
+      room.liveMatch.nextBallTimer = timer;
+      this.timers.set(room.code, eBall);
+    };
+
+    // Kept for immediate terminal states (DRS prompt / Super Over / Match Finished)
+    const emitOverPayload = () => {
+      const prepared = prepareOverDeliveries();
+      for (const ev of prepared.deliveries) {
+        this.io.to(room.code).emit('match:delivery', ev);
+      }
+      emitOverSummaryAndAlerts(prepared);
     };
 
     const triggerSuperOverSequence = () => {
@@ -1907,18 +2017,20 @@ export class RoomManager {
         return;
       }
 
-      const prevSubCount = (room.liveMatch.impactSubs || []).length;
-      const isInteractive = (room.liveMatch.speed || 1) < 4;
-      simulateNextOver(room.liveMatch, {
-        interactiveDrs: isInteractive && !room.liveMatch.activeChunk,
-        resumeChunk: Boolean(room.liveMatch.activeChunk)
-      });
-      room.lastActivityAt = Date.now();
+      try {
+        const prevSubCount = (room.liveMatch.impactSubs || []).length;
+        const isInteractive = (room.liveMatch.speed || 1) < 4;
+        simulateNextOver(room.liveMatch, {
+          interactiveDrs: isInteractive && !room.liveMatch.activeChunk,
+          resumeChunk: Boolean(room.liveMatch.activeChunk),
+          enforceLive: true
+        });
+        room.lastActivityAt = Date.now();
 
-      const newSubs = (room.liveMatch.impactSubs || []).slice(prevSubCount);
-      for (const sub of newSubs) {
-        this.io.to(room.code).emit('impact_player_sub', sub);
-      }
+        const newSubs = (room.liveMatch.impactSubs || []).slice(prevSubCount);
+        for (const sub of newSubs) {
+          this.io.to(room.code).emit('impact_player_sub', sub);
+        }
 
       if (room.liveMatch.status === 'DRS_PROMPT' && room.liveMatch.pendingDrs) {
         emitOverPayload();
@@ -1968,13 +2080,7 @@ export class RoomManager {
         return;
       }
 
-      emitOverPayload();
-
-      // Dynamic buffer before emitting the next over so client ball reveals + DRS + breathers finish cleanly
-      const nextDelayMs =
-        room.liveMatch.lastOver?.pacing?.totalDelayMs ||
-        MATCH_SPEED_MS[room.liveMatch.speed] ||
-        6800;
+      const preparedOver = prepareOverDeliveries();
 
       const shouldOfferBowlerPick = () => {
         if (!room.liveMatch || room.liveMatch.status !== 'LIVE' || room.liveMatch.isMatchPaused) {
@@ -2147,10 +2253,19 @@ export class RoomManager {
       };
 
       if (!room.liveMatch.isMatchPaused) {
-        e.nextOverTimeout = setTimeout(startBowlerPickOrNextOver, nextDelayMs);
-        if (e.nextOverTimeout.unref) e.nextOverTimeout.unref();
+        scheduleNextDelivery(preparedOver, 0, startBowlerPickOrNextOver);
       }
       this.timers.set(room.code, e);
+      } catch (err) {
+        console.error('[ROOM] runNextOverStep error:', err?.stack || err?.message);
+        if (room.liveMatch) room.liveMatch.isMatchPaused = true;
+        this.io.to(room.code).emit('server_error', {
+          event: 'match_simulation',
+          error: err?.message || 'Match simulation encountered an error and was paused.'
+        });
+        this.broadcastRoomState(room);
+        this.timers.set(room.code, e);
+      }
     };
 
     if (room.liveMatch.status === 'SUPER_OVER_INTRO') {
@@ -2227,15 +2342,14 @@ export class RoomManager {
 
     const entry = this.timers.get(room.code) || {};
     if (nextPaused) {
+      this.clearNextBallTimer(room);
       if (entry.tossTimeout) clearTimeout(entry.tossTimeout);
       if (entry.matchInterval) clearInterval(entry.matchInterval);
-      if (entry.nextOverTimeout) clearTimeout(entry.nextOverTimeout);
       if (entry.bowlerPickTimeout) clearTimeout(entry.bowlerPickTimeout);
       if (entry.xiLockTimeout) clearTimeout(entry.xiLockTimeout);
       if (entry.timeoutTimeout) clearTimeout(entry.timeoutTimeout);
       entry.tossTimeout = null;
       entry.matchInterval = null;
-      entry.nextOverTimeout = null;
       entry.bowlerPickTimeout = null;
       entry.xiLockTimeout = null;
       entry.timeoutTimeout = null;
@@ -2291,6 +2405,7 @@ export class RoomManager {
     if (!room.liveMatch) return { ok: false, error: 'No active match.' };
 
     const entry = this.timers.get(room.code);
+    this.clearNextBallTimer(room);
     if (entry?.tossTimeout) clearTimeout(entry.tossTimeout);
     if (entry?.matchInterval) clearInterval(entry.matchInterval);
     if (entry?.nextOverTimeout) clearTimeout(entry.nextOverTimeout);
@@ -2780,6 +2895,7 @@ export class RoomManager {
     if (!res.ok) return res;
 
     const entry = this.timers.get(room.code) || {};
+    this.clearNextBallTimer(room);
     if (entry.bowlerPickTimeout) clearTimeout(entry.bowlerPickTimeout);
     entry.bowlerPickTimeout = null;
     this.timers.set(room.code, entry);
@@ -2867,6 +2983,7 @@ export class RoomManager {
     }
 
     const entry = this.timers.get(room.code);
+    this.clearNextBallTimer(room);
     if (entry?.tossTimeout) clearTimeout(entry.tossTimeout);
     if (entry?.matchInterval) clearInterval(entry.matchInterval);
     if (entry?.nextOverTimeout) clearTimeout(entry.nextOverTimeout);
@@ -3404,66 +3521,96 @@ export class RoomManager {
   }
 
   finishAuctionAndEnterPlayingXI(room) {
-    this.clearRoomTimers(room.code);
+    try {
+      this.clearRoomTimers(room.code);
 
-    // Ensure every team meets minSquad using remaining unsold or budget players if needed
-    const ownedIds = new Set(room.teams.flatMap((t) => t.squad.map((p) => p.id)));
-    const availablePool = [
-      ...room.auction.unsoldPool,
-      ...ALL_PLAYERS.filter((p) => !ownedIds.has(p.id))
-    ].sort((a, b) => a.basePrice - b.basePrice || b.ratings.overall - a.ratings.overall);
+      // Ensure every team meets minSquad using remaining unsold or budget players if needed
+      const ownedIds = new Set(
+        (room.teams || []).flatMap((t) => (Array.isArray(t.squad) ? t.squad.map((p) => p?.id).filter(Boolean) : []))
+      );
+      const unsoldPool = Array.isArray(room.auction?.unsoldPool) ? room.auction.unsoldPool : [];
+      const availablePool = [
+        ...unsoldPool,
+        ...ALL_PLAYERS.filter((p) => !ownedIds.has(p.id))
+      ].sort((a, b) => (a.basePrice || 20) - (b.basePrice || 20) || (b.ratings?.overall || 0) - (a.ratings?.overall || 0));
 
-    for (const team of room.teams) {
-      while (team.squad.length < room.settings.minSquad && team.purse >= 20) {
-        const candidateIdx = availablePool.findIndex((p) => {
-          if (ownedIds.has(p.id)) return false;
-          if (p.isOverseas && team.overseasCount >= MAX_OVERSEAS_SQUAD) return false;
-          const remainingAfter = Math.max(0, room.settings.minSquad - (team.squad.length + 1));
-          return team.purse - 20 >= remainingAfter * 20;
-        });
-        if (candidateIdx === -1) break;
-        const [picked] = availablePool.splice(candidateIdx, 1);
-        ownedIds.add(picked.id);
-        team.purse -= 20;
-        team.squad.push({
-          ...picked,
-          soldPrice: 20,
-          boughtInSet: 'Auto-Draft Fill'
-        });
-        if (picked.isOverseas) team.overseasCount += 1;
+      for (const team of room.teams || []) {
+        if (!Array.isArray(team.squad)) team.squad = [];
+        if (!Number.isFinite(team.overseasCount)) {
+          team.overseasCount = team.squad.filter((p) => p?.isOverseas).length;
+        }
+        while (team.squad.length < (room.settings?.minSquad || 11) && (team.purse || 0) >= 20) {
+          const candidateIdx = availablePool.findIndex((p) => {
+            if (!p || ownedIds.has(p.id)) return false;
+            if (p.isOverseas && team.overseasCount >= MAX_OVERSEAS_SQUAD) return false;
+            const remainingAfter = Math.max(0, (room.settings?.minSquad || 11) - (team.squad.length + 1));
+            return team.purse - 20 >= remainingAfter * 20;
+          });
+          if (candidateIdx === -1) break;
+          const [picked] = availablePool.splice(candidateIdx, 1);
+          ownedIds.add(picked.id);
+          team.purse -= 20;
+          team.squad.push({
+            ...picked,
+            soldPrice: 20,
+            boughtInSet: 'Auto-Draft Fill'
+          });
+          if (picked.isOverseas) team.overseasCount += 1;
+        }
       }
-    }
 
-    // Prepare default optimal tactics for all teams
-    for (const team of room.teams) {
-      team.tradesUsed = 0;
-      const order = pickOptimalPlayingXI(team.squad);
-      const squadMap = new Map(team.squad.map((p) => [p.id, p]));
-      const xi = order.map((id) => squadMap.get(id)).filter(Boolean);
-      team.playingXI = order;
-      team.battingOrder = order;
-      team.bowlingPlan = pickOptimalBowlingPlan(xi);
-      team.xiLocked = Boolean(team.isBot);
-    }
+      // Prepare default optimal tactics for all teams (null-safe for short/AI squads)
+      for (const team of room.teams || []) {
+        team.tradesUsed = 0;
+        const order = pickOptimalPlayingXI(team.squad || []);
+        const squadMap = new Map((team.squad || []).map((p) => [p.id, p]));
+        const xi = order.map((id) => squadMap.get(id)).filter(Boolean);
+        team.playingXI = order;
+        team.battingOrder = order;
+        team.bowlingPlan = pickOptimalBowlingPlan(xi);
+        team.captainId = pickDefaultCaptainId(xi);
+        team.impactPlayerId = pickDefaultImpactPlayerId(team.squad || [], order);
+        team.xiLocked = Boolean(team.isBot);
+      }
 
-    room.pendingTrades = [];
-    room.tradeHistory = [];
-    room.auction.currentPlayer = null;
-    room.auction.lastResult = null;
-    room.lastActivityAt = Date.now();
+      room.pendingTrades = [];
+      room.tradeHistory = [];
+      if (room.auction) {
+        room.auction.currentPlayer = null;
+        room.auction.lastResult = null;
+      }
+      room.lastActivityAt = Date.now();
 
-    // Phase 2: Persist completed auction squads into Supabase `season_rosters`
-    if (room.tournamentMeta?.seasonId) {
-      persistAuctionRosters({
-        seasonId: room.tournamentMeta.seasonId,
-        teams: room.teams
-      }).catch((err) => console.warn('[TOURNAMENT DB] roster hook error:', err?.message));
-    }
+      // Phase 2: Persist completed auction squads into Supabase `season_rosters` (never block or crash)
+      if (room.tournamentMeta?.seasonId) {
+        try {
+          Promise.resolve(
+            persistAuctionRosters({
+              seasonId: room.tournamentMeta.seasonId,
+              teams: room.teams
+            })
+          ).catch((err) => console.warn('[TOURNAMENT DB] roster hook error:', err?.message));
+        } catch (dbErr) {
+          console.warn('[TOURNAMENT DB] roster sync throw:', dbErr?.message);
+        }
+      }
 
-    if (room.settings.enableTrading !== false) {
-      this.enterTradeWindow(room);
-    } else {
-      this.enterTacticsPhase(room, TACTICS_NO_TRADING_SECONDS);
+      if (room.settings?.enableTrading !== false) {
+        this.enterTradeWindow(room);
+      } else {
+        this.enterTacticsPhase(room, TACTICS_NO_TRADING_SECONDS);
+      }
+    } catch (err) {
+      console.error('[ROOM] finishAuctionAndEnterPlayingXI failed:', err?.stack || err?.message);
+      this.io.to(room.code).emit('server_error', {
+        event: 'finish_auction',
+        error: err?.message || 'Error finalizing auction squads. Moving to Playing XI setup.'
+      });
+      try {
+        this.enterTacticsPhase(room, TACTICS_NO_TRADING_SECONDS);
+      } catch (innerErr) {
+        console.error('[ROOM] fallback enterTacticsPhase failed:', innerErr?.message);
+      }
     }
   }
 
@@ -3539,12 +3686,18 @@ export class RoomManager {
     if (entry.tossTimeout) clearTimeout(entry.tossTimeout);
     if (entry.matchInterval) clearInterval(entry.matchInterval);
     if (entry.nextOverTimeout) clearTimeout(entry.nextOverTimeout);
+    if (entry.nextBallTimeout) clearTimeout(entry.nextBallTimeout);
     if (entry.superOverTimeout) clearTimeout(entry.superOverTimeout);
     if (entry.drsTimeout) clearTimeout(entry.drsTimeout);
     if (entry.bowlerPickTimeout) clearTimeout(entry.bowlerPickTimeout);
     if (entry.xiLockTimeout) clearTimeout(entry.xiLockTimeout);
     if (entry.timeoutTimeout) clearTimeout(entry.timeoutTimeout);
     if (entry.rtmTimeout) clearTimeout(entry.rtmTimeout);
+    const room = this.rooms.get(roomCode);
+    if (room?.liveMatch?.nextBallTimer) {
+      clearTimeout(room.liveMatch.nextBallTimer);
+      room.liveMatch.nextBallTimer = null;
+    }
     this.timers.delete(roomCode);
   }
 
@@ -4040,41 +4193,49 @@ export class RoomManager {
   }
 
   _persistMatchIfLinked(room, result) {
-    const meta = room?.tournamentMeta;
-    if (!meta?.seasonId || !result) return;
-    const matchKey = String(result.fixtureId || result.matchNo || `${result.teamA?.id}-${result.teamB?.id}-${result.stage}`);
-    if (meta.persistedMatchKeys.has(matchKey)) return;
-    meta.persistedMatchKeys.add(matchKey);
+    try {
+      const meta = room?.tournamentMeta;
+      if (!meta?.seasonId || !result) return;
+      const matchKey = String(result.fixtureId || result.matchNo || `${result.teamA?.id}-${result.teamB?.id}-${result.stage}`);
+      if (meta.persistedMatchKeys.has(matchKey)) return;
+      meta.persistedMatchKeys.add(matchKey);
 
-    const teamsById = new Map(room.teams.map((t) => [t.id, t]));
-    persistMatchResult({
-      seasonId: meta.seasonId,
-      result,
-      teamsById
-    })
-      .then(() => {
-        this.io.to(`tournament:${meta.tournamentId}`).emit('tournament:match_recorded', {
-          tournamentId: meta.tournamentId,
+      const teamsById = new Map((room.teams || []).map((t) => [t.id, t]));
+      Promise.resolve(
+        persistMatchResult({
           seasonId: meta.seasonId,
-          matchKey
-        });
-      })
-      .catch((err) => console.warn('[TOURNAMENT DB] match hook error:', err?.message));
+          result,
+          teamsById
+        })
+      )
+        .then(() => {
+          this.io.to(`tournament:${meta.tournamentId}`).emit('tournament:match_recorded', {
+            tournamentId: meta.tournamentId,
+            seasonId: meta.seasonId,
+            matchKey
+          });
+        })
+        .catch((err) => console.warn('[TOURNAMENT DB] match hook error:', err?.message));
 
-    if (room.tournament?.stage === 'COMPLETED' && !meta.completionPersisted) {
-      meta.completionPersisted = true;
-      const champTeam = teamsById.get(room.tournament.champion?.id);
-      const runnerTeam = teamsById.get(room.tournament.runnerUp?.id);
-      if (champTeam?.franchiseId) {
-        persistSeasonCompletion({
-          tournamentId: meta.tournamentId,
-          seasonId: meta.seasonId,
-          seasonNumber: meta.seasonNumber,
-          tournamentName: meta.tournamentName,
-          championFranchiseId: champTeam.franchiseId,
-          runnerUpFranchiseId: runnerTeam?.franchiseId || null
-        }).catch((err) => console.warn('[TOURNAMENT DB] completion hook error:', err?.message));
+      if (room.tournament?.stage === 'COMPLETED' && !meta.completionPersisted) {
+        meta.completionPersisted = true;
+        const champTeam = teamsById.get(room.tournament.champion?.id || room.tournament.champion?.teamId);
+        const runnerTeam = teamsById.get(room.tournament.runnerUp?.id || room.tournament.runnerUp?.teamId);
+        if (champTeam?.franchiseId) {
+          Promise.resolve(
+            persistSeasonCompletion({
+              tournamentId: meta.tournamentId,
+              seasonId: meta.seasonId,
+              seasonNumber: meta.seasonNumber,
+              tournamentName: meta.tournamentName,
+              championFranchiseId: champTeam.franchiseId,
+              runnerUpFranchiseId: runnerTeam?.franchiseId || null
+            })
+          ).catch((err) => console.warn('[TOURNAMENT DB] completion hook error:', err?.message));
+        }
       }
+    } catch (err) {
+      console.warn('[TOURNAMENT DB] _persistMatchIfLinked sync error:', err?.message);
     }
   }
 

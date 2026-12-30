@@ -3,16 +3,19 @@
  * - Offscreen static stadium layer (drawn ONCE per resize/pitch/color change)
  * - Zero `shadowBlur` inside hot loop (concentric glows & translucent shadows only)
  * - Demand-driven idle-sleep support (`isGroundAnimating`)
- * - Adaptive queue catch-up (1 queued -> 1.6x, 3+ queued -> fast-forward older items)
+ * - Unhurried 4-stage broadcast animation (~3.20s @ 1x) + 600ms inter-ball breather
+ * - Locked 1.0x speed while queue <= 2; mild 1.25x nudge only if queue >= 4; flush > 8
  * - Pace seam streak, spin drift/turn dust ring, true parabolic SIX, smart throw-back,
- *   120ms damped micro-shake, last-ball ghost arc, compact top outcome stamp.
+ *   120ms damped micro-shake, last-ball ghost arc, crisp outcome stamp.
  */
 
-export const STAGE_RUNUP_END = 0.42;
-export const STAGE_PITCH_END = 0.82;
-export const STAGE_SWING_END = 0.98;
-export const STAGE_FLIGHT_END = 1.78;
-export const STAGE_TOTAL = 2.10;
+export const STAGE_RUNUP_END = 0.90;   // Stage 1: Bowler Run-Up (0 -> 900ms)
+export const STAGE_PITCH_END = 1.55;   // Stage 2: Ball Delivery & Bounce (900 -> 1550ms)
+export const STAGE_SWING_END = 1.62;   // Bat contact impact moment (1550 -> 1620ms)
+export const STAGE_FLIGHT_END = 2.65;  // Stage 3: Shot, Running & Fielder Return (1550 -> 2650ms)
+export const STAGE_TOTAL = 3.20;       // Stage 4: Calm Settle & Smooth Reset (2650 -> 3200ms)
+export const INTER_BALL_BREATHER_1X = 0.60; // 600ms calm breather between balls at 1x
+export const INTER_BALL_BREATHER_2X = 0.30; // 300ms breather at 2x
 
 export const FIELD_PRESET_COORDS = {
   ATTACKING_SLIPS: [
@@ -37,9 +40,9 @@ function lerp(a, b, t) {
   return a + (b - a) * t;
 }
 
-function easeInQuad(t) {
+function easeInOutQuad(t) {
   const c = clamp(t, 0, 1);
-  return c * c;
+  return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2;
 }
 
 function easeOutCubic(t) {
@@ -146,6 +149,8 @@ export function createGroundState() {
     flashText: '',
     flashColor: '#ffffff',
     flashAlpha: 0,
+    breatherRemaining: 0,
+    bowlerPosFrac: 0, // 0 = bowling mark, 1 = popping crease (smooth glide reset!)
     ghostArc: null, // { targetX, targetY, color }
     activePreset: 'BALANCED_RING',
     swappedEnds: false
@@ -192,6 +197,7 @@ export function flushGroundQueue(state, onBallReveal = null) {
     latest = item.raw;
   }
   resetTrail(state);
+  state.breatherRemaining = 0;
   if (latest && onBallReveal) onBallReveal(latest, { fastForward: true });
   return latest;
 }
@@ -201,7 +207,8 @@ export function flushGroundQueue(state, onBallReveal = null) {
  */
 export function isGroundAnimating(state) {
   if (!state) return false;
-  if (state.active || state.queue.length > 0) return true;
+  if (state.active || state.queue.length > 0 || state.breatherRemaining > 0.001) return true;
+  if (state.bowlerPosFrac > 0.003) return true;
   if (
     state.stumpParticles.length > 0 ||
     state.ropePulse > 0.01 ||
@@ -235,10 +242,10 @@ function pushTrail(state, x, y, scale) {
 }
 
 function startNextFromQueue(state, onDeliveryImpact = null) {
-  if (state.active || state.queue.length === 0) return;
+  if (state.active || state.queue.length === 0 || state.breatherRemaining > 0.001) return;
 
-  // Never drop balls during normal play — ONLY fast-forward if queue backs up (> 6 balls)!
-  while (state.queue.length > 6) {
+  // Never drop balls during normal play — ONLY flush/snap if queue seriously backs up (> 8 balls)!
+  while (state.queue.length > 8) {
     const skipped = state.queue.shift();
     if (onDeliveryImpact) onDeliveryImpact(skipped.raw, { fastForward: true });
     if (skipped.runs % 2 === 1) state.swappedEnds = !state.swappedEnds;
@@ -291,17 +298,21 @@ function spawnShatteredStumps(state) {
 
 export function stepGroundState(state, dtRaw, speedMultiplier = 1, onDeliveryImpact = null) {
   const dt = Math.min(Math.max(dtRaw, 0), 0.05);
+
+  if (state.breatherRemaining > 0) {
+    state.breatherRemaining = Math.max(0, state.breatherRemaining - dt);
+  }
   startNextFromQueue(state, onDeliveryImpact);
 
-  // Smooth fielder movement / sprint to intercept
+  // Smooth fielder movement / sprint to intercept & calm glide reset in Stage 4
+  const inFlight = state.active && state.active.elapsed >= STAGE_SWING_END && state.active.elapsed < STAGE_FLIGHT_END;
   for (let i = 0; i < state.fielders.length; i++) {
     const f = state.fielders[i];
     let gx = f.tx;
     let gy = f.ty;
     if (
-      state.active &&
+      inFlight &&
       i === state.active.catcherIdx &&
-      state.active.elapsed >= STAGE_SWING_END &&
       !state.active.norm.isSix
     ) {
       const n = state.active.norm;
@@ -310,17 +321,17 @@ export function stepGroundState(state, dtRaw, speedMultiplier = 1, onDeliveryImp
         gy = clamp(state.active.targetY, -0.94, 0.94);
       }
     }
-    const rate = state.active && i === state.active.catcherIdx ? 7.0 : 4.6;
+    const rate = inFlight && i === state.active.catcherIdx ? 6.0 : 3.2;
     f.x += (gx - f.x) * Math.min(1, dt * rate);
     f.y += (gy - f.y) * Math.min(1, dt * rate);
     if (Math.abs(gx - f.x) < 0.002) f.x = gx;
     if (Math.abs(gy - f.y) < 0.002) f.y = gy;
   }
 
-  state.ropePulse = Math.max(0, state.ropePulse - dt * 1.5);
-  state.catchFlash = Math.max(0, state.catchFlash - dt * 1.7);
-  state.dustPulse = Math.max(0, state.dustPulse - dt * 2.2);
-  state.flashAlpha = Math.max(0, state.flashAlpha - dt * 1.45);
+  state.ropePulse = Math.max(0, state.ropePulse - dt * 1.1);
+  state.catchFlash = Math.max(0, state.catchFlash - dt * 1.3);
+  state.dustPulse = Math.max(0, state.dustPulse - dt * 1.8);
+  state.flashAlpha = Math.max(0, state.flashAlpha - dt * 0.72);
   state.shakeTime = Math.max(0, state.shakeTime - dt);
 
   for (let i = state.stumpParticles.length - 1; i >= 0; i--) {
@@ -329,21 +340,36 @@ export function stepGroundState(state, dtRaw, speedMultiplier = 1, onDeliveryImp
     p.y += p.vy * dt;
     p.vy += 0.22 * dt;
     p.angle += p.vAngle * dt;
-    p.life -= dt * 1.05;
+    p.life -= dt * 0.85;
     if (p.life <= 0) state.stumpParticles.splice(i, 1);
   }
 
-  if (!state.active) return;
+  if (!state.active) {
+    // Smoothly glide bowler back to starting mark during calm breather / idle
+    state.bowlerPosFrac += (0 - state.bowlerPosFrac) * Math.min(1, dt * 3.8);
+    if (state.bowlerPosFrac < 0.003) state.bowlerPosFrac = 0;
+    return;
+  }
 
-  // Never skip balls during normal play: 1 queued -> smooth 1.35x; >1 queued -> 1.65x
-  const queueBoost = state.queue.length >= 2 ? 1.65 : state.queue.length === 1 ? 1.35 : 1.0;
+  // Calm playback: locked strictly at 1.0x when queue <= 2; mild 1.25x nudge only if queue >= 4
+  const queueBoost = state.queue.length >= 4 ? 1.25 : 1.0;
   const effSpeed = Math.max(1, Number(speedMultiplier) || 1) * queueBoost;
   state.active.elapsed += dt * effSpeed;
 
   const { norm, elapsed } = state.active;
 
+  // Bowler position smoothly tracks run-up (Stage 1) and glides back during Stage 4 settle
+  if (elapsed < STAGE_RUNUP_END) {
+    state.bowlerPosFrac = easeInOutQuad(elapsed / STAGE_RUNUP_END);
+  } else if (elapsed >= STAGE_FLIGHT_END) {
+    const settleP = clamp((elapsed - STAGE_FLIGHT_END) / (STAGE_TOTAL - STAGE_FLIGHT_END), 0, 1);
+    state.bowlerPosFrac = 1 - easeInOutQuad(settleP);
+  } else {
+    state.bowlerPosFrac = 1;
+  }
+
   // Spin pitch dust ring at bounce point
-  if (!state.active.dustFired && norm.isSpin && elapsed >= STAGE_RUNUP_END + 0.26) {
+  if (!state.active.dustFired && norm.isSpin && elapsed >= STAGE_RUNUP_END + 0.36) {
     state.active.dustFired = true;
     state.dustPulse = 1;
     state.dustX = norm.pitchX;
@@ -406,7 +432,9 @@ export function stepGroundState(state, dtRaw, speedMultiplier = 1, onDeliveryImp
     if (norm.runs % 2 === 1) state.swappedEnds = !state.swappedEnds;
     resetTrail(state);
     state.active = null;
-    startNextFromQueue(state, onDeliveryImpact);
+    // Calm inter-ball breather before next queued delivery begins run-up!
+    const spd = Number(speedMultiplier) || 1;
+    state.breatherRemaining = spd >= 4 ? 0 : spd >= 2 ? INTER_BALL_BREATHER_2X : INTER_BALL_BREATHER_1X;
   }
 }
 
@@ -632,7 +660,7 @@ export function drawGroundFrame(ctx, staticCanvas, state, width, height, dpr) {
   ctx.strokeStyle = '#ffffff';
   ctx.stroke();
 
-  let bowlerY = cy - pitchH * 0.52;
+  let bowlerY = lerp(cy - pitchH * 0.88, cy - pitchH * 0.42, clamp(state.bowlerPosFrac || 0, 0, 1));
   let batterSwing = 0;
   let runProgress = 0;
   let ballPos = null;
@@ -645,9 +673,8 @@ export function drawGroundFrame(ctx, staticCanvas, state, width, height, dpr) {
     const pitchScreenY = cy - pitchH * 0.34 + norm.pitchY * pitchH * 0.66;
 
     if (elapsed < STAGE_RUNUP_END) {
-      const p = easeInQuad(elapsed / STAGE_RUNUP_END);
-      bowlerY = lerp(cy - pitchH * 0.88, cy - pitchH * 0.42, p);
-      armPulse = p > 0.78 ? 1 : 0;
+      const p = easeInOutQuad(elapsed / STAGE_RUNUP_END);
+      armPulse = p > 0.82 ? 1 : 0;
       ballPos = { x: cx + 4, y: bowlerY, scale: 1, shadowOffset: 0 };
     } else if (elapsed < STAGE_PITCH_END) {
       const p = (elapsed - STAGE_RUNUP_END) / (STAGE_PITCH_END - STAGE_RUNUP_END);

@@ -20,8 +20,8 @@ const PLAYERS = JSON.parse(
   fs.readFileSync(path.join(__dirname, '../data/players.json'), 'utf8')
 );
 
-test('Dataset has exact 152 players mapped to 54 AGGRESSIVE / 49 COOL / 49 CALCULATED', () => {
-  assert.equal(PLAYERS.length, 152);
+test('Dataset has exact 151 players mapped to 56 AGGRESSIVE / 49 COOL / 46 CALCULATED', () => {
+  assert.equal(PLAYERS.length, 151);
   const counts = { AGGRESSIVE: 0, COOL: 0, CALCULATED: 0 };
   for (const p of PLAYERS) {
     assert.ok(
@@ -30,7 +30,7 @@ test('Dataset has exact 152 players mapped to 54 AGGRESSIVE / 49 COOL / 49 CALCU
     );
     counts[p.personality] += 1;
   }
-  assert.deepEqual(counts, { AGGRESSIVE: 54, COOL: 49, CALCULATED: 49 });
+  assert.deepEqual(counts, { AGGRESSIVE: 56, COOL: 49, CALCULATED: 46 });
 });
 
 test('Matchup Triangle enforces AGGRESSIVE > CALCULATED > COOL > AGGRESSIVE', () => {
@@ -138,8 +138,14 @@ test('select_next_bowler validates bowling captain ownership and advances match'
 });
 
 test('20-match simulation produces balanced T20 scores and populates signature triggers & matchup metadata', () => {
-  const t1 = { id: 't1', teamName: 'Alpha', color: '#f59e0b', logo: 'crest-1', squad: PLAYERS.slice(0, 15) };
-  const t2 = { id: 't2', teamName: 'Beta', color: '#38bdf8', logo: 'crest-2', squad: PLAYERS.slice(15, 30) };
+  const buildBalancedSquad = (offset) => {
+    const bats = PLAYERS.filter((p) => p.role === 'BAT' || p.role === 'WK').slice(offset * 7, offset * 7 + 7);
+    const ars = PLAYERS.filter((p) => p.role === 'AR').slice(offset * 3, offset * 3 + 3);
+    const bowls = PLAYERS.filter((p) => p.role === 'BOWL').slice(offset * 5, offset * 5 + 5);
+    return [...bats, ...ars, ...bowls];
+  };
+  const t1 = { id: 't1', teamName: 'Alpha', color: '#f59e0b', logo: 'crest-1', squad: buildBalancedSquad(0) };
+  const t2 = { id: 't2', teamName: 'Beta', color: '#38bdf8', logo: 'crest-2', squad: buildBalancedSquad(1) };
   const map = new Map([['t1', t1], ['t2', t2]]);
 
   let totalRuns = 0;

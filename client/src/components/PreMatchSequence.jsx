@@ -73,14 +73,19 @@ export function PreMatchSequence({
   onLockPostTossXI
 }) {
   const stage = match?.status;
-  const isVenueReport = stage === 'VENUE_PITCH_REPORT' || stage === 'PITCH_REPORT';
-  const isPostTossLock = stage === 'POST_TOSS_XI_LOCK';
+  const isVenueReport =
+    stage === 'VENUE_PITCH_REPORT' ||
+    stage === 'PITCH_REPORT' ||
+    (match?.phase === 'PRE_MATCH_XI' && !stage);
+  const isPostTossLock = stage === 'POST_TOSS_XI_LOCK' || match?.phase === 'POST_TOSS_LOCK';
   const isPreMatch =
     isVenueReport ||
+    stage === 'TOSS' ||
     stage === 'TOSS_CALL' ||
     stage === 'TOSS_FLIP' ||
     stage === 'TOSS_DECISION' ||
-    isPostTossLock;
+    isPostTossLock ||
+    match?.phase === 'TOSS';
 
   const duration = stage === 'TOSS_FLIP' ? 2.5 : isPostTossLock ? 40 : 10;
   const endTs = isPostTossLock ? match?.xiLockEndsAt || match?.phaseEndsAt : match?.phaseEndsAt;
@@ -312,6 +317,24 @@ export function PreMatchSequence({
               <p className="text-xs text-slate-400">Auto-calls Heads when the clock expires.</p>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Stage 2b: Generic/Legacy TOSS result banner */}
+      {stage === 'TOSS' && (
+        <div className="space-y-3 py-3">
+          <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-amber-300">
+            <Coins className="w-4 h-4" /> Official Toss Result
+          </div>
+          <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+            {match.toss?.bannerText || `${winnerTeam?.name || 'Toss Winner'} won the toss`}
+          </h3>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg border bg-indigo-500/20 border-indigo-400/40 text-indigo-200">
+              📍 {venueShort} · {getPitchTypeLabel(match.pitchType)} ({venuePar})
+            </span>
+            <DewPill dewFactor={dewFactor} />
+          </div>
         </div>
       )}
 

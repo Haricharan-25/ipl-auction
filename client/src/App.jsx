@@ -32,13 +32,11 @@ function parseAppRoute() {
 }
 import { soundEngine } from './utils/soundEngine';
 import { announcerVoice } from './utils/announcerVoice';
+import { API_BASE_URL } from './lib/api';
 
 const SESSION_KEY = 'ipl_auction_session';
 const ROOM_TOKENS_KEY = 'ipl_auction_room_tokens';
-const SERVER_URL =
-  import.meta.env.VITE_SERVER_URL?.trim() ||
-  import.meta.env.VITE_API_URL?.trim() ||
-  undefined;
+const SERVER_URL = API_BASE_URL || undefined;
 
 function readSavedSession() {
   try {
@@ -300,7 +298,7 @@ export default function App() {
 
   useEffect(() => {
     const socket = io(SERVER_URL, {
-      transports: ['websocket'],
+      transports: ['websocket', 'polling'],
       auth: { token: accessTokenRef.current || undefined },
       reconnection: true,
       reconnectionAttempts: Infinity,
@@ -1188,6 +1186,10 @@ export default function App() {
       setRoom(null);
       setMyTeamId(null);
       showError(payload?.reason || 'Removed from room.');
+    });
+
+    socket.on('server_error', (payload) => {
+      showError(payload?.error || payload?.message || 'Server error while updating match.');
     });
 
     const handleVisibilityChange = () => {

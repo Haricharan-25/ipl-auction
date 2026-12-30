@@ -83,6 +83,15 @@ export function simulateDeliveryV2({
 
   const batAttrs = derivePlayerAttributes(striker);
   const bowlAttrs = derivePlayerAttributes(bowler);
+  const bowlerRole = String(bowler?.role || 'BAT').toUpperCase();
+  const isNonBowler = bowlerRole === 'BAT' || bowlerRole === 'WK';
+  if (isNonBowler) {
+    // Hard-cap non-bowler control & wicketSkill (never inherit batting OVR)
+    const rawB = Number(bowler?.ratings?.bowling);
+    const emergencyCap = Number.isFinite(rawB) && rawB >= 40 ? Math.min(52, rawB) : 36;
+    bowlAttrs.control = Math.min(bowlAttrs.control, emergencyCap);
+    bowlAttrs.wicketSkill = Math.min(bowlAttrs.wicketSkill, Math.min(34, emergencyCap));
+  }
 
   // Match Pressure & RRR
   const remainingBalls = Math.max(1, 120 - legalBallsBowled);
@@ -120,24 +129,25 @@ export function simulateDeliveryV2({
   const powerFactor = batAttrs.power / 100;
   const wicketFactor = bowlAttrs.wicketSkill / 100;
 
-  // Pitch adjustment (meaningful separation across FLAT / BALANCED / PACE / SPIN)
+  // Pitch adjustment (strip bowler perks for non-bowlers)
   let pitchRunMod = 0;
   let pitchWicketMod = 0;
   if (pitchType === 'FLAT') {
     pitchRunMod = 0.24;
     pitchWicketMod = -0.22;
-  } else if (pitchType === 'PACE') {
+  } else if (pitchType === 'PACE' && !isNonBowler) {
     pitchRunMod = phase === 'POWERPLAY' ? -0.14 : -0.06;
     pitchWicketMod = phase === 'POWERPLAY' ? 0.30 : 0.14;
-  } else if (pitchType === 'SPIN') {
+  } else if (pitchType === 'SPIN' && !isNonBowler) {
     pitchRunMod = isSpin && phase === 'MIDDLE' ? -0.24 : -0.12;
     pitchWicketMod = isSpin ? 0.30 : 0.08;
   }
 
-  // Handedness matchup (off-spin vs LHB, leg-spin vs RHB slight edge)
+  // Handedness matchup (off-spin vs LHB, leg-spin vs RHB slight edge — proper bowlers only)
   const handMatchup =
-    (deliveryType === 'OFF_BREAK' && batAttrs.battingHand === 'LHB') ||
-    (deliveryType === 'LEG_BREAK' && batAttrs.battingHand === 'RHB')
+    !isNonBowler &&
+    ((deliveryType === 'OFF_BREAK' && batAttrs.battingHand === 'LHB') ||
+      (deliveryType === 'LEG_BREAK' && batAttrs.battingHand === 'RHB'))
       ? 0.06
       : 0;
 
@@ -150,13 +160,27 @@ export function simulateDeliveryV2({
       : 0;
 
   // Field preset effects
-  const slipWicketMod = fieldPreset === 'ATTACKING_SLIPS' ? 0.34 : fieldPreset === 'BOUNDARY_PROTECTION' ? -0.16 : 0;
+  const slipWicketMod = !isNonBowler && fieldPreset === 'ATTACKING_SLIPS' ? 0.34 : fieldPreset === 'BOUNDARY_PROTECTION' ? -0.16 : 0;
   const fieldBoundaryMod = fieldPreset === 'ATTACKING_SLIPS' ? 0.28 : fieldPreset === 'BOUNDARY_PROTECTION' ? -0.26 : 0;
   const fieldSingleMod = fieldPreset === 'BOUNDARY_PROTECTION' ? 0.20 : 0;
 
-  // Bowling intent effects
-  const intentWicketMod = bowlingIntent === 'ATTACKING' ? 0.18 : bowlingIntent === 'DEATH_YORKERS' && phase === 'DEATH' ? 0.14 : -0.06;
-  const intentBoundaryMod = bowlingIntent === 'ATTACKING' ? 0.16 : bowlingIntent === 'CONTAIN' ? -0.14 : -0.08;
+  // Bowling intent effects (strip DEATH_YORKERS perk for non-bowlers -> failed full-tosses)
+  const intentWicketMod = isNonBowler
+    ? 0
+    : bowlingIntent === 'ATTACKING'
+    ? 0.18
+    : bowlingIntent === 'DEATH_YORKERS' && phase === 'DEATH'
+    ? 0.14
+    : -0.06;
+  const intentBoundaryMod = isNonBowler
+    ? bowlingIntent === 'DEATH_YORKERS'
+      ? 0.22
+      : 0
+    : bowlingIntent === 'ATTACKING'
+    ? 0.16
+    : bowlingIntent === 'CONTAIN'
+    ? -0.14
+    : -0.08;
 
   // Base probabilities per shot type
   let pWicket = 0.036;
@@ -229,12 +253,25 @@ export function simulateDeliveryV2({
   }
 
   // Apply attribute synergy & multi-factor modifiers
-  pWicket *= clamp(1 + (wicketFactor - 0.68) * 0.6 - skillEdge * 0.55 - setBonus + pitchWicketMod + slipWicketMod + intentWicketMod + handMatchup + pressureLevel * 0.15, 0.35, 2.6);
-  const boundaryMult = clamp(1 + skillEdge * 0.45 + setBonus + pitchRunMod + fieldBoundaryMod + intentBoundaryMod, 0.4, 2.1);
+  const rawAggRisk = pressureLevel * 0.15;
+  pWicket *= clamp(
+    1 + (wicketFactor - 0.68) * 0.6 - skillEdge * 0.55 - setBonus + pitchWicketMod + slipWicketMod + intentWicketMod + handMatchup + (isNonBowler ? rawAggRisk * 0.4 : rawAggRisk),
+    0.25,
+    2.6
+  );
+  const boundaryMult = clamp(1 + skillEdge * 0.45 + setBonus + pitchRunMod + fieldBoundaryMod + intentBoundaryMod, 0.4, 2.2);
   p4 *= boundaryMult;
   p6 *= boundaryMult * clamp(0.62 + powerFactor * 0.65, 0.45, 1.55);
   p1 *= clamp(1 + fieldSingleMod + (batAttrs.timing > 78 ? 0.08 : 0), 0.7, 1.45);
-  pDot *= clamp(1 - pitchRunMod * 0.6 - skillEdge * 0.25 + (bowlAttrs.control - 70) / 220, 0.55, 1.65);
+  pDot *= clamp(1 - pitchRunMod * 0.6 - skillEdge * 0.25 + (bowlAttrs.control - 70) / 220, 0.45, 1.65);
+
+  // Explicit Non-Bowler Punishment Multipliers (applied before final normalization!)
+  if (isNonBowler) {
+    p4 *= 1.55;
+    p6 *= phase === 'DEATH' || batAttrs.battingStyle === 'FINISHER' ? 2.1 : 1.85;
+    pDot *= 0.45;
+    pWicket *= 0.35;
+  }
 
   const totalW = pWicket + pDot + p1 + p2 + p3 + p4 + p6;
   const roll = rng() * totalW;
@@ -246,7 +283,11 @@ export function simulateDeliveryV2({
 
   if (roll < pWicket) {
     isWicket = true;
-    if (deliveryType === 'YORKER' || deliveryType === 'FULL_SWING') {
+    if (isNonBowler) {
+      // Non-bowlers rarely get clean bowled/LBW breakthroughs
+      wicketType = rng() < 0.8 ? 'CAUGHT' : rng() < 0.94 ? 'CAUGHT_BEHIND' : 'BOWLED';
+      shotQuality = wicketType === 'CAUGHT_BEHIND' ? 'EDGED' : 'MISTIMED';
+    } else if (deliveryType === 'YORKER' || deliveryType === 'FULL_SWING') {
       wicketType = rng() < 0.52 ? 'BOWLED' : rng() < 0.78 ? 'LBW' : 'CAUGHT_BEHIND';
       shotQuality = wicketType === 'CAUGHT_BEHIND' ? 'EDGED' : 'BEATEN';
     } else if (isSpin) {
