@@ -242,7 +242,8 @@ export function buildDeliveryEventFromSnapshot({
           }
         : null,
       fallOfWickets: fowList,
-      wagonWheelPoint
+      wagonWheelPoint,
+      matchupEdge: ball?.matchupEdge || matchState?.matchupEdge || null
     }
   };
 }

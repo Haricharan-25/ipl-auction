@@ -51,6 +51,10 @@ import {
   getNextDeliveryDelayMs,
   serializeLiveMatch,
   getEligibleBowlersForNextOver,
+  resolveBowlerForOver,
+  validateCreaseBatters,
+  syncOverCounters,
+  flushPendingImpactSubs,
   setNextOverBowler,
   queueNextBowler as applyQueueNextBowler,
   queueNextBatter as applyQueueNextBatter,
@@ -90,26 +94,8 @@ const __dirname = path.dirname(__filename);
 const playersPath = path.join(__dirname, 'data', 'players.json');
 const ALL_PLAYERS = JSON.parse(fs.readFileSync(playersPath, 'utf-8'));
 
-// Startup assertion: verify every player has a valid 3-Personality assignment
-const VALID_PERSONALITIES = new Set(['AGGRESSIVE', 'COOL', 'CALCULATED']);
-const personalityCounts = { AGGRESSIVE: 0, COOL: 0, CALCULATED: 0 };
-const missingPersonalities = [];
-for (const p of ALL_PLAYERS) {
-  if (!VALID_PERSONALITIES.has(p.personality)) {
-    missingPersonalities.push(`${p.id}:${p.name}`);
-  } else {
-    personalityCounts[p.personality] += 1;
-  }
-}
-if (missingPersonalities.length > 0) {
-  console.warn(
-    `[PERSONALITY AUDIT] WARNING: ${missingPersonalities.length} players missing valid personality: ${missingPersonalities.join(', ')}`
-  );
-} else {
-  console.log(
-    `[PERSONALITY AUDIT] OK (${ALL_PLAYERS.length} players): ${personalityCounts.AGGRESSIVE} AGGRESSIVE / ${personalityCounts.COOL} COOL / ${personalityCounts.CALCULATED} CALCULATED`
-  );
-}
+// Backward-compatible startup info (personality field is optional and no longer used in simulation)
+console.log(`[PLAYER POOL] Loaded ${ALL_PLAYERS.length} players.`);
 
 // Startup assertion: verify explicit bowlingType (52 PACE / 34 SPIN / 66 null)
 const bowlingTypeCounts = { PACE: 0, SPIN: 0, null: 0 };
@@ -154,6 +140,35 @@ export class RoomManager {
     // Periodically clean up rooms where all humans disconnected > 15m (or total idle > 4h)
     this.cleanupInterval = setInterval(() => this.cleanupOldRooms(), 60 * 1000);
     if (this.cleanupInterval.unref) this.cleanupInterval.unref();
+
+    // Lightweight safety watchdog: if a LIVE match has isPaused=false, drsActive=false,
+    // and no active ball/over timer, automatically re-arm the scheduler so it never deadlocks.
+    this.matchWatchdog = setInterval(() => this.checkLiveMatchWatchdog(), 4000);
+    if (this.matchWatchdog.unref) this.matchWatchdog.unref();
+  }
+
+  checkLiveMatchWatchdog() {
+    for (const room of this.rooms.values()) {
+      if (room.phase !== ROOM_PHASES.SIMULATION) continue;
+      const m = room.liveMatch;
+      if (!m || m.status !== 'LIVE' || m.isMatchPaused || m.drsActive || m.isTickInProgress) {
+        continue;
+      }
+      const entry = this.timers.get(room.code) || {};
+      const hasTimer = Boolean(
+        entry.nextBallTimeout ||
+          entry.nextOverTimeout ||
+          entry.drsTimeout ||
+          entry.superOverTimeout ||
+          entry.timeoutTimeout ||
+          entry.tossTimeout ||
+          m.nextBallTimer
+      );
+      if (!hasTimer) {
+        console.warn(`[WATCHDOG] Re-arming stalled LIVE match in room ${room.code}`);
+        this.scheduleLiveMatchTicker(room, 350);
+      }
+    }
   }
 
   generateRoomCode() {
@@ -2012,11 +2027,19 @@ export class RoomManager {
         room.phase !== ROOM_PHASES.SIMULATION ||
         !room.liveMatch ||
         room.liveMatch.status === 'FINISHED' ||
-        room.liveMatch.isMatchPaused
+        room.liveMatch.isMatchPaused ||
+        room.liveMatch.drsActive
       ) {
         this.timers.set(room.code, e);
         return;
       }
+
+      // Single-tick mutex: ignore duplicate calls while an over tick is already running
+      if (room.liveMatch.isTickInProgress) {
+        this.timers.set(room.code, e);
+        return;
+      }
+      room.liveMatch.isTickInProgress = true;
 
       try {
         const prevSubCount = (room.liveMatch.impactSubs || []).length;
@@ -2033,239 +2056,166 @@ export class RoomManager {
           this.io.to(room.code).emit('impact_player_sub', sub);
         }
 
-      if (room.liveMatch.status === 'DRS_PROMPT' && room.liveMatch.pendingDrs) {
-        emitOverPayload();
-        const snap = serializeLiveMatch(room.liveMatch);
-        this.io.to(room.code).emit('drs_prompt', {
-          match: snap,
-          pendingDrs: snap.pendingDrs,
-          drsPromptEndsAt: snap.drsPromptEndsAt
-        });
-        this.broadcastRoomState(room);
+        if (room.liveMatch.status === 'DRS_PROMPT' && room.liveMatch.pendingDrs) {
+          room.liveMatch.drsActive = true;
+          emitOverPayload();
+          const snap = serializeLiveMatch(room.liveMatch);
+          this.io.to(room.code).emit('drs_prompt', {
+            match: snap,
+            pendingDrs: snap.pendingDrs,
+            drsPromptEndsAt: snap.drsPromptEndsAt
+          });
+          this.broadcastRoomState(room);
 
-        const affectedTeam = room.teams.find(
-          (t) => t.id === room.liveMatch.pendingDrs.truth.affectedTeamId
-        );
-        const promptDelay = affectedTeam?.isBot ? 1100 : 5000;
-        const botTakesReview = Boolean(affectedTeam?.isBot && Math.random() < 0.45);
-        if (e.drsTimeout) clearTimeout(e.drsTimeout);
-        e.drsTimeout = setTimeout(() => {
-          e.drsTimeout = null;
+          const affectedTeam = room.teams.find(
+            (t) => t.id === room.liveMatch.pendingDrs.truth.affectedTeamId
+          );
+          const promptDelay = affectedTeam?.isBot ? 1100 : 5000;
+          const botTakesReview = Boolean(affectedTeam?.isBot && Math.random() < 0.45);
+          if (e.drsTimeout) clearTimeout(e.drsTimeout);
+          e.drsTimeout = setTimeout(() => {
+            e.drsTimeout = null;
+            if (!this.rooms.has(room.code) || !room.liveMatch) return;
+            if (room.liveMatch.status === 'DRS_PROMPT') {
+              this.executeDrsDecision(room, botTakesReview);
+            } else if (room.liveMatch.drsActive) {
+              room.liveMatch.drsActive = false;
+              room.liveMatch.isMatchPaused = false;
+              this.broadcastRoomState(room);
+              this.scheduleLiveMatchTicker(room, 250);
+            }
+          }, Math.min(promptDelay, 10000));
+          if (e.drsTimeout.unref) e.drsTimeout.unref();
+          this.timers.set(room.code, e);
+          return;
+        }
+
+        if (room.liveMatch.status === 'SUPER_OVER_INTRO') {
+          emitOverPayload();
+          triggerSuperOverSequence();
+          return;
+        }
+
+        if (room.liveMatch.status === 'FINISHED') {
+          room.liveMatch.drsActive = false;
+          const result = buildFinalMatchResult(room.liveMatch);
+          applyCompletedMatchToTournament(room.tournament, result);
+          this._persistMatchIfLinked(room, result);
+          room.leagueResult = buildLeagueResultCompatibility(room.tournament);
+          emitOverPayload();
+          this.broadcastRoomState(room);
+          return;
+        }
+
+        const preparedOver = prepareOverDeliveries();
+
+        // Zero blocking prompts between overs! Autopilot uses Pre-Match / Overridden 20-Over Bowling Plan.
+        const startNextOverAutopilot = () => {
+          const ePick = this.timers.get(room.code) || {};
+          ePick.nextOverTimeout = null;
           if (
             !this.rooms.has(room.code) ||
+            room.phase !== ROOM_PHASES.SIMULATION ||
             !room.liveMatch ||
-            room.liveMatch.status !== 'DRS_PROMPT'
+            room.liveMatch.status !== 'LIVE' ||
+            room.liveMatch.isMatchPaused ||
+            room.liveMatch.drsActive
           ) {
+            this.timers.set(room.code, ePick);
             return;
           }
-          this.executeDrsDecision(room, botTakesReview);
-        }, promptDelay);
-        if (e.drsTimeout.unref) e.drsTimeout.unref();
-        this.timers.set(room.code, e);
-        return;
-      }
 
-      if (room.liveMatch.status === 'SUPER_OVER_INTRO') {
-        emitOverPayload();
-        triggerSuperOverSequence();
-        return;
-      }
+          // Execute any queued dead-ball Impact Subs strictly at the over-end boundary!
+          const flushedSubs = flushPendingImpactSubs(room.liveMatch);
+          for (const subRes of flushedSubs) {
+            this.io.to(room.code).emit('IMPACT_SUB_ACTIVATED', {
+              sub: subRes.sub,
+              match: serializeLiveMatch(room.liveMatch)
+            });
+            this.io.to(room.code).emit('impact_player_sub', subRes.sub);
+            this.io.to(room.code).emit('toast', { message: subRes.message });
+          }
 
-      if (room.liveMatch.status === 'FINISHED') {
-        const result = buildFinalMatchResult(room.liveMatch);
-        applyCompletedMatchToTournament(room.tournament, result);
-        this._persistMatchIfLinked(room, result);
-        room.leagueResult = buildLeagueResultCompatibility(room.tournament);
-        emitOverPayload();
-        this.broadcastRoomState(room);
-        return;
-      }
+          // Fire queued Strategic Timeout cleanly at the end of the over
+          if (room.liveMatch.pendingTimeoutTeamId) {
+            const callerId = room.liveMatch.pendingTimeoutTeamId;
+            this.startStrategicTimeoutNow(room, callerId);
+            return;
+          }
 
-      const preparedOver = prepareOverDeliveries();
-
-      const shouldOfferBowlerPick = () => {
-        if (!room.liveMatch || room.liveMatch.status !== 'LIVE' || room.liveMatch.isMatchPaused) {
-          return false;
-        }
-        if ((room.liveMatch.speed || 1) >= 4) return false;
-        const innIdx = room.liveMatch.currentInnings === 1 ? 0 : 1;
-        const inn = room.liveMatch.innings[innIdx];
-        if (!inn || inn.completed || inn.oversCompleted >= 20 || inn.oversCompleted <= 0) {
-          return false;
-        }
-        const bowlingTeam = room.teams.find((t) => t.id === inn.bowlingTeamId);
-        if (!bowlingTeam || bowlingTeam.isBot || !bowlingTeam.connected) return false;
-        const eligible = getEligibleBowlersForNextOver(room.liveMatch);
-        return eligible.length > 1;
-      };
-
-      const startBowlerPickOrNextOver = () => {
-        const ePick = this.timers.get(room.code) || {};
-        ePick.nextOverTimeout = null;
-        if (
-          !this.rooms.has(room.code) ||
-          room.phase !== ROOM_PHASES.SIMULATION ||
-          !room.liveMatch ||
-          room.liveMatch.status !== 'LIVE' ||
-          room.liveMatch.isMatchPaused
-        ) {
-          this.timers.set(room.code, ePick);
-          return;
-        }
-
-        // Fire queued Strategic Timeout cleanly at the end of the over
-        if (room.liveMatch.pendingTimeoutTeamId) {
-          const callerId = room.liveMatch.pendingTimeoutTeamId;
-          this.startStrategicTimeoutNow(room, callerId);
-          return;
-        }
-
-        // Check Bowling Captain's private pre-queued next bowler!
-        const qBowlerId = room.liveMatch.queuedNextBowlerId;
-        if (qBowlerId && shouldOfferBowlerPick()) {
-          if (!room.liveMatch.wicketOnLastBall) {
-            // No wicket on Ball 6 -> skip manual popup & launch Over N+1 seamlessly!
-            const setRes = setNextOverBowler(room.liveMatch, qBowlerId);
-            if (setRes.ok) {
+          const innIdxPlan = room.liveMatch.currentInnings === 1 ? 0 : 1;
+          const innPlan = room.liveMatch.innings[innIdxPlan];
+          if (innPlan && !innPlan.completed && innPlan.legalBallsTotal < 120) {
+            const { completedOvers } = syncOverCounters(innPlan);
+            if (completedOvers < 20) {
+              const resolved = resolveBowlerForOver(room.liveMatch, completedOvers);
               room.liveMatch.queuedNextBowlerId = null;
               room.liveMatch.bowlerOverrideEndsAt = null;
+              room.liveMatch.bowlerPickEndsAt = null;
               room.liveMatch.wicketOnLastBall = false;
-              const innIdxNow = room.liveMatch.currentInnings === 1 ? 0 : 1;
-              const bTeamNow = room.teams.find(
-                (t) => t.id === room.liveMatch.innings[innIdxNow]?.bowlingTeamId
-              );
+              const bTeamNow = room.teams.find((t) => t.id === innPlan.bowlingTeamId);
               if (bTeamNow?.socketId) {
                 this.io.to(bTeamNow.socketId).emit('my_queue_state', {
                   queuedNextBowlerId: null
                 });
               }
-              runNextOverStep();
-              return;
-            }
-          } else {
-            // Wicket fell on Ball 6 -> 5-second override window!
-            room.liveMatch.status = 'BOWLER_PICK';
-            const ovEnd = Date.now() + 5000;
-            room.liveMatch.bowlerOverrideEndsAt = ovEnd;
-            room.liveMatch.bowlerPickEndsAt = ovEnd;
-            room.lastActivityAt = Date.now();
-            const snap = serializeLiveMatch(room.liveMatch);
-            this.io.to(room.code).emit('match_bowler_pick_update', { match: snap });
-            this.broadcastRoomState(room);
-
-            if (ePick.bowlerPickTimeout) clearTimeout(ePick.bowlerPickTimeout);
-            ePick.bowlerPickTimeout = setTimeout(() => {
-              ePick.bowlerPickTimeout = null;
-              if (
-                !this.rooms.has(room.code) ||
-                !room.liveMatch ||
-                room.liveMatch.status !== 'BOWLER_PICK' ||
-                room.liveMatch.isMatchPaused
-              ) {
-                return;
-              }
-              const pickId = room.liveMatch.queuedNextBowlerId || getEligibleBowlersForNextOver(room.liveMatch)[0]?.id;
-              if (pickId) setNextOverBowler(room.liveMatch, pickId);
-              room.liveMatch.queuedNextBowlerId = null;
-              room.liveMatch.bowlerOverrideEndsAt = null;
-              room.liveMatch.wicketOnLastBall = false;
-              room.liveMatch.status = 'LIVE';
-              room.liveMatch.bowlerPickEndsAt = null;
-              this.io.to(room.code).emit('match_bowler_pick_update', {
-                match: serializeLiveMatch(room.liveMatch)
-              });
-              runNextOverStep();
-            }, 5000);
-            if (ePick.bowlerPickTimeout.unref) ePick.bowlerPickTimeout.unref();
-            this.timers.set(room.code, ePick);
-            return;
-          }
-        }
-
-        // Respect pre-set 20-Over Bowling Plan first (no blocking popup every over!)
-        const innIdxPlan = room.liveMatch.currentInnings === 1 ? 0 : 1;
-        const innPlan = room.liveMatch.innings[innIdxPlan];
-        const plannedBowlerId =
-          innPlan && Array.isArray(innPlan.bowlingPlan)
-            ? innPlan.bowlingPlan[innPlan.oversCompleted]
-            : null;
-        if (!room.liveMatch.queuedNextBowlerId && plannedBowlerId && shouldOfferBowlerPick()) {
-          const eligibleList = getEligibleBowlersForNextOver(room.liveMatch);
-          const plannedEntry = eligibleList.find((b) => b.id === plannedBowlerId);
-          if (plannedEntry) {
-            const setPlanRes = setNextOverBowler(room.liveMatch, plannedBowlerId);
-            if (setPlanRes.ok) {
-              room.liveMatch.bowlerOverrideEndsAt = null;
-              room.liveMatch.wicketOnLastBall = false;
               this.io.to(room.code).emit('match:planned_bowler', {
-                overNumber: innPlan.oversCompleted + 1,
-                bowlerId: plannedEntry.id,
-                bowlerName: plannedEntry.name,
-                source: 'PLANNED'
+                overNumber: completedOvers + 1,
+                bowlerId: resolved.spec.bowlerId,
+                bowlerName: resolved.spec.bowler?.name || 'Bowler',
+                source: resolved.source,
+                autoReplaced: resolved.autoReplaced,
+                previousPlannedName: resolved.previousPlannedName
               });
-              runNextOverStep();
-              return;
+              if (resolved.autoReplaced && resolved.spec.bowler?.name) {
+                this.io.to(room.code).emit('toast', {
+                  message: `Auto-selected ${resolved.spec.bowler.name} for Over ${completedOvers + 1}`
+                });
+              }
             }
           }
-        }
 
-        if (shouldOfferBowlerPick()) {
-          room.liveMatch.status = 'BOWLER_PICK';
-          room.liveMatch.bowlerOverrideEndsAt = null;
-          room.liveMatch.bowlerPickEndsAt = Date.now() + 8000;
-          room.lastActivityAt = Date.now();
-          const snap = serializeLiveMatch(room.liveMatch);
-          this.io.to(room.code).emit('match_bowler_pick_update', { match: snap });
-          this.broadcastRoomState(room);
-
-          if (ePick.bowlerPickTimeout) clearTimeout(ePick.bowlerPickTimeout);
-          ePick.bowlerPickTimeout = setTimeout(() => {
-            ePick.bowlerPickTimeout = null;
-            if (
-              !this.rooms.has(room.code) ||
-              !room.liveMatch ||
-              room.liveMatch.status !== 'BOWLER_PICK' ||
-              room.liveMatch.isMatchPaused
-            ) {
-              return;
-            }
-            // Auto-pick #1 highest-ranked bowler from shared Matchup Ranker!
-            const eligible = getEligibleBowlersForNextOver(room.liveMatch);
-            const fallback = eligible[0];
-            if (fallback) {
-              setNextOverBowler(room.liveMatch, fallback.id);
-            }
-            room.liveMatch.queuedNextBowlerId = null;
-            room.liveMatch.bowlerOverrideEndsAt = null;
-            room.liveMatch.wicketOnLastBall = false;
-            room.liveMatch.status = 'LIVE';
-            room.liveMatch.bowlerPickEndsAt = null;
-            this.io.to(room.code).emit('match_bowler_pick_update', {
-              match: serializeLiveMatch(room.liveMatch)
-            });
-            runNextOverStep();
-          }, 8000);
-          if (ePick.bowlerPickTimeout.unref) ePick.bowlerPickTimeout.unref();
           this.timers.set(room.code, ePick);
-          return;
+          runNextOverStep();
+        };
+
+        if (!room.liveMatch.isMatchPaused) {
+          scheduleNextDelivery(preparedOver, 0, startNextOverAutopilot);
         }
-
-        runNextOverStep();
-      };
-
-      if (!room.liveMatch.isMatchPaused) {
-        scheduleNextDelivery(preparedOver, 0, startBowlerPickOrNextOver);
-      }
-      this.timers.set(room.code, e);
+        this.timers.set(room.code, e);
       } catch (err) {
-        console.error('[ROOM] runNextOverStep error:', err?.stack || err?.message);
-        if (room.liveMatch) room.liveMatch.isMatchPaused = true;
-        this.io.to(room.code).emit('server_error', {
-          event: 'match_simulation',
-          error: err?.message || 'Match simulation encountered an error and was paused.'
-        });
+        console.error('[ROOM] runNextOverStep error (auto-healing):', err?.stack || err?.message);
+        try {
+          const m = room.liveMatch;
+          if (m) {
+            m.drsActive = false;
+            m.activeChunk = null;
+            m.pendingDrs = null;
+            const inn = m.innings?.[m.currentInnings === 1 ? 0 : 1];
+            if (inn) {
+              validateCreaseBatters(inn);
+              const { completedOvers } = syncOverCounters(inn);
+              if (completedOvers < 20) resolveBowlerForOver(m, completedOvers);
+            }
+            if (m.status !== 'FINISHED' && !m.isMatchPaused) {
+              m.status = 'LIVE';
+              e.nextOverTimeout = setTimeout(() => {
+                if (this.rooms.has(room.code) && room.liveMatch && !room.liveMatch.isMatchPaused) {
+                  this.scheduleLiveMatchTicker(room, 200);
+                }
+              }, 800);
+              if (e.nextOverTimeout.unref) e.nextOverTimeout.unref();
+            }
+          }
+        } catch (healErr) {
+          console.error('[ROOM] Auto-heal failed:', healErr?.message);
+        }
         this.broadcastRoomState(room);
         this.timers.set(room.code, e);
+      } finally {
+        if (room.liveMatch) {
+          room.liveMatch.isTickInProgress = false;
+        }
       }
     };
 
@@ -2444,19 +2394,26 @@ export class RoomManager {
     this.timers.set(room.code, entry);
 
     const res = resolvePendingDrs(room.liveMatch, takeReview);
-    if (!res.ok) return res;
+    if (!res.ok) {
+      room.liveMatch.drsActive = false;
+      room.liveMatch.isMatchPaused = false;
+      this.scheduleLiveMatchTicker(room, 250);
+      return res;
+    }
 
     if (!takeReview) {
+      room.liveMatch.drsActive = false;
+      room.liveMatch.isMatchPaused = false;
+      room.liveMatch.status = 'LIVE';
       const snap = serializeLiveMatch(room.liveMatch);
       this.io.to(room.code).emit('drs_resolved', { match: snap, reviewed: false });
       this.broadcastRoomState(room);
-      if (!room.liveMatch.isMatchPaused) {
-        this.scheduleLiveMatchTicker(room, 250);
-      }
+      this.scheduleLiveMatchTicker(room, 250);
       return { ok: true, reviewed: false };
     }
 
     // 5-second synchronized Third Umpire reveal!
+    room.liveMatch.drsActive = true;
     const snap = serializeLiveMatch(room.liveMatch);
     this.io.to(room.code).emit('drs_reveal', {
       match: snap,
@@ -2469,19 +2426,26 @@ export class RoomManager {
     entry.drsTimeout = setTimeout(() => {
       entry.drsTimeout = null;
       if (!this.rooms.has(room.code) || !room.liveMatch) return;
-      room.liveMatch.drsReveal = null;
-      room.liveMatch.drsRevealEndsAt = null;
-      room.liveMatch.status = 'LIVE';
-      const resolvedSnap = serializeLiveMatch(room.liveMatch);
-      this.io.to(room.code).emit('drs_resolved', {
-        match: resolvedSnap,
-        reviewed: true,
-        drs: res.drs,
-        overturned: res.overturned
-      });
-      this.broadcastRoomState(room);
-      if (!room.liveMatch.isMatchPaused) {
-        this.scheduleLiveMatchTicker(room, 250);
+      try {
+        room.liveMatch.drsReveal = null;
+        room.liveMatch.drsRevealEndsAt = null;
+        room.liveMatch.drsActive = false;
+        room.liveMatch.isMatchPaused = false;
+        room.liveMatch.status = 'LIVE';
+        const resolvedSnap = serializeLiveMatch(room.liveMatch);
+        this.io.to(room.code).emit('drs_resolved', {
+          match: resolvedSnap,
+          reviewed: true,
+          drs: res.drs,
+          overturned: res.overturned
+        });
+        this.broadcastRoomState(room);
+      } finally {
+        if (this.rooms.has(room.code) && room.liveMatch && room.liveMatch.status !== 'FINISHED') {
+          room.liveMatch.drsActive = false;
+          room.liveMatch.isMatchPaused = false;
+          this.scheduleLiveMatchTicker(room, 250);
+        }
       }
     }, 5000);
     if (entry.drsTimeout.unref) entry.drsTimeout.unref();
@@ -2817,9 +2781,28 @@ export class RoomManager {
     if (!res.ok) return res;
 
     room.lastActivityAt = Date.now();
-    // Privacy-safe: emit confirmation ONLY to the bowling team's socket!
-    socket.emit('my_queue_state', { queuedNextBowlerId: res.bowlerId });
-    return { ok: true, queuedNextBowlerId: res.bowlerId, bowlerName: res.bowlerName };
+    // Privacy-safe confirmation + live plan update (never interrupts current over!)
+    socket.emit('my_queue_state', {
+      queuedNextBowlerId: res.bowlerId,
+      overNumber: res.overNumber,
+      source: 'OVERRIDE'
+    });
+    const snap = serializeLiveMatch(room.liveMatch);
+    this.io.to(room.code).emit('match:planned_bowler', {
+      overNumber: res.overNumber,
+      bowlerId: res.bowlerId,
+      bowlerName: res.bowlerName,
+      source: 'OVERRIDE'
+    });
+    this.broadcastRoomState(room);
+    return {
+      ok: true,
+      queuedNextBowlerId: res.bowlerId,
+      bowlerName: res.bowlerName,
+      overNumber: res.overNumber,
+      source: 'OVERRIDE',
+      match: snap
+    };
   }
 
   queueNextBatter(socket, payload = {}) {
@@ -2865,10 +2848,23 @@ export class RoomManager {
 
     room.lastActivityAt = Date.now();
     const snap = serializeLiveMatch(room.liveMatch);
+    if (res.queued) {
+      this.io.to(room.code).emit('toast', { message: res.message });
+      this.broadcastRoomState(room);
+      return { ok: true, queued: true, pending: res.pending, message: res.message, match: snap };
+    }
     this.io.to(room.code).emit('IMPACT_SUB_ACTIVATED', { sub: res.sub, match: snap });
     this.io.to(room.code).emit('impact_player_sub', res.sub);
+    this.io.to(room.code).emit('toast', { message: res.message });
     this.broadcastRoomState(room);
-    return { ok: true, sub: res.sub, match: snap };
+    return {
+      ok: true,
+      queued: false,
+      sub: res.sub,
+      assignedOvers: res.assignedOvers || [],
+      message: res.message,
+      match: snap
+    };
   }
 
   selectNextBowler(socket, payload = {}) {
@@ -2883,43 +2879,43 @@ export class RoomManager {
     if (!ctx) return { ok: false, error: 'Not in a room.' };
     const { room, team } = ctx;
 
-    if (!room.liveMatch || room.liveMatch.status !== 'BOWLER_PICK') {
-      return { ok: false, error: 'Not currently choosing next bowler.' };
+    if (!room.liveMatch || room.liveMatch.status === 'FINISHED') {
+      return { ok: false, error: 'No active live match.' };
     }
     const innIdx = room.liveMatch.currentInnings === 1 ? 0 : 1;
     const activeInn = room.liveMatch.innings[innIdx];
     if (!activeInn || activeInn.bowlingTeamId !== team.id) {
-      return { ok: false, error: 'Only the bowling captain can pick the next bowler.' };
+      return { ok: false, error: 'Only the bowling captain can override the next over bowler.' };
     }
 
-    const res = setNextOverBowler(room.liveMatch, payload.bowlerId);
+    const res = applyQueueNextBowler(room.liveMatch, team.id, payload.bowlerId);
     if (!res.ok) return res;
 
-    const entry = this.timers.get(room.code) || {};
-    this.clearNextBallTimer(room);
-    if (entry.bowlerPickTimeout) clearTimeout(entry.bowlerPickTimeout);
-    entry.bowlerPickTimeout = null;
-    this.timers.set(room.code, entry);
-
-    room.liveMatch.status = 'LIVE';
-    room.liveMatch.bowlerPickEndsAt = null;
-    room.liveMatch.bowlerOverrideEndsAt = null;
-    room.liveMatch.queuedNextBowlerId = null;
-    room.liveMatch.wicketOnLastBall = false;
     room.lastActivityAt = Date.now();
-    socket.emit('my_queue_state', { queuedNextBowlerId: null });
+    socket.emit('my_queue_state', {
+      queuedNextBowlerId: res.bowlerId,
+      overNumber: res.overNumber,
+      source: 'OVERRIDE'
+    });
 
     const serialized = serializeLiveMatch(room.liveMatch);
-    this.io.to(room.code).emit('match_bowler_pick_update', { match: serialized });
+    this.io.to(room.code).emit('match:planned_bowler', {
+      overNumber: res.overNumber,
+      bowlerId: res.bowlerId,
+      bowlerName: res.bowlerName,
+      source: 'OVERRIDE'
+    });
     this.io.to(room.code).emit('toast', {
-      message: `${team.teamName} brings on ${res.bowlerName} for Over ${res.overNumber}`
+      message: `${team.teamName} set ${res.bowlerName} for Over ${res.overNumber} (Override)`
     });
     this.broadcastRoomState(room);
-
-    if (!room.liveMatch.isMatchPaused) {
-      this.scheduleLiveMatchTicker(room, 300);
-    }
-    return { ok: true, bowlerName: res.bowlerName, overNumber: res.overNumber, match: serialized };
+    return {
+      ok: true,
+      bowlerName: res.bowlerName,
+      overNumber: res.overNumber,
+      source: 'OVERRIDE',
+      match: serialized
+    };
   }
 
   requestBallChange(socket, payload = {}) {

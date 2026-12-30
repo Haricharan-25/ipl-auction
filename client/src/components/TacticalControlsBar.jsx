@@ -129,7 +129,7 @@ function TacticalControlsBarInner({
               onClick={onOpenChangeBowler}
               className="w-full min-h-[36px] py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold uppercase tracking-wider text-cyan-200 transition whitespace-nowrap"
             >
-              Change Next Bowler
+              Change Next Over
             </button>
           )}
         </>

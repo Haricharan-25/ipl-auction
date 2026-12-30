@@ -9,6 +9,7 @@ import { LeagueScreen } from './components/LeagueScreen';
 import { ReactionOverlay } from './components/ReactionOverlay';
 import { BroadcastStinger } from './components/BroadcastStinger';
 import { DrsBroadcastModal } from './components/drs/DrsBroadcastModal';
+import { SeasonWinnerAnimation } from './components/SeasonWinnerAnimation';
 import { AuthGate } from './components/AuthGate';
 import { FranchiseStudio } from './components/FranchiseStudio';
 import { TournamentHub } from './components/TournamentHub';
@@ -196,6 +197,55 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [reactions, setReactions] = useState([]);
   const [championSummary, setChampionSummary] = useState(null);
+  const [devPreviewSummary, setDevPreviewSummary] = useState(null);
+
+  // Dev helper: call window.previewWinnerAnimation() in console anytime to test 3D/2D fallback & Act 2 Sign-on-Camera
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    window.previewWinnerAnimation = (overrides = {}) => {
+      setDevPreviewSummary({
+        seasonNumber: overrides.seasonNumber || 1,
+        champion: {
+          teamId: 'preview-champ',
+          name: overrides.name || 'Royal Champions',
+          shortCode: overrides.shortCode || 'CSK',
+          primaryColor: overrides.primaryColor || '#F59E0B',
+          secondaryColor: overrides.secondaryColor || '#1E3A8A',
+          logo: overrides.logo || { type: 'emoji', value: '🦁' },
+          logoUrl: overrides.logoUrl || null,
+          motto: overrides.motto || 'Built at the Auction. Crowned on the Field.',
+          captainName: overrides.captainName || 'MS Dhoni',
+          finalMargin: overrides.finalMargin || 'Won by 6 wickets (4 balls remaining)',
+          finalScoreline: 'Royal Champions 192/4 (19.2) vs Metro Titans 188/7 (20.0)',
+          playingXI: [
+            { id: '1', name: 'Shubman Gill', role: 'BAT' },
+            { id: '2', name: 'Vaibhav Suryavanshi', role: 'BAT' },
+            { id: '3', name: 'Virat Kohli', role: 'BAT' },
+            { id: '4', name: 'Suryakumar Yadav', role: 'BAT' },
+            { id: '5', name: 'MS Dhoni', role: 'WK', isCaptain: true },
+            { id: '6', name: 'Hardik Pandya', role: 'AR' },
+            { id: '7', name: 'Ravindra Jadeja', role: 'AR' },
+            { id: '8', name: 'Rashid Khan', role: 'BOWL' },
+            { id: '9', name: 'Jasprit Bumrah', role: 'BOWL' },
+            { id: '10', name: 'Mohammed Siraj', role: 'BOWL' },
+            { id: '11', name: 'Arshdeep Singh', role: 'BOWL' }
+          ]
+        },
+        runnerUp: { name: 'Metro Titans', shortCode: 'MTN' },
+        awards: {
+          playerOfFinal: { name: 'MS Dhoni', teamName: 'Royal Champions', statsText: '48*(19) & 2 catches' },
+          orangeCap: { name: 'Shubman Gill', teamName: 'Royal Champions', runs: 412, avg: 58.9, strikeRate: 156.2 },
+          purpleCap: { name: 'Jasprit Bumrah', teamName: 'Royal Champions', wickets: 16, economy: 6.42 },
+          mvp: { name: 'Hardik Pandya', teamName: 'Royal Champions', impactPoints: 342 },
+          maxSixes: { name: 'Vaibhav Suryavanshi', teamName: 'Royal Champions', sixes: 24, runs: 368 }
+        },
+        completedAt: new Date().toISOString()
+      });
+    };
+    return () => {
+      delete window.previewWinnerAnimation;
+    };
+  }, []);
 
   const syncClock = useCallback((serverTime) => {
     if (typeof serverTime !== 'number' || !Number.isFinite(serverTime)) return;
@@ -596,9 +646,7 @@ export default function App() {
 
         if (Array.isArray(ball.triggeredEffects) && ball.triggeredEffects.length > 0) {
           const eff = ball.triggeredEffects[0];
-          if (eff?.personality) {
-            soundEngine.playSignatureTrigger(eff.personality);
-          }
+          // Legacy personality signature audio removed (replaced by live momentum bar)
           if (signatureTimerRef.current) clearTimeout(signatureTimerRef.current);
           setSignatureBanner({
             id: `${eff.type}-${Date.now()}`,
@@ -892,10 +940,12 @@ export default function App() {
       if (drsVerdictTimerRef.current) clearTimeout(drsVerdictTimerRef.current);
       drsPausedRef.current = false;
       setDrsOverlay(null);
-      // Sync atomic resolved DRS snapshot (wickets, batters, reviews left) cleanly
+      // Sync atomic resolved DRS snapshot (replace striker & nonStriker together atomically)
       setLiveReveal((prev) => {
         if (!prev || prev.fixtureId !== payload.match.fixtureId) return prev;
         const m = payload.match;
+        const safeNonStriker =
+          m.nonStriker && m.striker && m.nonStriker.id === m.striker.id ? null : m.nonStriker;
         const updatedSnap = prev.latestSnap
           ? {
             ...prev.latestSnap,
@@ -904,7 +954,7 @@ export default function App() {
             teamRuns: m.runs,
             teamWickets: m.wickets,
             strikerStats: m.striker,
-            nonStrikerStats: m.nonStriker,
+            nonStrikerStats: safeNonStriker,
             bowlerStats: m.currentBowler,
             drsReviewsLeft: m.drsReviewsLeft,
             teamDrsLeft: m.teamDrsLeft
@@ -1470,6 +1520,27 @@ export default function App() {
     });
   };
 
+  if (devPreviewSummary) {
+    return (
+      <SeasonWinnerAnimation
+        isOpen
+        summary={devPreviewSummary}
+        isDevPreview
+        onClose={() => setDevPreviewSummary(null)}
+        onDevTeamSwitch={(primaryColor, secondaryColor, shortCode) =>
+          setDevPreviewSummary((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  champion: { ...prev.champion, primaryColor, secondaryColor, shortCode }
+                }
+              : prev
+          )
+        }
+      />
+    );
+  }
+
   if (authLoading) {
     return (
       <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 text-center">
@@ -1838,6 +1909,7 @@ export default function App() {
           }
         }}
         championSummary={championSummary || room.tournament?.seasonSummary || null}
+        socket={socketRef.current}
         onRematch={() => {
           setChampionSummary(null);
           emitWithAck('rematch_league');

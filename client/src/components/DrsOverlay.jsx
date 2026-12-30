@@ -68,9 +68,17 @@ export function DrsOverlay({ drsState, clockOffset = 0 }) {
   const showWickets = elapsedMs >= 3000 * scale;
 
   const isLbw = drs.reviewType === 'LBW';
-  const verdict = drs.finalVerdict || drs.verdict || 'OUT';
+  const ultraEdgeOnly = Boolean(drs.ultraEdgeOnly) || !isLbw;
+  const skipBallTracking = Boolean(drs.skipBallTracking);
+  const rawVerdict = drs.finalVerdict || drs.verdict || 'OUT';
+  const verdict =
+    (ultraEdgeOnly || skipBallTracking) && rawVerdict === 'UMPIRES_CALL'
+      ? drs.ultraEdgeSpike && ultraEdgeOnly
+        ? 'OUT'
+        : 'NOT_OUT'
+      : rawVerdict;
   const isNotOut = verdict === 'NOT_OUT';
-  const isUmpiresCall = verdict === 'UMPIRES_CALL';
+  const isUmpiresCall = !ultraEdgeOnly && !skipBallTracking && verdict === 'UMPIRES_CALL';
 
   const verdictStyle = isNotOut
     ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 shadow-[0_0_32px_rgba(16,185,129,0.5)]'

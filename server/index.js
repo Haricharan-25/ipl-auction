@@ -414,6 +414,27 @@ io.on('connection', (socket) => {
     if (typeof cb === 'function') cb(res);
   });
 
+  // Ephemeral Act 2 "Sign on Camera" live autograph sync (zero DB writes)
+  socket.on('match:winner_signature_stroke', (payload) => {
+    const code = String(payload?.roomCode || '').trim().toUpperCase();
+    if (!code || !payload?.stroke) return;
+    socket.to(code).emit('match:winner_signature_stroke', {
+      roomCode: code,
+      stroke: payload.stroke
+    });
+  });
+
+  socket.on('match:winner_signature_lock', (payload) => {
+    const code = String(payload?.roomCode || '').trim().toUpperCase();
+    if (!code) return;
+    io.to(code).emit('match:winner_signature_lock', {
+      roomCode: code,
+      locked: true,
+      strokes: Array.isArray(payload?.strokes) ? payload.strokes.slice(-80) : [],
+      signerName: String(payload?.signerName || 'Captain').slice(0, 48)
+    });
+  });
+
   socket.on('disconnect', () => {
     roomManager.handleDisconnect(socket);
   });

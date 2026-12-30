@@ -73,7 +73,8 @@ export function normalizeMatchSnapshot(raw) {
       wagonWheel: [],
       striker: null,
       nonStriker: null,
-      bowler: null
+      bowler: null,
+      matchupEdge: null
     };
   }
 
@@ -112,6 +113,7 @@ export function normalizeMatchSnapshot(raw) {
       : [],
     striker: normalizeBatter(raw.striker ?? raw.strikerStats),
     nonStriker: normalizeBatter(raw.nonStriker ?? raw.nonStrikerStats),
-    bowler: normalizeBowler(raw.bowler ?? raw.bowlerStats ?? raw.currentBowler)
+    bowler: normalizeBowler(raw.bowler ?? raw.bowlerStats ?? raw.currentBowler),
+    matchupEdge: raw.matchupEdge && typeof raw.matchupEdge === 'object' ? raw.matchupEdge : null
   };
 }

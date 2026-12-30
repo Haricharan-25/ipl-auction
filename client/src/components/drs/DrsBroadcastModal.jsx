@@ -51,29 +51,73 @@ export function DrsBroadcastModal({ drsData, clockOffset = 0, isMuted = false, o
     };
   }, [syncState, drsData?.id, isMuted]);
 
+  const isLbwHook = drsData?.reviewType === 'LBW';
+  const skipBtHook = Boolean(drsData?.skipBallTracking);
+  const elapsedHook = syncState?.elapsedMs ?? 0;
+  const [lbwStep2Ready, setLbwStep2Ready] = useState(
+    () => !isLbwHook || skipBtHook || elapsedHook >= 1250
+  );
+  useEffect(() => {
+    if (!drsData || !syncState || !isLbwHook || skipBtHook || elapsedHook >= 1250) {
+      setLbwStep2Ready(true);
+      return;
+    }
+    setLbwStep2Ready(false);
+    const tid = setTimeout(() => setLbwStep2Ready(true), Math.max(0, 1250 - elapsedHook));
+    return () => clearTimeout(tid);
+  }, [isLbwHook, skipBtHook, elapsedHook, drsData?.id, Boolean(syncState)]);
+
   if (!drsData || !syncState || skipped || syncState.remainingMs <= 100) return null;
 
   const isLbw = drsData.reviewType === 'LBW';
-  const verdict = drsData.finalVerdict || drsData.verdict || 'OUT';
+  const ultraEdgeOnly = Boolean(drsData.ultraEdgeOnly) || !isLbw;
+  const skipBallTracking = Boolean(drsData.skipBallTracking);
+  const spikeDetected = Boolean(drsData.ultraEdge?.spikeDetected ?? drsData.ultraEdgeSpike);
+
+  // STRICT CRICKET RULE: NEVER allow "UMPIRE'S CALL" on UltraEdge / Caught-Behind / Stumped
+  // or when LBW Step 1 UltraEdge detects an inside edge!
+  const rawVerdict = drsData.finalVerdict || drsData.verdict || 'OUT';
+  const verdict =
+    (ultraEdgeOnly || skipBallTracking) && rawVerdict === 'UMPIRES_CALL'
+      ? spikeDetected && ultraEdgeOnly
+        ? 'OUT'
+        : 'NOT_OUT'
+      : rawVerdict;
   const onField = drsData.onFieldDecision || 'OUT';
+  const isUmp = !ultraEdgeOnly && !skipBallTracking && verdict === 'UMPIRES_CALL';
   const isOverturned =
     drsData.reviewOutcome === 'OVERTURNED' ||
-    (verdict !== 'UMPIRES_CALL' && verdict !== onField);
-  const isUmp = verdict === 'UMPIRES_CALL';
+    (!isUmp && verdict !== onField);
 
   const verdictHex = verdict === 'NOT_OUT' ? '#22C55E' : isUmp ? '#F59E0B' : '#EF4444';
   const verdictLabel = verdict === 'NOT_OUT' ? 'NOT OUT' : isUmp ? "UMPIRE'S CALL" : 'OUT';
-  const subPillText = isOverturned
-    ? 'DECISION OVERTURNED — REVIEW RETAINED'
-    : isUmp
-    ? "UMPIRE'S CALL — REVIEW RETAINED"
-    : 'ORIGINAL DECISION STANDS — REVIEW LOST';
+  const subPillText =
+    isLbw && skipBallTracking
+      ? 'INSIDE EDGE ON ULTRAEDGE — NOT OUT — REVIEW RETAINED'
+      : ultraEdgeOnly
+      ? spikeDetected
+        ? onField === 'OUT'
+          ? 'SPIKE DETECTED — OUT STANDS — REVIEW LOST'
+          : 'SPIKE DETECTED — OVERTURNED TO OUT — REVIEW RETAINED'
+        : onField === 'OUT'
+        ? 'FLAT LINE (NO EDGE) — OVERTURNED TO NOT OUT — REVIEW RETAINED'
+        : 'FLAT LINE (NO EDGE) — NOT OUT STANDS — REVIEW LOST'
+      : isOverturned
+      ? 'DECISION OVERTURNED — REVIEW RETAINED'
+      : isUmp
+      ? "UMPIRE'S CALL — REVIEW RETAINED"
+      : 'ORIGINAL DECISION STANDS — REVIEW LOST';
 
   const reviewTeam = drsData.reviewingTeamName || drsData.affectedTeamName || 'TEAM';
   const teamColor = drsData.reviewingTeamColor || '#38BDF8';
   const reviewsLeft = drsData.reviewsRemainingAfter ?? drsData.reviewsRemaining ?? 0;
 
   const seekDelay = (startMs) => ({ animationDelay: `${startMs - syncState.elapsedMs}ms` });
+  const stageModeLabel = ultraEdgeOnly
+    ? 'ULTRAEDGE'
+    : skipBallTracking || !lbwStep2Ready
+    ? 'STEP 1: ULTRAEDGE'
+    : 'STEP 2: BALL-TRACKING';
 
   return (
     <div
@@ -90,7 +134,7 @@ export function DrsBroadcastModal({ drsData, clockOffset = 0, isMuted = false, o
           </div>
 
           <div className="text-sky-300 font-mono tracking-widest shrink-0">
-            {isLbw ? 'BALL-TRACKING' : 'ULTRAEDGE'}
+            {stageModeLabel}
           </div>
 
           <div
@@ -106,14 +150,26 @@ export function DrsBroadcastModal({ drsData, clockOffset = 0, isMuted = false, o
         <div className="drs-scanlines" />
 
         {/* Main 16:9 SVG Visualization */}
-        {isLbw ? (
-          <BallTrackingSVG drsData={drsData} elapsedMs={syncState.elapsedMs} />
-        ) : (
+        {ultraEdgeOnly || skipBallTracking ? (
           <UltraEdgeSVG
             drsData={drsData}
             elapsedMs={syncState.elapsedMs}
             revealStartTs={syncState.revealStartTs}
           />
+        ) : !lbwStep2Ready ? (
+          <div className="w-full h-full flex flex-col items-center justify-center bg-[#070B14] px-6 text-center gap-3 pt-10">
+            <div className="text-xs sm:text-sm font-mono font-black uppercase tracking-widest text-sky-300">
+              Step 1 of 2 — UltraEdge Inside-Edge Check
+            </div>
+            <div className="w-full max-w-md h-16 rounded-xl border border-emerald-500/50 bg-[#040B07] flex items-center justify-center">
+              <div className="w-[90%] h-0.5 bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]" />
+            </div>
+            <div className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-xs font-black uppercase tracking-wider">
+              Flat Line — No Bat Involved • Proceeding to Ball-Tracking
+            </div>
+          </div>
+        ) : (
+          <BallTrackingSVG drsData={drsData} elapsedMs={syncState.elapsedMs} />
         )}
 
         {/* Giant Screen Verdict Slam (3800ms -> 5000ms) */}

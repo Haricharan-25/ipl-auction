@@ -20,7 +20,6 @@ import {
 import { TeamLogo } from './TeamCrests';
 import { SquadDrawer } from './SquadDrawer';
 import { PlayerAvatar } from './PlayerAvatar';
-import { PersonalityBadge } from './PersonalityBadge';
 import {
   MAX_OVERSEAS_XI,
   ROLE_META,
@@ -673,7 +672,6 @@ export function PlayingXIScreen({
                       >
                         {player.role}
                       </span>
-                      <PersonalityBadge personality={player.personality} compact />
                       <span className="font-mono tabular-nums text-xs font-bold text-amber-300">
                         OVR {player.ratings.overall}
                       </span>

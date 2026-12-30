@@ -1,9 +1,3 @@
-const PERSONALITY_EMOJI = {
-  AGGRESSIVE: '🔥',
-  COOL: '❄️',
-  CALCULATED: '🧠'
-};
-
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -168,7 +162,7 @@ export function downloadScorecardPng(match) {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  const pEmoji = PERSONALITY_EMOJI[match.mvpPlayer?.personality] || '🏆';
+  const pEmoji = '🏆';
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fcd34d';
   ctx.font = 'bold 18px system-ui, -apple-system, sans-serif';

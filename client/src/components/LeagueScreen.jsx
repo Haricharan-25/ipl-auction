@@ -27,6 +27,7 @@ import { PlayerAvatar } from './PlayerAvatar';
 import { LiveMatchBroadcast } from './LiveMatchBroadcast';
 import { MatchErrorBoundary } from './MatchErrorBoundary';
 import { ChampionshipCeremony } from './ChampionshipCeremony';
+import { SeasonWinnerAnimation } from './SeasonWinnerAnimation';
 import { downloadChampionPoster } from '../utils/generateChampionPoster';
 import { announcerVoice } from '../utils/announcerVoice';
 import { formatLakhs, PITCH_META } from '../utils/formatters';
@@ -72,12 +73,14 @@ export function LeagueScreen({
   onPlayAgain,
   onLeaveRoom,
   onSendReaction,
-  championSummary = null
+  championSummary = null,
+  socket = null
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTeamId, setDrawerTeamId] = useState(myTeamId);
   const [expandedMatchNo, setExpandedMatchNo] = useState(null);
   const [ceremonyOpen, setCeremonyOpen] = useState(false);
+  const [winnerAnimOpen, setWinnerAnimOpen] = useState(false);
   const ceremonyShownForRef = useRef('');
 
   const isHost = room.hostId === myTeamId;
@@ -94,14 +97,14 @@ export function LeagueScreen({
     (liveMatchForGate.status === 'FINISHED' &&
       (!activeRevealForGate || activeRevealForGate.overDone));
 
-  // Synced trigger: wait until Final's winning ball finishes animating before launching ceremony!
+  // Synced trigger: wait until Final's winning ball finishes animating before launching stage Cup Lift!
   useEffect(() => {
     if (tournament?.stage !== 'COMPLETED' || !activeSummary?.completedAt) return undefined;
     if (!finalBallSettled) return undefined;
     if (ceremonyShownForRef.current === activeSummary.completedAt) return undefined;
     const tid = setTimeout(() => {
       ceremonyShownForRef.current = activeSummary.completedAt;
-      setCeremonyOpen(true);
+      setWinnerAnimOpen(true);
     }, 650);
     return () => clearTimeout(tid);
   }, [tournament?.stage, activeSummary?.completedAt, finalBallSettled]);
@@ -310,7 +313,7 @@ export function LeagueScreen({
                     <div className="flex flex-wrap gap-2 justify-center sm:justify-end">
                       <button
                         type="button"
-                        onClick={() => setCeremonyOpen(true)}
+                        onClick={() => setWinnerAnimOpen(true)}
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs uppercase active:scale-95 transition"
                       >
                         <Trophy className="w-3.5 h-3.5" />
@@ -764,6 +767,26 @@ export function LeagueScreen({
         onClose={() => setDrawerOpen(false)}
         room={room}
         initialTeamId={drawerTeamId}
+      />
+
+      <SeasonWinnerAnimation
+        isOpen={winnerAnimOpen}
+        summary={activeSummary}
+        roomCode={room.code}
+        socket={socket}
+        canSign={Boolean(myTeamId && activeSummary?.champion?.teamId === myTeamId)}
+        onClose={() => setWinnerAnimOpen(false)}
+        onOpenAwards={() => {
+          setWinnerAnimOpen(false);
+          setCeremonyOpen(true);
+        }}
+        onContinueOffSeason={() => {
+          setWinnerAnimOpen(false);
+          if (isHost && onCloseLiveMatch && tournament?.liveMatch) {
+            onCloseLiveMatch();
+          }
+        }}
+        onSendReaction={onSendReaction}
       />
 
       <ChampionshipCeremony

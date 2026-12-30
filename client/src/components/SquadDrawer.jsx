@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { X, Globe, Shield, Users } from 'lucide-react';
 import { TeamLogo } from './TeamCrests';
 import { PlayerAvatar } from './PlayerAvatar';
-import { PersonalityBadge } from './PersonalityBadge';
 import { ROLE_META, POSITION_META, PHASE_META, formatLakhs, countRoles } from '../utils/formatters';
 
 export function SquadDrawer({ isOpen, onClose, room, initialTeamId }) {
@@ -191,7 +190,6 @@ export function SquadDrawer({ isOpen, onClose, room, initialTeamId }) {
                                   {(p.role === 'BAT' || p.role === 'WK' || p.role === 'AR') && (
                                     <span className="text-[9px] font-bold text-slate-400">{p.battingHand || 'RHB'}</span>
                                   )}
-                                  <PersonalityBadge personality={p.personality} compact />
                                 </div>
                               </div>
                             </div>

@@ -26,7 +26,6 @@ import { TeamLogo, ChampionBadge } from './TeamCrests';
 import { SquadDrawer } from './SquadDrawer';
 import { PlayerAvatar } from './PlayerAvatar';
 import { LiveBanter } from './LiveBanter';
-import { PersonalityBadge } from './PersonalityBadge';
 import { RtmOverlay } from './RtmOverlay';
 import { announcerVoice } from '../utils/announcerVoice';
 import {
@@ -718,46 +717,17 @@ export function AuctionRoom({
                         </span>
                       </>
                     )}
-                    <PersonalityBadge personality={player.personality} />
                   </div>
                   {myTeam && (() => {
                     const fitHint = getSquadFitHint(player, myTeam.squad || []);
-                    const squad = myTeam.squad || [];
-                    const aggCount = squad.filter((p) => p.personality === 'AGGRESSIVE').length;
-                    const coolCount = squad.filter((p) => p.personality === 'COOL').length;
-                    const calcCount = squad.filter((p) => p.personality === 'CALCULATED').length;
-                    const total = squad.length;
-                    const skewHint =
-                      total >= 5 && aggCount / total >= 0.6
-                        ? 'High 🔥 volatility — draft a ❄️ Cool stabilizer'
-                        : total >= 5 && coolCount / total >= 0.6
-                        ? 'Very cautious ❄️ mix — draft a 🔥 Aggressive spark'
-                        : total >= 5 && calcCount / total >= 0.6
-                        ? 'Heavy 🧠 planners — add 🔥 firepower or ❄️ ice'
-                        : null;
-                    return (
+                    return fitHint ? (
                       <div className="flex flex-wrap items-center gap-1.5">
-                        {fitHint && (
-                          <div className="text-[11px] font-semibold text-amber-200/90 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-1 inline-flex items-center gap-1.5">
-                            <span className="text-[9px] font-extrabold uppercase tracking-wider text-amber-400">Squad Fit:</span>
-                            <span>{fitHint}</span>
-                          </div>
-                        )}
-                        <div className="text-[10px] font-bold text-slate-200 bg-slate-950/80 border border-slate-700/80 rounded-lg px-2.5 py-1 inline-flex items-center gap-1.5 tabular-nums">
-                          <span className="text-[9px] uppercase tracking-wider text-slate-400">Your Mix:</span>
-                          <span className="text-orange-300">🔥 {aggCount}</span>
-                          <span className="text-slate-600">|</span>
-                          <span className="text-cyan-300">❄️ {coolCount}</span>
-                          <span className="text-slate-600">|</span>
-                          <span className="text-indigo-300">🧠 {calcCount}</span>
+                        <div className="text-[11px] font-semibold text-amber-200/90 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-1 inline-flex items-center gap-1.5">
+                          <span className="text-[9px] font-extrabold uppercase tracking-wider text-amber-400">Squad Fit:</span>
+                          <span>{fitHint}</span>
                         </div>
-                        {skewHint && (
-                          <span className="text-[10px] font-semibold text-rose-200 bg-rose-500/10 border border-rose-500/30 rounded-lg px-2 py-0.5">
-                            {skewHint}
-                          </span>
-                        )}
                       </div>
-                    );
+                    ) : null;
                   })()}
 
                   {/* Rating Bars */}

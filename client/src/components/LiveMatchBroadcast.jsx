@@ -22,7 +22,7 @@ import {
 import { TeamLogo, ChampionBadge } from './TeamCrests';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PreMatchSequence } from './PreMatchSequence';
-import { PersonalityBadge, PERSONALITY_META } from './PersonalityBadge';
+import { MatchupEdgeBar } from './MatchupEdgeBar';
 import { WagonWheel } from './WagonWheel';
 import { CaptainsCommandCenter } from './CaptainsCommandCenter';
 import { TacticalControlsBar } from './TacticalControlsBar';
@@ -223,7 +223,12 @@ export function LiveMatchBroadcast({
   const displayBallsRemaining = snap ? snap.ballsRemaining : match.ballsRemaining;
   const displayWinProb = snap?.winProb || match.winProb;
   const displayStriker = safeLiveSnap.striker;
-  const displayNonStriker = safeLiveSnap.nonStriker;
+  const displayNonStriker =
+    safeLiveSnap.nonStriker &&
+    displayStriker &&
+    safeLiveSnap.nonStriker.id === displayStriker.id
+      ? null
+      : safeLiveSnap.nonStriker;
   const displayBowler = safeLiveSnap.bowler;
   const displayOverBalls =
     safeLiveSnap.currentOverBalls && safeLiveSnap.currentOverBalls.length > 0
@@ -494,7 +499,6 @@ export function LiveMatchBroadcast({
                         >
                           {p.battingHand || 'RHB'}
                         </span>
-                        <PersonalityBadge personality={p.personality} compact />
                       </div>
                       <div className="text-[10px] text-slate-400 tabular-nums">
                         4s: {p.fours} • 6s: {p.sixes}
@@ -534,7 +538,6 @@ export function LiveMatchBroadcast({
                           (IMP)
                         </span>
                       )}
-                      <PersonalityBadge personality={displayBowler.personality} compact />
                     </div>
                     <div className="text-[11px] text-slate-400 tabular-nums">
                       Econ:{' '}
@@ -564,146 +567,15 @@ export function LiveMatchBroadcast({
           </div>
         </div>
 
-        {/* Live Personality Matchup Indicator (replaces manual batting/bowling style controls) */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Live Matchup Triangle
-            </span>
-            <span className="text-[10px] font-bold text-amber-300">
-              🔥 &gt; 🧠 &gt; ❄️ &gt; 🔥
-            </span>
-          </div>
-          {displayStriker && displayBowler ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-950/85 border border-slate-800 px-3.5 py-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold text-white flex-wrap">
-                <PersonalityBadge personality={displayStriker.personality} compact />
-                <span className="truncate max-w-[120px]">{displayStriker.name}</span>
-                <span className="text-slate-500 text-[10px] font-extrabold">VS</span>
-                <PersonalityBadge personality={displayBowler.personality} compact />
-                <span className="truncate max-w-[120px]">{displayBowler.name}</span>
-              </div>
-              <span
-                className={`text-[11px] font-extrabold px-2.5 py-1 rounded-xl border ${
-                  matchupWinner === 'BATTER'
-                    ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
-                    : matchupWinner === 'BOWLER'
-                    ? 'bg-rose-500/20 border-rose-400/50 text-rose-200'
-                    : 'bg-slate-800/80 border-slate-700 text-slate-300'
-                }`}
-              >
-                {matchupLabel ||
-                  (matchupWinner === 'BATTER'
-                    ? 'Batter Edge (+7%)'
-                    : matchupWinner === 'BOWLER'
-                    ? 'Bowler Edge (+7%)'
-                    : 'Even Matchup')}
-              </span>
-            </div>
-          ) : (
-            <div className="text-xs text-slate-500">Matchup active once first ball begins.</div>
-          )}
-        </div>
+        {/* Live Settled vs. Pressure Momentum & Matchup Edge Bar (strictly synced to displaySnapshot) */}
+        <MatchupEdgeBar
+          matchupEdge={displaySnapshot?.matchupEdge || null}
+          striker={displayStriker}
+          battingColor={match.battingTeam?.color || '#10B981'}
+          bowlingColor={match.bowlingTeam?.color || '#F43F5E'}
+        />
 
-        {/* 8-Second Between-Over Live Bowler Matchup Picker */}
-        {isBowlerPick && (
-          <div className="bg-gradient-to-br from-indigo-950/75 via-slate-900 to-slate-950 border-2 border-cyan-400/70 rounded-3xl p-4 space-y-3 shadow-[0_0_28px_rgba(34,211,238,0.22)]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-cyan-300 shrink-0" />
-                <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-cyan-200">
-                  {isBowlingManager
-                    ? `Choose Bowler for Over ${nextOverNum}`
-                    : `Opponent Choosing Bowler for Over ${nextOverNum}`}
-                </span>
-              </div>
-              <span className="inline-flex items-center gap-1 font-mono tabular-nums text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400/60 text-amber-200">
-                <Clock className="w-3.5 h-3.5" />
-                {bowlerPickSec}s
-              </span>
-            </div>
-
-            {/* Show current crease batters so bowling captain can counter */}
-            {(displayStriker || displayNonStriker) && (
-              <div className="flex flex-wrap items-center gap-2 text-[11px] bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
-                <span className="text-slate-400 font-bold uppercase text-[10px]">At Crease:</span>
-                {displayStriker && (
-                  <span className="inline-flex items-center gap-1 font-bold text-white">
-                    {displayStriker.name}* ({displayStriker.battingHand || 'RHB'})
-                    <PersonalityBadge personality={displayStriker.personality} compact />
-                  </span>
-                )}
-                {displayNonStriker && (
-                  <>
-                    <span className="text-slate-600">•</span>
-                    <span className="inline-flex items-center gap-1 text-slate-300 font-semibold">
-                      {displayNonStriker.name} ({displayNonStriker.battingHand || 'RHB'})
-                      <PersonalityBadge personality={displayNonStriker.personality} compact />
-                    </span>
-                  </>
-                )}
-              </div>
-            )}
-
-            {isBowlingManager ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
-                {(match.eligibleBowlers || []).map((b) => (
-                  <button
-                    key={b.id}
-                    type="button"
-                    onClick={() => onSelectNextBowler?.(b.id)}
-                    className={`flex items-center justify-between gap-2 p-2.5 rounded-2xl border text-left transition active:scale-95 ${
-                      b.countersStriker
-                        ? 'bg-emerald-500/15 border-emerald-400/65 hover:bg-emerald-500/25'
-                        : 'bg-slate-950/85 border-slate-700/80 hover:border-cyan-400/60'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <PlayerAvatar player={b} size="sm" />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1 flex-wrap">
-                          <span className="text-xs font-extrabold text-white truncate">
-                            {b.name}
-                          </span>
-                          <PersonalityBadge personality={b.personality} compact showTooltip={false} />
-                        </div>
-                        <div className="flex items-center gap-1 text-[10px] text-slate-400 mt-0.5 tabular-nums flex-wrap">
-                          <span>{b.oversBowled}/4 ov</span>
-                          {b.bowlingPhase && (
-                            <span className="px-1 py-0.2 rounded bg-slate-800 text-slate-300 font-bold">
-                              {b.bowlingPhase}
-                            </span>
-                          )}
-                          {b.bowlingType && BOWLING_TYPE_META[b.bowlingType] && (
-                            <span className={`px-1 py-0.2 rounded border font-bold ${BOWLING_TYPE_META[b.bowlingType].badgeClass}`}>
-                              {BOWLING_TYPE_META[b.bowlingType].label}
-                            </span>
-                          )}
-                          <span className="font-mono text-amber-300">OVR {b.bowlingRating}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="shrink-0 flex flex-col items-end gap-1">
-                      {b.countersStriker && (
-                        <span className="inline-flex items-center gap-0.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 whitespace-nowrap">
-                          <CheckCircle2 className="w-2.5 h-2.5" />
-                          Counters Striker
-                        </span>
-                      )}
-                      {b.isPlanned && (
-                        <span className="text-[9px] font-bold text-slate-400">Planned</span>
-                      )}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <div className="text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded-2xl px-4 py-3 text-center font-semibold">
-                {match.bowlingTeam?.name} choosing bowler for Over {nextOverNum} ({bowlerPickSec}s)…
-              </div>
-            )}
-          </div>
-        )}
+        {/* Non-blocking bowling plan note: mandatory between-overs popup removed (autopilot enabled) */}
       </div>
     </div>
   );
@@ -768,11 +640,19 @@ export function LiveMatchBroadcast({
                             (C)
                           </span>
                         )}
-                        {b.isImpactPlayer && (
+                        {b.impactStatus === 'SUB_IN' ? (
+                          <span className="text-[8px] font-extrabold px-1 rounded bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 shrink-0">
+                            SUB IN
+                          </span>
+                        ) : b.impactStatus === 'SUB_OUT' ? (
+                          <span className="text-[8px] font-extrabold px-1 rounded bg-amber-500/15 border border-amber-400/40 text-amber-300/85 shrink-0">
+                            SUB OUT
+                          </span>
+                        ) : b.isImpactPlayer ? (
                           <span className="text-[9px] font-extrabold px-1 rounded bg-purple-500 text-white shrink-0">
                             (IMP)
                           </span>
-                        )}
+                        ) : null}
                       </div>
                       <div className="text-[10px] text-slate-500 truncate max-w-[150px]">
                         {b.dismissalText}
@@ -820,11 +700,19 @@ export function LiveMatchBroadcast({
                             (C)
                           </span>
                         )}
-                        {bw.isImpactPlayer && (
+                        {bw.impactStatus === 'SUB_IN' ? (
+                          <span className="text-[8px] font-extrabold px-1 rounded bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 shrink-0">
+                            SUB IN
+                          </span>
+                        ) : bw.impactStatus === 'SUB_OUT' ? (
+                          <span className="text-[8px] font-extrabold px-1 rounded bg-amber-500/15 border border-amber-400/40 text-amber-300/85 shrink-0">
+                            SUB OUT
+                          </span>
+                        ) : bw.isImpactPlayer ? (
                           <span className="text-[9px] font-extrabold px-1 rounded bg-purple-500 text-white shrink-0">
                             (IMP)
                           </span>
-                        )}
+                        ) : null}
                       </div>
                     </td>
                     <td className="py-1.5 text-right px-1.5 font-mono text-slate-300">
@@ -976,30 +864,7 @@ export function LiveMatchBroadcast({
         </div>
       )}
 
-      {/* 1.8s Live Signature Trigger Broadcast Toast */}
-      {signatureBanner && (
-        <div
-          className={`pointer-events-none rounded-2xl border-2 px-4 py-2.5 text-center shadow-2xl transition-all ${
-            signatureBanner.personality === 'AGGRESSIVE'
-              ? signatureBanner.type === 'FRUSTRATED'
-                ? 'bg-gradient-to-r from-rose-950/90 via-rose-900/90 to-slate-950 border-rose-400 shadow-[0_0_24px_rgba(244,63,94,0.45)]'
-                : 'bg-gradient-to-r from-orange-600/40 via-amber-500/35 to-orange-600/40 border-orange-300 shadow-[0_0_24px_rgba(249,115,22,0.45)]'
-              : signatureBanner.personality === 'COOL'
-              ? 'bg-gradient-to-r from-cyan-600/35 via-sky-500/30 to-cyan-600/35 border-cyan-300 shadow-[0_0_24px_rgba(34,211,238,0.45)]'
-              : 'bg-gradient-to-r from-indigo-600/40 via-purple-500/35 to-indigo-600/40 border-indigo-300 shadow-[0_0_24px_rgba(129,140,248,0.45)]'
-          }`}
-        >
-          <div className="font-display text-base sm:text-xl font-extrabold uppercase tracking-wider text-white">
-            {PERSONALITY_META[signatureBanner.personality]?.emoji || '⚡'}{' '}
-            {signatureBanner.playerName}: {signatureBanner.label}
-          </div>
-          {signatureBanner.detail && (
-            <div className="text-[11px] font-semibold text-slate-200">
-              {signatureBanner.detail}
-            </div>
-          )}
-        </div>
-      )}
+      {/* Live momentum bar replaces static personality signature trigger toasts */}
 
       {/* 5-Stage Server-Synced Pre-Match Venue Report, Toss & Post-Toss XI Lock */}
       {isPreMatchStage && (
@@ -1245,24 +1110,6 @@ export function LiveMatchBroadcast({
               style={{ width: `${probB}%`, backgroundColor: match.teamB.color }}
             />
           </div>
-          {(auraA?.label || auraB?.label) && (
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-[10px]">
-              {auraA?.label && (
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border font-bold ${PERSONALITY_META[match.teamA.captainPersonality]?.badgeClass || 'bg-slate-800 border-slate-700 text-slate-300'}`}>
-                  <span>(C)</span>
-                  <span>{PERSONALITY_META[match.teamA.captainPersonality]?.emoji}</span>
-                  <span>{auraA.effect ? `${auraA.label}: ${auraA.effect}` : auraA.label}</span>
-                </span>
-              )}
-              {auraB?.label && (
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border font-bold ${PERSONALITY_META[match.teamB.captainPersonality]?.badgeClass || 'bg-slate-800 border-slate-700 text-slate-300'}`}>
-                  <span>(C)</span>
-                  <span>{PERSONALITY_META[match.teamB.captainPersonality]?.emoji}</span>
-                  <span>{auraB.effect ? `${auraB.label}: ${auraB.effect}` : auraB.label}</span>
-                </span>
-              )}
-            </div>
-          )}
 
           {/* SINGLE Current Over Balls Strip inside Top Broadcast Header */}
           <div className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
@@ -1493,6 +1340,13 @@ export function LiveMatchBroadcast({
               )}
             </div>
 
+            <MatchupEdgeBar
+              matchupEdge={displaySnapshot?.matchupEdge || null}
+              striker={displayStriker}
+              battingColor={match.battingTeam?.color || '#10B981'}
+              bowlingColor={match.bowlingTeam?.color || '#F43F5E'}
+            />
+
             <TacticalControlsBar
               tactics={matchTactics || match?.tactics}
               isBattingCaptain={Boolean(myTeamId && myTeamId === match?.battingTeam?.id)}
@@ -1584,28 +1438,55 @@ export function LiveMatchBroadcast({
                 </button>
               </div>
               <div className="space-y-1.5 max-h-64 overflow-y-auto">
-                {(match.bowlingAttackSummary || []).map((bw) => (
-                  <button
-                    key={bw.id}
-                    type="button"
-                    disabled={bw.overs >= 4}
-                    onClick={() => {
-                      onQueueNextBowler?.(bw.id);
-                      setChangeBowlerOpen(false);
-                    }}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs disabled:opacity-40"
-                  >
-                    <span className="flex items-center gap-1.5 min-w-0">
-                      <span className="font-bold text-white truncate">{bw.name}</span>
-                      {(bw.isNonBowler || bw.role === 'BAT' || bw.role === 'WK') && (
-                        <span className="text-[9px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded border bg-rose-500/20 border-rose-400/60 text-rose-200 shrink-0">
-                          PART-TIMER • HIGH RISK
-                        </span>
-                      )}
-                    </span>
-                    <span className="font-mono text-slate-400 shrink-0">{bw.oversBowled ?? bw.overs ?? 0}/4 ov</span>
-                  </button>
-                ))}
+                {(match.bowlingAttackSummary || [])
+                  .filter((bw) => bw.impactStatus !== 'SUB_OUT')
+                  .map((bw) => {
+                  const oversDone = bw.oversBowled ?? 0;
+                  const isMaxed = oversDone >= 4;
+                  const isCurrentOrPrev = Boolean(
+                    bw.isCurrentOverBowler ||
+                      (displayBowler?.id && bw.id === displayBowler.id)
+                  );
+                  const isDisabled = isMaxed || isCurrentOrPrev;
+                  const isPartTimer = bw.isNonBowler || bw.role === 'BAT' || bw.role === 'WK';
+                  return (
+                    <button
+                      key={bw.id}
+                      type="button"
+                      disabled={isDisabled}
+                      onClick={() => {
+                        onQueueNextBowler?.(bw.id);
+                        setChangeBowlerOpen(false);
+                      }}
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      <span className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                        <span className="font-bold text-white truncate">{bw.name}</span>
+                        {bw.impactStatus === 'SUB_IN' && (
+                          <span className="text-[8px] font-black uppercase px-1 rounded bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 shrink-0">
+                            SUB IN
+                          </span>
+                        )}
+                        {isPartTimer ? (
+                          <span className="text-[9px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded border bg-rose-500/20 border-rose-400/60 text-rose-200 shrink-0">
+                            PART-TIMER • HIGH RISK
+                          </span>
+                        ) : (
+                          <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border bg-sky-500/15 border-sky-400/40 text-sky-200 shrink-0">
+                            {bw.role}
+                          </span>
+                        )}
+                      </span>
+                      <span className="font-mono text-slate-400 shrink-0 tabular-nums">
+                        {isCurrentOrPrev
+                          ? 'Current'
+                          : isMaxed
+                          ? '4.0/4.0 MAX'
+                          : `${bw.oversDisplay || `${oversDone}.0`}/4.0`}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
