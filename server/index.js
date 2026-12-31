@@ -26,16 +26,16 @@ const configuredOrigins = [
   .map(normalizeOrigin)
   .filter((o) => o && o !== '*');
 
-const LOCAL_DEV_ORIGINS = [
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://friends-ipl-auction.vercel.app',
   'http://localhost:5173',
   'http://127.0.0.1:5173'
 ];
 
-const allowedOriginSet = new Set([...configuredOrigins, ...LOCAL_DEV_ORIGINS]);
+const allowedOriginSet = new Set([...configuredOrigins, ...DEFAULT_ALLOWED_ORIGINS]);
 
 const VERCEL_PREVIEW_PATTERNS = [
-  /^https:\/\/[a-z0-9-]+-hari-charans-projects.*\.vercel\.app$/i,
-  /^https:\/\/ipl-auction(?:-[a-z0-9-]+)?\.vercel\.app$/i
+  /^https:\/\/friends-ipl-auction(-[a-z0-9-]+)?\.vercel\.app$/i
 ];
 
 function isAllowedOrigin(origin) {
@@ -44,7 +44,7 @@ function isAllowedOrigin(origin) {
   const normalized = normalizeOrigin(origin);
   if (allowedOriginSet.has(normalized)) return true;
   if (VERCEL_PREVIEW_PATTERNS.some((re) => re.test(normalized))) return true;
-  console.warn(`[CORS] Rejected origin: ${origin} (allowed: ${[...allowedOriginSet].join(', ')})`);
+  console.warn(`[CORS blocked] ${origin} (allowed: ${[...allowedOriginSet].join(', ')})`);
   return false;
 }
 
@@ -92,14 +92,7 @@ app.use('/api', franchiseRouter);
 const server = http.createServer(app);
 const io = new Server(server, {
   transports: ['websocket', 'polling'],
-  cors: {
-    origin(origin, callback) {
-      return callback(null, isAllowedOrigin(origin));
-    },
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-    credentials: true
-  },
+  cors: corsOptions,
   maxHttpBufferSize: 1e6 // 1 MB max packet (custom 128x128 Base64 logos are < 50 KB)
 });
 
