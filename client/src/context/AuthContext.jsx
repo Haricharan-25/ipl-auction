@@ -58,6 +58,8 @@ export function AuthProvider({ children }) {
   const [trophiesCount, setTrophiesCount] = useState(0);
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [profileLoading, setProfileLoading] = useState(false);
+  const [isWakingServer, setIsWakingServer] = useState(false);
+  const [profileAttempt, setProfileAttempt] = useState(0);
   const [profileError, setProfileError] = useState('');
   const [profileErrorStatus, setProfileErrorStatus] = useState(null);
   const [authError, setAuthError] = useState('');
@@ -84,62 +86,111 @@ export function AuthProvider({ children }) {
     }
 
     setProfileLoading(true);
+    setIsWakingServer(false);
+    setProfileAttempt(1);
     setProfileError('');
     setProfileErrorStatus(null);
 
     const requestUrl = `${API_BASE_URL}/api/me`;
+    const clientOrigin = typeof window !== 'undefined' ? window.location.origin : 'unknown';
+    const MAX_ATTEMPTS = 3;
+    const PER_ATTEMPT_TIMEOUT_MS = 20000;
+    const RETRY_DELAYS_MS = [0, 2500, 4500];
+
     const promise = (async () => {
       try {
-        const res = await fetch(requestUrl, {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${token}`
+        for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+          setProfileAttempt(attempt);
+          if (attempt > 1) {
+            setIsWakingServer(true);
+            await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt - 1] || 3000));
           }
-        });
 
-        const text = await res.text();
-        let data = null;
-        try {
-          data = text ? JSON.parse(text) : null;
-        } catch {
-          data = { error: text || `HTTP ${res.status}` };
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), PER_ATTEMPT_TIMEOUT_MS);
+
+          let res;
+          try {
+            res = await fetch(requestUrl, {
+              method: 'GET',
+              headers: {
+                Authorization: `Bearer ${token}`
+              },
+              signal: controller.signal
+            });
+          } catch (err) {
+            clearTimeout(timeoutId);
+            const isTimeout = err?.name === 'AbortError';
+            const detail = isTimeout
+              ? `Request timed out after ${Math.round(PER_ATTEMPT_TIMEOUT_MS / 1000)}s`
+              : err?.message || 'Failed to fetch';
+
+            console.warn(`[Auth] GET /api/me attempt ${attempt}/${MAX_ATTEMPTS} failed:`, {
+              url: requestUrl,
+              origin: clientOrigin,
+              error: detail
+            });
+
+            if (attempt < MAX_ATTEMPTS) {
+              setIsWakingServer(true);
+              continue;
+            }
+
+            // Exhausted cold-start retries — NEVER call supabase.auth.signOut()
+            const msg = `GET /api/me network error (${requestUrl} from origin ${clientOrigin}): ${detail}`;
+            setProfileError(msg);
+            setProfileErrorStatus(0);
+            setAuthError(msg);
+            return null;
+          }
+
+          clearTimeout(timeoutId);
+
+          const text = await res.text();
+          let data = null;
+          try {
+            data = text ? JSON.parse(text) : null;
+          } catch {
+            data = { error: text || `HTTP ${res.status}` };
+          }
+
+          console.info('[Auth] GET /api/me response:', {
+            url: requestUrl,
+            origin: clientOrigin,
+            attempt,
+            status: res.status,
+            ok: res.ok,
+            hasUser: Boolean(data?.user),
+            hasFranchise: Boolean(data?.franchise),
+            error: res.ok ? null : data?.error || data?.message || `HTTP ${res.status}`
+          });
+
+          if (!res.ok) {
+            // Transient gateway wakeup (502/503/504) -> retry cleanly; real 401/403 -> fail immediately
+            if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < MAX_ATTEMPTS) {
+              setIsWakingServer(true);
+              continue;
+            }
+            // NEVER call supabase.auth.signOut() here — keep the Supabase session alive!
+            const msg = `GET /api/me failed (${res.status}) from ${clientOrigin}: ${data?.error || data?.message || res.statusText || 'Request failed'}`;
+            setProfileError(msg);
+            setProfileErrorStatus(res.status);
+            setAuthError(msg);
+            return null;
+          }
+
+          setUser(data?.user || null);
+          setFranchise(data?.franchise || null);
+          setTrophiesCount(Number(data?.trophiesCount) || 0);
+          setProfileError('');
+          setProfileErrorStatus(null);
+          setAuthError('');
+          return data;
         }
-
-        console.info('[Auth] GET /api/me response:', {
-          url: requestUrl,
-          status: res.status,
-          ok: res.ok,
-          hasUser: Boolean(data?.user),
-          hasFranchise: Boolean(data?.franchise),
-          error: res.ok ? null : data?.error || data?.message || `HTTP ${res.status}`
-        });
-
-        if (!res.ok) {
-          // NEVER call supabase.auth.signOut() here — keep the Supabase session alive!
-          const msg = `GET /api/me failed (${res.status}): ${data?.error || data?.message || res.statusText || 'Request failed'}`;
-          setProfileError(msg);
-          setProfileErrorStatus(res.status);
-          setAuthError(msg);
-          return null;
-        }
-
-        setUser(data?.user || null);
-        setFranchise(data?.franchise || null);
-        setTrophiesCount(Number(data?.trophiesCount) || 0);
-        setProfileError('');
-        setProfileErrorStatus(null);
-        setAuthError('');
-        return data;
-      } catch (err) {
-        // NEVER call supabase.auth.signOut() on network/server failure
-        const msg = `GET /api/me network error (${requestUrl}): ${err?.message || 'Could not reach server'}`;
-        console.warn('[Auth]', msg);
-        setProfileError(msg);
-        setProfileErrorStatus(0);
-        setAuthError(msg);
         return null;
       } finally {
         setProfileLoading(false);
+        setIsWakingServer(false);
         inFlightProfileRef.current = null;
       }
     })();
@@ -355,6 +406,8 @@ export function AuthProvider({ children }) {
     trophiesCount,
     loading,
     profileLoading,
+    isWakingServer,
+    profileAttempt,
     profileError,
     profileErrorStatus,
     authError,

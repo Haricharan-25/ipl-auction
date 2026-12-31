@@ -11,30 +11,68 @@ import { supabaseAdmin } from './lib/supabaseAdmin.js';
 import { verifyAndSyncUser } from './middleware/requireAuth.js';
 
 const PORT = Number(process.env.PORT) || 5000;
-const RAW_ORIGINS =
-  process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173';
 
-const allowedOrigins =
-  RAW_ORIGINS === '*'
-    ? '*'
-    : RAW_ORIGINS.split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
+function normalizeOrigin(raw = '') {
+  return String(raw || '').trim().replace(/\/+$/, '');
+}
+
+const configuredOrigins = [
+  process.env.FRONTEND_URL,
+  process.env.CLIENT_URL,
+  process.env.CORS_ORIGIN
+]
+  .filter(Boolean)
+  .flatMap((entry) => String(entry).split(','))
+  .map(normalizeOrigin)
+  .filter((o) => o && o !== '*');
+
+const LOCAL_DEV_ORIGINS = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173'
+];
+
+const allowedOriginSet = new Set([...configuredOrigins, ...LOCAL_DEV_ORIGINS]);
+
+const VERCEL_PREVIEW_PATTERNS = [
+  /^https:\/\/[a-z0-9-]+-hari-charans-projects.*\.vercel\.app$/i,
+  /^https:\/\/ipl-auction(?:-[a-z0-9-]+)?\.vercel\.app$/i
+];
+
+function isAllowedOrigin(origin) {
+  // Allow requests without an Origin header (curl, Render health checks, server-to-server)
+  if (!origin) return true;
+  const normalized = normalizeOrigin(origin);
+  if (allowedOriginSet.has(normalized)) return true;
+  if (VERCEL_PREVIEW_PATTERNS.some((re) => re.test(normalized))) return true;
+  console.warn(`[CORS] Rejected origin: ${origin} (allowed: ${[...allowedOriginSet].join(', ')})`);
+  return false;
+}
+
+const corsOptions = {
+  origin(origin, callback) {
+    return callback(null, isAllowedOrigin(origin));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+  optionsSuccessStatus: 204
+};
 
 const app = express();
-app.use(
-  cors({
-    origin: allowedOrigins,
-    methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
-  })
-);
+app.use(cors(corsOptions));
+// Express 4.x explicit preflight handler across all routes
+app.options('*', cors(corsOptions));
 app.use(express.json());
-app.use('/api', franchiseRouter);
+
+// Instant auth-free health checks (never block on Supabase DB)
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true, ts: Date.now() });
+});
 
 app.get('/health', (_req, res) => {
   res.json({
     ok: true,
+    ts: Date.now(),
     status: 'ok',
     service: 'ipl-auction-server',
     uptime: Math.round(process.uptime()),
@@ -45,17 +83,22 @@ app.get('/health', (_req, res) => {
 app.get('/', (_req, res) => {
   res.json({
     message: 'IPL Auction Web Game Socket.io Server is running.',
-    health: '/health'
+    health: '/api/health'
   });
 });
+
+app.use('/api', franchiseRouter);
 
 const server = http.createServer(app);
 const io = new Server(server, {
   transports: ['websocket', 'polling'],
   cors: {
-    origin: allowedOrigins,
-    methods: ['GET', 'POST', 'PATCH'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+    origin(origin, callback) {
+      return callback(null, isAllowedOrigin(origin));
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true
   },
   maxHttpBufferSize: 1e6 // 1 MB max packet (custom 128x128 Base64 logos are < 50 KB)
 });
@@ -107,6 +150,22 @@ io.use(async (socket, next) => {
 const roomManager = new RoomManager(io);
 app.use('/api', createTournamentRouter(io, roomManager));
 app.use('/api', createSeasonRouter(io, roomManager));
+
+// Global JSON error handler (runs after CORS middleware so error responses stay readable)
+app.use((err, req, res, _next) => {
+  const status = Number(err?.status || err?.statusCode) || 500;
+  const origin = req.headers?.origin;
+  if (origin && isAllowedOrigin(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+  }
+  console.error('[HTTP ERROR]', req.method, req.originalUrl, err?.stack || err?.message || err);
+  if (res.headersSent) return;
+  return res.status(status).json({
+    ok: false,
+    error: err?.message || 'Internal server error.'
+  });
+});
 
 const LOBBY_REACTION_EMOJIS = new Set(['🔥', '🏏', '😂', '🏆', '👀', '👏']);
 const lobbyReactionCooldowns = new Map();
@@ -442,4 +501,5 @@ io.on('connection', (socket) => {
 
 server.listen(PORT, () => {
   console.log(`IPL Auction server listening on http://localhost:${PORT}`);
+  console.log(`[CORS] Allowed explicit origins: ${[...allowedOriginSet].join(', ')}`);
 });

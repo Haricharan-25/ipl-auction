@@ -105,6 +105,8 @@ export default function App() {
     franchise,
     loading: authLoading,
     profileLoading,
+    isWakingServer,
+    profileAttempt,
     profileError,
     refreshProfile,
     signOut
@@ -1581,9 +1583,13 @@ export default function App() {
         <div className="bg-slate-900/85 border border-slate-700/80 rounded-3xl p-8 max-w-sm w-full space-y-3 shadow-2xl">
           <div className="w-10 h-10 mx-auto rounded-full border-4 border-amber-400 border-t-transparent animate-spin" />
           <h2 className="font-display text-2xl font-bold uppercase text-white">
-            Loading Franchise...
+            {isWakingServer ? 'Waking up game server...' : 'Loading Franchise...'}
           </h2>
-          <p className="text-xs text-slate-400">Syncing your badge, colors, and trophy record.</p>
+          <p className="text-xs text-slate-400">
+            {isWakingServer
+              ? `Connecting to server (attempt ${profileAttempt}/3). Free-tier servers can take ~30–50s to wake.`
+              : 'Syncing your badge, colors, and trophy record.'}
+          </p>
         </div>
       </div>
     );
